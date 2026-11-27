@@ -23,7 +23,8 @@
     const first = tested.findIndex(x => x < limit);
     const matches = tested.filter(x => x < limit).length;
     const done = count === values.length || (find && first >= 0);
-    get('[data-code]').textContent = '[limit](int value) { return value < limit; }   // limit = ' + limit;
+    const algorithm = find ? 'find_if' : 'count_if';
+    get('[data-code]').textContent = 'int limit = ' + limit + ';\nauto result = std::' + algorithm + '(values.begin(), values.end(),\n    [limit](int value) { return value < limit; });';
     get('[data-step]').disabled = done;
     const cells = get('[data-values]');
     cells.replaceChildren();

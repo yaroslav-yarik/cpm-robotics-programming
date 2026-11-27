@@ -20,7 +20,7 @@
     }
     pick('[data-array]').textContent = 'Последовательность [' + values.join(', ') + ']';
     pick('[data-counts]').textContent = 'Частоты · ' + (Array.from(seen, ([n, count]) => n + ' → ' + count).join(' · ') || 'пока пусто');
-    pick('[data-result]').textContent = values.length ? 'Последнее число ' + values[values.length - 1] + ' встретилось раньше ' + added + ' раз. Оно дало ' + added + ' новых пар. Всего ' + pairs + '.' : 'Пока нет ни одной пары.';
+    pick('[data-result]').textContent = values.length ? 'Последнее число — ' + values[values.length - 1] + '. Его частота до добавления — ' + added + '. Новых пар — ' + added + '. Всего ' + pairs + '.' : 'Пока нет ни одной пары.';
     pick('[name="undo"]').disabled = pick('[name="reset"]').disabled = !values.length;
     for (const button of addButtons) button.disabled = values.length >= 20;
   }

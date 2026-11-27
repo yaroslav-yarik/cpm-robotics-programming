@@ -30,10 +30,12 @@ using std::cin;
 using std::getline;
 using std::string;
 
-string word = &quot;robot&quot;;
-string line;
-cin &gt;&gt; word;         // Одно слово до пробела.
-getline(cin, line);  // Остаток текущей строки.
+int main() {
+    string word = &quot;robot&quot;;
+    string line;
+    cin &gt;&gt; word;         // Одно слово до пробела.
+    getline(cin, line);  // Остаток текущей строки.
+}
 </code></pre>
 <p>Если ввести <code>blue sky</code>, то <code>word</code> получит <code>&quot;blue&quot;</code>, а <code>line</code> — <code>&quot; sky&quot;</code> с пробелом в начале. Если сразу после слова нажать Enter, <code>line</code> будет пустой.</p>
 <p>После <code>std::cin &gt;&gt; number</code> символ конца строки остаётся во входном потоке. Если нужно читать <strong>следующую</strong> строку, сначала убери остаток текущей. Например, если число стоит отдельно на своей строке:</p>
@@ -47,11 +49,13 @@ using std::numeric_limits;
 using std::streamsize;
 using std::string;
 
-int number;
-string line;
-if (cin &gt;&gt; number) {
-    cin.ignore(numeric_limits&lt;streamsize&gt;::max(), &#39;\n&#39;);
-    getline(cin, line);
+int main() {
+    int number;
+    string line;
+    if (cin &gt;&gt; number) {
+        cin.ignore(numeric_limits&lt;streamsize&gt;::max(), &#39;\n&#39;);
+        getline(cin, line);
+    }
 }
 </code></pre>
 <p>Такой вариант сохраняет начальные пробелы и пустую следующую строку. Если остаток строки после числа тоже нужен, не отбрасывай его.</p>
@@ -112,10 +116,10 @@ if (cin &gt;&gt; number) {
 <p>В <code>substr(match_index, count)</code>, <code>erase(match_index, count)</code> и <code>replace(match_index, count, replacement)</code> второй аргумент — число элементов <code>char</code>. В строках UTF-8 на платформе с восьмибитным байтом это число байтов. Если нужна подстрока с индексами от <code>left</code> до <code>right</code> включительно, длина участка равна <code>right - left + 1</code>. Обращайся к символам только при индексе меньше <code>text.size()</code>, а <code>pop_back()</code> вызывай для непустой строки. После правок строки проще получить итераторы заново.</p>
 <p>У обычной <code>std::string</code> индекс обозначает элемент типа <code>char</code>. Для ASCII-строки это отдельный символ. В UTF-8 одна русская буква занимает несколько байтов, поэтому посимвольные примеры здесь используют ASCII.</p>
 <p><strong>Что именно читает процессор.</strong> Возьмём строку <code>u8&quot;Я!&quot;</code> в C++17 на компьютере с восьмибитным байтом. Текст содержит два символа, а <code>std::string text = u8&quot;Я!&quot;;</code> сохраняет три байта текста. Буква «Я» записана двумя байтами UTF-8, затем идёт байт восклицательного знака. В схеме значения байтов указаны в шестнадцатеричной системе.</p>
-<p><img src="../assets/cpp/utf8-bytes.svg" alt="В UTF-8 буква Я занимает D0 AF, а восклицательный знак начинается с индекса 2."></p>
+<details class="chapter-diagram"><summary><img src="../assets/cpp/utf8-bytes.svg" alt="В UTF-8 буква Я занимает D0 AF, а восклицательный знак начинается с индекса 2."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/utf8-bytes.svg" alt="В UTF-8 буква Я занимает D0 AF, а восклицательный знак начинается с индекса 2."></div></details>
 <div id="practice"><section class="experiment" id="lab-strings">
   <h3>Что лежит в text[i]?</h3>
-  <p>Введи короткий текст, затем выбери любой байт. Попробуй русскую букву и эмодзи. Посмотри, сколько байтов занимает каждый из них.</p>
+  <p>Введи короткий текст, затем выбери любой байт. Сравни букву «Я» и эмодзи «🙂». Затем введи «👍🏽» и проверь, сколько кодовых точек образуют этот видимый знак.</p>
   <div class="lab-controls"><label>Текст в UTF-8 <input type="text" data-text value="Я!" maxlength="24"></label></div>
   <div class="lab-cells" data-bytes aria-label="Байты строки"></div><pre><code data-code></code></pre>
   <p data-status role="status"></p>
@@ -151,7 +155,7 @@ if (cin &gt;&gt; number) {
           });
           get('[data-code]').textContent = 'text.size()  // ' + encoder.encode(text).length + '\nstatic_cast<unsigned char>(text[' + index + '])  // 0x' + hex;
           const codePoint = character.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
-          status.textContent = 'Символ «' + character + '» (U+' + codePoint + ') занимает ' + bytes.length + ' байт. Здесь выбран байт ' + (within + 1) + ' из ' + bytes.length + '. Кодовых точек в строке: ' + Array.from(text).length + '.';
+          status.textContent = 'Кодовая точка «' + character + '» (U+' + codePoint + ') занимает ' + bytes.length + ' байт. Здесь выбран байт ' + (within + 1) + ' из ' + bytes.length + '. Кодовых точек в строке: ' + Array.from(text).length + '.';
         };
         cells.append(button);
         firstButton ??= button;
@@ -180,17 +184,20 @@ if (cin &gt;&gt; number) {
 using std::cout;
 using std::string;
 
-auto match_index = text.find(&quot;ab&quot;, 2);  // Искать начиная с индекса 2.
-if (match_index != string::npos) {
-    cout &lt;&lt; match_index &lt;&lt; &#39;\n&#39;;
+int main() {
+    string text = &quot;abacab&quot;;
+    auto match_index = text.find(&quot;ab&quot;, 2);  // Искать начиная с индекса 2.
+    if (match_index != string::npos) {
+        cout &lt;&lt; match_index &lt;&lt; &#39;\n&#39;;
+    }
 }
 </code></pre>
-<p>Используй <code>auto</code> или <code>std::string::size_type</code> для позиции и сравнивай с <code>npos</code> до обращения к строке. В двухаргументном вызове второй аргумент — начальная позиция поиска.</p>
+<p>Используй <code>auto</code> или <code>std::string::size_type</code> для позиции и сравнивай с <code>npos</code> до обращения к строке. В примере совпадение на позиции 0 пропущено, поэтому программа выводит 4. В двухаргументном вызове второй аргумент — начальная позиция поиска.</p>
 <p>В перегрузке с символьным массивом <code>text.find(&quot;abcd&quot;, 1, 2)</code> поиск стартует с индекса 1, а третий аргумент говорит взять первые два символа <strong>образца</strong>. То есть здесь ищем <code>&quot;ab&quot;</code>.</p>
 <h3>Число и его десятичная запись</h3>
 <p><code>std::to_string(42)</code> возвращает <code>&quot;42&quot;</code>. <code>std::stoi(&quot;42&quot;)</code> возвращает целое 42. <code>stoi</code> умеет прочитать начальную числовую часть: для <code>&quot;42cm&quot;</code> результат тоже будет 42. Если нужен контроль, передай адрес переменной <code>std::size_t used</code> вторым аргументом и проверь, что <code>used == text.size()</code> для непустой входной строки. При отсутствии читаемого числа или выходе за границы <code>int</code> функция выбрасывает исключение.</p>
 <h3>Сортировка</h3>
-<p>По итераторам строки работают <code>sort</code>, <code>count</code>, <code>find</code>, <code>reverse</code> и другие знакомые алгоритмы. <code>std::sort(text.begin(), text.end())</code> сортирует символы внутри строки, а <code>std::sort(words.begin(), words.end())</code> для вектора строк сортирует целые строки лексикографически. При одинаковом начале более короткая строка идёт раньше.</p>
+<p>По итераторам строки работают <code>sort</code>, <code>count</code>, <code>find</code>, <code>reverse</code> и другие знакомые алгоритмы. <code>std::sort(text.begin(), text.end())</code> сортирует символы внутри строки, а <code>std::sort(words.begin(), words.end())</code> для вектора строк сортирует целые строки лексикографически. Если одна строка целиком совпадает с началом другой, более короткая идёт раньше. Сортируй отдельные <code>char</code> только там, где они представляют самостоятельные символы, например в ASCII. Сортировка байтов внутри слова «Яма» может разрушить его кодировку UTF-8.</p>
 <h2>Замена и сортировка символов</h2>
 <pre><code class="language-cpp">#include &lt;algorithm&gt;
 #include &lt;iostream&gt;

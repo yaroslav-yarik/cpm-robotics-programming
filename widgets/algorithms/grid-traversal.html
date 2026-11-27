@@ -38,7 +38,7 @@
       if (!cell.disabled) cell.setAttribute('aria-pressed', String(walls.has(i)));
     }
     pick('[name="next"]').disabled = layer >= last;
-    const result = dist[finish] >= 0 && dist[finish] <= layer ? 'До финиша ' + dist[finish] + ' ходов.' : layer >= last ? 'Финиш недостижим.' : 'Волна ещё не дошла до финиша.';
+    const result = dist[finish] >= 0 && dist[finish] <= layer ? 'Расстояние до финиша — ' + dist[finish] + '.' : layer >= last ? 'Финиш недостижим.' : 'Волна ещё не дошла до финиша.';
     pick('[data-status]').textContent = 'Открыт слой ' + layer + '. ' + result;
   }
   for (let i = 0; i < 9; i++) {

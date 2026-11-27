@@ -20,7 +20,7 @@
     const ref = get('[data-mode]').value === 'ref';
     const start = Number(get('[data-start]').value);
     const newPoints = ref && step >= 2 ? start + 5 : start;
-    get('[data-code]').textContent = 'void add_bonus(int' + (ref ? '&' : '') + ' score) { score += 5; }\nint points = ' + start + ';\nadd_bonus(points);';
+    get('[data-code]').textContent = 'void add_bonus(int' + (ref ? '&' : '') + ' score) { score += 5; }\n\nint main() {\n    int points = ' + start + ';\n    add_bonus(points);\n}';
     get('[data-points]').textContent = String(newPoints);
     get('[data-score]').textContent = step === 1 ? String(start) : step === 2 ? String(start + 5) : '—';
     status.textContent = [

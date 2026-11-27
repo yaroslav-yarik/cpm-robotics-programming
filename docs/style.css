@@ -13,6 +13,17 @@
 .reader th { background:#edf3f5; }
 .reader article :not(pre) > code { background:#edf2f6; border-radius:.2rem; padding:.07em .22em; overflow-wrap:anywhere; }
 .reader pre { background:#eff4f6; border:1px solid #d7e1e7; border-radius:.4rem; padding:.85rem 1rem; line-height:1.5; font-size:.95rem; }
+.reader details.chapter-diagram { margin:1.3rem 0; padding:0; border:0; }
+.chapter-diagram summary { display:block; width:fit-content; max-width:100%; cursor:zoom-in; }
+.chapter-diagram summary::-webkit-details-marker { display:none; }
+.chapter-diagram summary img { margin:0 0 .35rem; }
+.chapter-diagram summary span { text-decoration:underline; text-underline-offset:.2em; font-size:.9rem; }
+.chapter-diagram summary:focus-visible, .diagram-scroll:focus-visible { outline:3px solid #af5805; outline-offset:3px; }
+.chapter-diagram .collapse, .chapter-diagram[open] .enlarge, .chapter-diagram[open] summary img { display:none; }
+.chapter-diagram[open] .collapse { display:inline; }
+.chapter-diagram[open] summary { cursor:zoom-out; }
+.diagram-scroll { max-width:100%; overflow-x:auto; margin-top:.5rem; }
+.reader .diagram-scroll img { width:100%; min-width:70rem; max-width:none; margin:0; }
 .reader summary { cursor:pointer; font-weight:600; color:var(--accent); }
 .reader details { border-left:3px solid var(--line); margin:1rem 0; padding:.4rem .9rem; }
 #practice { scroll-margin-top:1rem; margin:1.6rem 0; }

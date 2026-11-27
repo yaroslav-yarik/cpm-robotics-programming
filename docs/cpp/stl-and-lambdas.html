@@ -29,7 +29,7 @@
 <p>В таблице <code>first</code> и <code>last</code> — границы поиска. <strong>Предикат</strong> <code>pred</code> — функция, которая отвечает «да» или «нет». Например, <code>bool is_even(int value) { return value % 2 == 0; }</code>. Алгоритм сам вызывает её для элементов диапазона. Поиск может закончиться раньше конца, а подсчёт проходит весь диапазон. В худшем случае оба требуют линейного времени.</p>
 <p>Убедись, что итератор отличается от правой границы, прежде чем читать элемент через <code>*it</code>. У вектора индекс найденного элемента можно получить как <code>it - a.begin()</code>. Если поиск выполнялся на участке, сравнивай итератор именно с правой границей этого участка.</p>
 <p><strong>Какие данные нужны поиску и подсчёту.</strong> Возьмём те же показания и проверим условие <code>value &lt; 0</code>. При обычном последовательном проходе процессор загружает очередное число и сравнивает его с нулём. Для поиска первого совпадения ответ известен уже на втором числе. Чтобы получить точное количество, нужно учесть и оставшиеся значения.</p>
-<p><img src="../assets/cpp/predicate-scan.svg" alt="find_if находит −3 на позиции 1, а count_if проверяет все пять элементов и находит ещё −1."></p>
+<details class="chapter-diagram"><summary><img src="../assets/cpp/predicate-scan.svg" alt="find_if находит −3 на позиции 1, а count_if проверяет все пять элементов и находит ещё −1."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/predicate-scan.svg" alt="find_if находит −3 на позиции 1, а count_if проверяет все пять элементов и находит ещё −1."></div></details>
 <div id="practice"><section class="experiment" id="lab-stl-and-lambdas">
   <h3>В каком месте алгоритм остановит поиск?</h3>
   <p>Сравни <code>find_if</code> и <code>count_if</code> на пяти показаниях. Выбери порог и открывай по одной проверке предиката.</p>
@@ -55,7 +55,8 @@
     const first = tested.findIndex(x => x < limit);
     const matches = tested.filter(x => x < limit).length;
     const done = count === values.length || (find && first >= 0);
-    get('[data-code]').textContent = '[limit](int value) { return value < limit; }   // limit = ' + limit;
+    const algorithm = find ? 'find_if' : 'count_if';
+    get('[data-code]').textContent = 'int limit = ' + limit + ';\nauto result = std::' + algorithm + '(values.begin(), values.end(),\n    [limit](int value) { return value < limit; });';
     get('[data-step]').disabled = done;
     const cells = get('[data-values]');
     cells.replaceChildren();
@@ -125,7 +126,7 @@
 <p>Компаратор для <code>sort</code> получает два аргумента и отвечает, должен ли первый идти раньше второго. Это отличается от предиката <code>find_if</code>, который проверяет один элемент. Для сортировки по убыванию модуля можно сравнивать <code>std::llabs(static_cast&lt;long long&gt;(left)) &gt; std::llabs(static_cast&lt;long long&gt;(right))</code>.</p>
 <p>Функция <code>std::llabs</code> объявлена в <code>&lt;cstdlib&gt;</code>. При 32-битном <code>int</code> переход к <code>long long</code> перед вычислением модуля позволяет обработать и самое маленькое отрицательное число.</p>
 <h3>Как получить сразу две позиции</h3>
-<p><code>std::pair&lt;int, int&gt;</code> хранит два значения. Обращайся к ним через <code>first</code> и <code>second</code> или распакуй структурной привязкой C++17. Например, <code>auto [smallest, largest] = std::minmax_element(a.begin(), a.end());</code> создаёт два итератора. Если вектор непустой, <code>*smallest</code> и <code>*largest</code> дадут значения.</p>
+<p>Тип <code>std::pair</code> из <code>&lt;utility&gt;</code> объединяет два значения. Например, <code>std::pair&lt;int, int&gt;</code> хранит два целых числа, а <code>minmax_element</code> возвращает пару итераторов. Обращайся к частям пары через <code>first</code> и <code>second</code> или распакуй её структурной привязкой C++17. Например, <code>auto [smallest, largest] = std::minmax_element(a.begin(), a.end());</code> создаёт два итератора. Если вектор непустой, <code>*smallest</code> и <code>*largest</code> дадут значения.</p>
 <h3>Как передать именованную функцию</h3>
 <p>Именованную функцию тоже можно передать как аргумент. Запись <code>bool (*predicate)(int)</code> задаёт указатель на функцию, принимающую <code>int</code> и возвращающую <code>bool</code>. Его вызывают привычным <code>predicate(value)</code>. В параметре <code>find_if</code> прямо пишут имя функции <code>is_even</code> или саму лямбду. Для лямбды с захватом лучше использовать стандартный алгоритм напрямую. В обычный указатель на функцию она не преобразуется.</p>
 <h2>Поиск показаний и замена значений</h2>

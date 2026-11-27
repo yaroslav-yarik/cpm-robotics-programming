@@ -32,6 +32,12 @@ function build(relative, group) {
   const title = /^# (.+)$/m.exec(markdown)[1];
   let body = marked.parse(markdown, { gfm: true }).replace(/href="([^":#?]+)\.md(#[^"]*)?"/g,
     (_, path, anchor = '') => 'href="' + path.replace(/(^|\/)README$/, '$1index') + '.html' + anchor + '"');
+  // Keep the overview visible and let readers enlarge dense labels without leaving the chapter.
+  body = body.replace(/<p>(<img [^>]+>)<\/p>/g, (_, image) =>
+    '<details class="chapter-diagram"><summary>' + image +
+    '<span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary>' +
+    '<div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой">' +
+    image + '</div></details>');
   if (group) {
     const widget = readFileSync(join(root, 'widgets', relative.replace(/\.md$/, '.html')), 'utf8');
     assert.equal(body.split(marker).length, 2, 'Точка вставки: ' + relative);

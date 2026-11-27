@@ -66,7 +66,7 @@ def range_sum(prefix, left, right):
 
 ## Как сложить числа в прямоугольнике
 
-Все строки исходной таблицы должны иметь одинаковую длину. В двумерном случае `p[i][j]` хранит сумму первых `i` строк и первых `j` столбцов. Первая строка и первый столбец таблицы сумм нулевые. Например, `p[1][2] = 3` — сумма первых двух чисел верхней строки.
+Все строки исходной таблицы должны иметь одинаковую длину. В двумерном случае `p[i][j]` хранит сумму прямоугольника на пересечении первых `i` строк и первых `j` столбцов. Первая строка и первый столбец таблицы сумм нулевые. Например, `p[1][2] = 3` — сумма первых двух чисел верхней строки.
 
 ```text
 Исходная таблица       Префиксные суммы
@@ -83,7 +83,7 @@ def range_sum(prefix, left, right):
 2. Вычитаем `p[top][right]` сверху и `p[bottom][left]` слева.
 3. Прибавляем `p[top][left]`. Этот угол попал в оба вычтенных прямоугольника.
 
-Например, выберем обе строки и два правых столбца. В них лежат 2, 3, −5 и 6. По таблице получаем `11 − 0 − 5 + 0 = 6`. Для таблицы `h × w` с положительными размерами построение занимает `O(hw)` времени. Таблица префиксов занимает `(h + 1)(w + 1)` ячеек, запрос — `O(1)` времени. Границы запроса должны удовлетворять условиям `0 ≤ top ≤ bottom ≤ h` и `0 ≤ left ≤ right ≤ w`.
+Например, выберем обе строки и два правых столбца. В них лежат 2, 3, −5 и 6. По таблице получаем `11 − 0 − 5 + 0 = 6`. Для таблицы `h × w` с положительными размерами построение занимает `O(hw)` времени. Таблица префиксов занимает `(h + 1)(w + 1)` ячеек, запрос — `O(1)` времени. В коде та же формула сгруппирована по полосам. Сначала берём сумму нужных строк до столбца `right`, затем вычитаем из неё сумму тех же строк до `left`. В C++ суммы прямоугольников, включая промежуточные полосы, должны помещаться в `long long`. Границы запроса должны удовлетворять условиям `0 ≤ top ≤ bottom ≤ h` и `0 ≤ left ≤ right ≤ w`.
 
 **C++**
 
@@ -113,7 +113,9 @@ Matrix rectangle_prefix(const Matrix& values) {
 
 Int rectangle_sum(const Matrix& prefix, size_t top, size_t left,
                   size_t bottom, size_t right) {
-    return prefix[bottom][right] - prefix[top][right] - prefix[bottom][left] + prefix[top][left];
+    Int through_right = prefix[bottom][right] - prefix[top][right];
+    Int before_left = prefix[bottom][left] - prefix[top][left];
+    return through_right - before_left;
 }
 ```
 
@@ -133,7 +135,9 @@ def rectangle_prefix(values):
 
 
 def rectangle_sum(prefix, top, left, bottom, right):
-    return prefix[bottom][right] - prefix[top][right] - prefix[bottom][left] + prefix[top][left]
+    through_right = prefix[bottom][right] - prefix[top][right]
+    before_left = prefix[bottom][left] - prefix[top][left]
+    return through_right - before_left
 ```
 
 </details>

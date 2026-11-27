@@ -22,10 +22,12 @@ using std::cin;
 using std::getline;
 using std::string;
 
-string word = "robot";
-string line;
-cin >> word;         // Одно слово до пробела.
-getline(cin, line);  // Остаток текущей строки.
+int main() {
+    string word = "robot";
+    string line;
+    cin >> word;         // Одно слово до пробела.
+    getline(cin, line);  // Остаток текущей строки.
+}
 ```
 
 Если ввести `blue sky`, то `word` получит `"blue"`, а `line` — `" sky"` с пробелом в начале. Если сразу после слова нажать Enter, `line` будет пустой.
@@ -43,11 +45,13 @@ using std::numeric_limits;
 using std::streamsize;
 using std::string;
 
-int number;
-string line;
-if (cin >> number) {
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    getline(cin, line);
+int main() {
+    int number;
+    string line;
+    if (cin >> number) {
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(cin, line);
+    }
 }
 ```
 
@@ -94,13 +98,16 @@ if (cin >> number) {
 using std::cout;
 using std::string;
 
-auto match_index = text.find("ab", 2);  // Искать начиная с индекса 2.
-if (match_index != string::npos) {
-    cout << match_index << '\n';
+int main() {
+    string text = "abacab";
+    auto match_index = text.find("ab", 2);  // Искать начиная с индекса 2.
+    if (match_index != string::npos) {
+        cout << match_index << '\n';
+    }
 }
 ```
 
-Используй `auto` или `std::string::size_type` для позиции и сравнивай с `npos` до обращения к строке. В двухаргументном вызове второй аргумент — начальная позиция поиска.
+Используй `auto` или `std::string::size_type` для позиции и сравнивай с `npos` до обращения к строке. В примере совпадение на позиции 0 пропущено, поэтому программа выводит 4. В двухаргументном вызове второй аргумент — начальная позиция поиска.
 
 В перегрузке с символьным массивом `text.find("abcd", 1, 2)` поиск стартует с индекса 1, а третий аргумент говорит взять первые два символа **образца**. То есть здесь ищем `"ab"`.
 
@@ -110,7 +117,7 @@ if (match_index != string::npos) {
 
 ### Сортировка
 
-По итераторам строки работают `sort`, `count`, `find`, `reverse` и другие знакомые алгоритмы. `std::sort(text.begin(), text.end())` сортирует символы внутри строки, а `std::sort(words.begin(), words.end())` для вектора строк сортирует целые строки лексикографически. При одинаковом начале более короткая строка идёт раньше.
+По итераторам строки работают `sort`, `count`, `find`, `reverse` и другие знакомые алгоритмы. `std::sort(text.begin(), text.end())` сортирует символы внутри строки, а `std::sort(words.begin(), words.end())` для вектора строк сортирует целые строки лексикографически. Если одна строка целиком совпадает с началом другой, более короткая идёт раньше. Сортируй отдельные `char` только там, где они представляют самостоятельные символы, например в ASCII. Сортировка байтов внутри слова «Яма» может разрушить его кодировку UTF-8.
 
 ## Замена и сортировка символов
 

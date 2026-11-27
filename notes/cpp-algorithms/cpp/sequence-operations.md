@@ -26,9 +26,11 @@
 
 using std::vector;
 
-vector<int> values{10, 20, 30};
-values.insert(values.begin() + 1, 99);  // 10, 99, 20, 30
-values.erase(values.begin() + 1, values.begin() + 3);  // 10, 30
+int main() {
+    vector<int> values{10, 20, 30};
+    values.insert(values.begin() + 1, 99);  // 10, 99, 20, 30
+    values.erase(values.begin() + 1, values.begin() + 3);  // 10, 30
+}
 ```
 
 При удалении левая граница указывает на `99`, правая — на `30`. Элемент на правой границе сохраняется.
@@ -62,10 +64,16 @@ values.erase(values.begin() + 1, values.begin() + 3);  // 10, 30
 
 ```cpp
 #include <algorithm>
+#include <vector>
 
 using std::unique;
+using std::vector;
 
-values.erase(unique(values.begin(), values.end()), values.end());
+int main() {
+    vector<int> values{4, 4, 2, 4};
+    auto new_end = unique(values.begin(), values.end());
+    values.erase(new_end, values.end());  // Остались 4, 2, 4.
+}
 ```
 
 Если нужны все разные числа и изменение порядка допустимо, сначала отсортируй вектор: тогда равные числа окажутся рядом.
@@ -76,12 +84,17 @@ values.erase(unique(values.begin(), values.end()), values.end());
 
 ```cpp
 #include <algorithm>
+#include <vector>
 
 using std::remove_if;
+using std::vector;
 
-auto new_end = remove_if(values.begin(), values.end(),
-                         [](int value) { return value < 0; });
-values.erase(new_end, values.end());
+int main() {
+    vector<int> values{2, -5, 3};
+    auto new_end = remove_if(values.begin(), values.end(),
+                             [](int value) { return value < 0; });
+    values.erase(new_end, values.end());  // Остались 2, 3.
+}
 ```
 
 Чтобы убрать точное значение `x`, в таком же шаблоне используй `std::remove(values.begin(), values.end(), x)`. Начиная с **C++20**, для вектора можно написать `std::erase(values, x)` или `std::erase_if(values, pred)`. Это свободные функции, а `values.erase(position)` — метод вектора. Для решения под C++17 используй два предыдущих шаблона.

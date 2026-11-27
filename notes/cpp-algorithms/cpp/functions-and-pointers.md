@@ -74,7 +74,13 @@ add_bonus(points);  // Теперь points равно 15.
 
 using std::cout;
 
-// Функции square и add_bonus определены выше.
+int square(int number) {
+    return number * number;
+}
+
+void add_bonus(int& score) {
+    score += 5;
+}
 
 void swap_scores(int* left, int* right) {
     // Оба указателя должны указывать на существующие int.

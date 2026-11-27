@@ -40,7 +40,7 @@
 <tr>
 <td><code>[0, 2)</code></td>
 <td><code>values[1] = 3</code></td>
-<td>Так же передвигаем <code>right</code> на 1</td>
+<td>Присваиваем <code>right = 1</code>. Индекс 1 становится новой правой границей</td>
 </tr>
 <tr>
 <td><code>[0, 1)</code></td>
@@ -48,7 +48,7 @@
 <td>Единица мала. Переходим к <code>left = 1</code></td>
 </tr>
 </tbody></table>
-<p><img src="../assets/algorithms/binary-search.svg" alt="Поиск проверяет позиции 2, 1 и 0. Ответом становится индекс 1."></p>
+<details class="chapter-diagram"><summary><img src="../assets/algorithms/binary-search.svg" alt="Поиск проверяет позиции 2, 1 и 0. Ответом становится индекс 1."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/algorithms/binary-search.svg" alt="Поиск проверяет позиции 2, 1 и 0. Ответом становится индекс 1."></div></details>
 <div id="practice"><section class="experiment">
 <style>
     .search-controls,.search-choices { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
@@ -183,7 +183,7 @@ restart();
 
 <p>Индекс середины позволяет сразу вычислить адрес элемента в непрерывном массиве C++. Для объекта размером 8 байтов элемент с индексом 2 начинается на 16 байтов дальше первого. В большом массиве последовательные проверки могут попасть в разные <a href="../hardware/memory.html">строки кэша</a>, поэтому длительность одного шага бывает разной.</p>
 <p>Теперь <code>left == right == 1</code>. Это индекс первой тройки. Для верхней границы тройку считаем слишком маленькой и продолжаем поиск справа от неё.</p>
-<p>В C++ функция ниже с параметром <code>find_upper = true</code> ищет верхнюю границу. В Python показаны две отдельные функции. Обе границы находятся за <code>O(log n)</code> времени с <code>O(1)</code> дополнительной памяти.</p>
+<p>В C++ функция ниже с параметром <code>find_upper = true</code> ищет верхнюю границу. Например, <code>first_boundary({1, 3, 3, 7}, 3)</code> вернёт 1, а <code>first_boundary({1, 3, 3, 7}, 3, true)</code> вернёт 3. В Python этим вызовам соответствуют <code>lower_bound</code> и <code>upper_bound</code>. Обе границы находятся за <code>O(log n)</code> времени с <code>O(1)</code> дополнительной памяти.</p>
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp">#include &lt;cstddef&gt;
 #include &lt;vector&gt;

@@ -1,7 +1,7 @@
 <section class="experiment" id="lab-arrays-and-vectors">
   <h3>В какую клетку попадёт запись?</h3>
-  <p>Выбери строку и столбец. Посмотри, какой элемент изменит команда записи. Затем попробуй обратиться к элементу сразу за последним столбцом.</p>
-  <div class="lab-controls"><label>Строка i <select data-row><option>0</option><option selected>1</option><option>2</option></select></label>
+  <p>Выбери строку и столбец. Посмотри, какой элемент изменит команда записи. Затем выбери строку 3 или столбец 5 и проверь, на каком шаге остановится команда.</p>
+  <div class="lab-controls"><label>Строка i <select data-row><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
   <label>Столбец j <select data-col><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
   <label>Число <select data-val><option selected>3</option><option>7</option><option>0</option></select></label>
   <button type="button" data-write>Записать</button><button type="button" data-clear>Обнулить таблицу</button></div>
@@ -20,7 +20,8 @@
     const i = Number(get('[data-row]').value);
     const j = Number(get('[data-col]').value);
     const value = Number(get('[data-val]').value);
-    const valid = j < rows[i].length;
+    const rowExists = i >= 0 && i < rows.length;
+    const valid = rowExists && j >= 0 && j < rows[i].length;
     if (write && valid) rows[i][j] = value;
     get('[data-code]').textContent = 'table.at(' + i + ').at(' + j + ') = ' + value + ';';
     const table = get('[data-table]');
@@ -37,7 +38,7 @@
       });
       table.append(tr);
     });
-    status.textContent = !valid ? 'Столбца 5 нет: индексы идут от 0 до 4. В C++ вызов at(5) выбросит std::out_of_range, таблица сохранит значения.' :
+    status.textContent = !rowExists ? 'Строки 3 нет: первый вызов table.at(3) выбросит std::out_of_range. До проверки столбца программа не дойдёт.' : !valid ? 'Столбца 5 нет: индексы идут от 0 до 4. В C++ вызов at(5) выбросит std::out_of_range, таблица сохранит значения.' :
       (write ? 'Записано ' + value : 'Сейчас ' + rows[i][j]) + ' в клетке [' + i + '][' + j + ']. От начала этой строки до клетки ' + j + ' элементов.';
   }
   get('[data-row]').onchange = get('[data-col]').onchange = get('[data-val]').onchange = () => draw();
