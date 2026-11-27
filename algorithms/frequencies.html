@@ -49,7 +49,7 @@
 <td align="right">3</td>
 </tr>
 </tbody></table>
-<p><img src="../assets/algorithms/frequencies.svg" alt="Семёрки на позициях 0 и 2 дают две новые пары с семёркой на позиции 3."></p>
+<details class="chapter-diagram"><summary><img src="../assets/algorithms/frequencies.svg" alt="Семёрки на позициях 0 и 2 дают две новые пары с семёркой на позиции 3."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/algorithms/frequencies.svg" alt="Семёрки на позициях 0 и 2 дают две новые пары с семёркой на позиции 3."></div></details>
 <div id="practice"><section class="experiment">
 <h3>Собери пары одинаковых чисел</h3>
 <p>Добавь 7, 5, 7 и ещё раз 7. Перед последним нажатием попробуй назвать число новых пар. Порядок и состав последовательности можно менять.</p>
@@ -72,7 +72,7 @@
     }
     pick('[data-array]').textContent = 'Последовательность [' + values.join(', ') + ']';
     pick('[data-counts]').textContent = 'Частоты · ' + (Array.from(seen, ([n, count]) => n + ' → ' + count).join(' · ') || 'пока пусто');
-    pick('[data-result]').textContent = values.length ? 'Последнее число ' + values[values.length - 1] + ' встретилось раньше ' + added + ' раз. Оно дало ' + added + ' новых пар. Всего ' + pairs + '.' : 'Пока нет ни одной пары.';
+    pick('[data-result]').textContent = values.length ? 'Последнее число — ' + values[values.length - 1] + '. Его частота до добавления — ' + added + '. Новых пар — ' + added + '. Всего ' + pairs + '.' : 'Пока нет ни одной пары.';
     pick('[name="undo"]').disabled = pick('[name="reset"]').disabled = !values.length;
     for (const button of addButtons) button.disabled = values.length >= 20;
   }
@@ -87,7 +87,7 @@
 
 <p>Для подсчёта пар сначала прибавляем <code>frequencies[value]</code> к ответу, а затем увеличиваем счётчик. Поменяв эти действия местами, мы засчитали бы пару элемента с самим собой.</p>
 <p>Если частоты лежат в массиве, индекс сразу задаёт смещение нужного счётчика в памяти. Для хеш-таблицы сначала вычисляют хеш ключа, затем ищут запись в выбранной группе. Если разные ключи попали в одну группу, сравниваем их с искомым ключом. При большом числе таких совпадений поиск может замедлиться.</p>
-<p>В Python используем <code>Counter</code>, в C++ — <code>std::unordered_map</code>. Обращение к счётчику в хеш-таблице в среднем занимает <code>O(1)</code>. Для <code>n</code> чисел время в среднем составляет <code>O(n)</code>, память — <code>O(u)</code>, где <code>u</code> — количество различных чисел. Если нужен порядок по ключам, в C++ подойдёт <code>std::map</code>. Для него весь проход занимает <code>O(n log(u + 1))</code>. В примере с четырьмя числами <code>equal_pairs</code> вернёт 3.</p>
+<p>В Python используем <code>Counter</code>, в C++ — <code>std::unordered_map</code>. Обращение к счётчику в хеш-таблице в среднем занимает <code>O(1)</code>. Для <code>n</code> чисел время в среднем составляет <code>O(n)</code>, память — <code>O(u)</code>, где <code>u</code> — количество различных чисел. Если из-за коллизий один поиск занимает <code>O(u)</code>, время всего прохода в худшем случае может достигнуть <code>O(n²)</code>. Если нужен порядок по ключам, в C++ подойдёт <code>std::map</code>. Для него весь проход занимает <code>O(n log(u + 1))</code>. В примере с четырьмя числами <code>equal_pairs</code> вернёт 3.</p>
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp">#include &lt;unordered_map&gt;
 #include &lt;vector&gt;

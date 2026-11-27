@@ -74,21 +74,23 @@
 using std::array;
 using std::vector;
 
-array&lt;int, 3&gt; fixed{2, 4, 6};
-vector&lt;int&gt; values(fixed.begin(), fixed.end());  // Копия диапазона.
-for (int&amp; value : values) {
-    ++value;  // Меняем элементы, а не временные копии.
+int main() {
+    array&lt;int, 3&gt; fixed{2, 4, 6};
+    vector&lt;int&gt; values(fixed.begin(), fixed.end());  // Копия диапазона.
+    for (int&amp; value : values) {
+        ++value;  // Меняем элементы, а не временные копии.
+    }
+    vector&lt;vector&lt;int&gt;&gt; table(3, vector&lt;int&gt;(5, 0));
+    table[1][4] = values[0];  // Во второй строке и пятом столбце теперь 3.
 }
-vector&lt;vector&lt;int&gt;&gt; table(3, vector&lt;int&gt;(5, 0));
-table[1][4] = values[0];  // Во второй строке и пятом столбце теперь 3.
 </code></pre>
 <p>После цикла <code>values</code> содержит <code>3, 5, 7</code>. Запись <code>table[1][4]</code> выбирает вторую строку и пятый столбец. Если индексы приходят из входных данных, для каждого проверь обе границы. Индекс строки должен быть неотрицательным и меньше числа строк, индекс столбца — неотрицательным и меньше длины выбранной строки.</p>
 <p><strong>Как процессор доходит до нужной клетки.</strong> У <code>vector&lt;vector&lt;int&gt;&gt;</code> элементы внешнего вектора — объекты строк. У каждой строки свой непрерывный участок для чисел. Сначала выбираем вторую строку. Пятый элемент лежит со смещением <code>4 * sizeof(int)</code> байтов от её начала. В C++ прибавление <code>4</code> к указателю <code>table[1].data()</code> сдвигает его сразу на четыре элемента типа <code>int</code>.</p>
-<p><img src="../assets/cpp/vector-rows.svg" alt="Выбираем вторую строку таблицы из трёх строк, затем пятый элемент в её собственном буфере."></p>
+<details class="chapter-diagram"><summary><img src="../assets/cpp/vector-rows.svg" alt="Выбираем вторую строку таблицы из трёх строк, затем пятый элемент в её собственном буфере."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/vector-rows.svg" alt="Выбираем вторую строку таблицы из трёх строк, затем пятый элемент в её собственном буфере."></div></details>
 <div id="practice"><section class="experiment" id="lab-arrays-and-vectors">
   <h3>В какую клетку попадёт запись?</h3>
-  <p>Выбери строку и столбец. Посмотри, какой элемент изменит команда записи. Затем попробуй обратиться к элементу сразу за последним столбцом.</p>
-  <div class="lab-controls"><label>Строка i <select data-row><option>0</option><option selected>1</option><option>2</option></select></label>
+  <p>Выбери строку и столбец. Посмотри, какой элемент изменит команда записи. Затем выбери строку 3 или столбец 5 и проверь, на каком шаге остановится команда.</p>
+  <div class="lab-controls"><label>Строка i <select data-row><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
   <label>Столбец j <select data-col><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
   <label>Число <select data-val><option selected>3</option><option>7</option><option>0</option></select></label>
   <button type="button" data-write>Записать</button><button type="button" data-clear>Обнулить таблицу</button></div>
@@ -107,7 +109,8 @@ table[1][4] = values[0];  // Во второй строке и пятом сто
     const i = Number(get('[data-row]').value);
     const j = Number(get('[data-col]').value);
     const value = Number(get('[data-val]').value);
-    const valid = j < rows[i].length;
+    const rowExists = i >= 0 && i < rows.length;
+    const valid = rowExists && j >= 0 && j < rows[i].length;
     if (write && valid) rows[i][j] = value;
     get('[data-code]').textContent = 'table.at(' + i + ').at(' + j + ') = ' + value + ';';
     const table = get('[data-table]');
@@ -124,7 +127,7 @@ table[1][4] = values[0];  // Во второй строке и пятом сто
       });
       table.append(tr);
     });
-    status.textContent = !valid ? 'Столбца 5 нет: индексы идут от 0 до 4. В C++ вызов at(5) выбросит std::out_of_range, таблица сохранит значения.' :
+    status.textContent = !rowExists ? 'Строки 3 нет: первый вызов table.at(3) выбросит std::out_of_range. До проверки столбца программа не дойдёт.' : !valid ? 'Столбца 5 нет: индексы идут от 0 до 4. В C++ вызов at(5) выбросит std::out_of_range, таблица сохранит значения.' :
       (write ? 'Записано ' + value : 'Сейчас ' + rows[i][j]) + ' в клетке [' + i + '][' + j + ']. От начала этой строки до клетки ' + j + ' элементов.';
   }
   get('[data-row]').onchange = get('[data-col]').onchange = get('[data-val]').onchange = () => draw();
@@ -138,7 +141,7 @@ table[1][4] = values[0];  // Во второй строке и пятом сто
 
 <p>При обходе одной строки слева направо соседние числа часто оказываются в одной строке кэша. При переходе к следующей строке её данные могут находиться в другой части памяти. <a href="../hardware/memory.html">Что такое строка кэша</a>.</p>
 <h2>Порядок сортировки</h2>
-<p><code>std::sort(a.begin(), a.end())</code> сортирует весь вектор по возрастанию. Третьим аргументом можно передать <strong>компаратор</strong>. Он отвечает на вопрос «должен ли <code>left</code> идти раньше <code>right</code>?». Для равных по ключу элементов должен получаться <code>false</code> в обе стороны. Поэтому <code>left &lt;= right</code> — неверный компаратор. Сортировка диапазона из <code>n</code> элементов требует <code>O(n log n)</code> сравнений. Порядок равных по ключу элементов не гарантирован.</p>
+<p>Для сортировки подключи <code>&lt;algorithm&gt;</code>. Вызов <code>std::sort(a.begin(), a.end())</code> сортирует весь вектор по возрастанию. Третьим аргументом можно передать <strong>компаратор</strong>. Он отвечает на вопрос «должен ли <code>left</code> идти раньше <code>right</code>?». Для равных по ключу элементов должен получаться <code>false</code> в обе стороны. Поэтому <code>left &lt;= right</code> — неверный компаратор. Сортировка диапазона из <code>n</code> элементов требует <code>O(n log n)</code> сравнений. Порядок равных по ключу элементов не гарантирован.</p>
 <h2>Сортировка чисел и строк таблицы</h2>
 <p>Зададим внутри строки порядок «сначала нечётные, потом чётные», а внутри каждой группы — по возрастанию. Затем отсортируем сами строки по элементу с индексом <code>row.size() / 2</code>. В примере все строки непустые. Элемент в центре этой специальной сортировки не обязательно равен медиане по числовому возрастанию.</p>
 <pre><code class="language-cpp">#include &lt;algorithm&gt;

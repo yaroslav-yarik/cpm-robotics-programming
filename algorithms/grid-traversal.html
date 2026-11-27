@@ -52,7 +52,7 @@ vector&lt;Cell&gt; grid_neighbors(const Grid&amp; grid, Cell cell) {
 3 # #
 4 5 6    ← финиш
 </code></pre>
-<p><img src="../assets/algorithms/grid-traversal.svg" alt="Верхний ряд расстояний 2, 1, 0. Средний ряд 3 и две стены. Нижний ряд 4, 5, 6."></p>
+<details class="chapter-diagram"><summary><img src="../assets/algorithms/grid-traversal.svg" alt="Верхний ряд расстояний 2, 1, 0. Средний ряд 3 и две стены. Нижний ряд 4, 5, 6."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/algorithms/grid-traversal.svg" alt="Верхний ряд расстояний 2, 1, 0. Средний ряд 3 и две стены. Нижний ряд 4, 5, 6."></div></details>
 <div id="practice"><section class="experiment">
 <h3>Перестрой карту и пусти волну</h3>
 <p>Нажимай на клетки, чтобы поставить или убрать стену. Затем открывай по одному слою поиска. Число в клетке означает минимальное расстояние от S.</p>
@@ -93,7 +93,7 @@ vector&lt;Cell&gt; grid_neighbors(const Grid&amp; grid, Cell cell) {
       if (!cell.disabled) cell.setAttribute('aria-pressed', String(walls.has(i)));
     }
     pick('[name="next"]').disabled = layer >= last;
-    const result = dist[finish] >= 0 && dist[finish] <= layer ? 'До финиша ' + dist[finish] + ' ходов.' : layer >= last ? 'Финиш недостижим.' : 'Волна ещё не дошла до финиша.';
+    const result = dist[finish] >= 0 && dist[finish] <= layer ? 'Расстояние до финиша — ' + dist[finish] + '.' : layer >= last ? 'Финиш недостижим.' : 'Волна ещё не дошла до финиша.';
     pick('[data-status]').textContent = 'Открыт слой ' + layer + '. ' + result;
   }
   for (let i = 0; i < 9; i++) {
@@ -113,7 +113,7 @@ vector&lt;Cell&gt; grid_neighbors(const Grid&amp; grid, Cell cell) {
 
 <p>Очередь хранится в памяти. Когда клетка извлечена, её координаты нужны процессору для вычисления адресов соседей в таблице расстояний. Клетки одной строки таблицы C++ лежат подряд. У <code>vector&lt;vector&lt;int&gt;&gt;</code> каждая строка владеет своим участком памяти, поэтому переход на другую строку требует найти и её начало.</p>
 <p>В коде порядок слоёв поддерживает <strong>очередь</strong>. Клетки добавляются в конец, а обрабатываются с начала. При первом добавлении соседа сразу записываем расстояние до него. Тогда даже клетка, к которой ведут два пути одинаковой длины, попадёт в очередь лишь раз.</p>
-<p>Функция <code>grid_bfs</code> использует <code>grid_neighbors</code> из блока выше. Когда функция извлечёт финиш из очереди, она вернёт длину пути. На этой карте ответ равен 6. Если очередь опустела раньше, пути нет и функция вернёт <code>−1</code>. Для восстановления самого маршрута при добавлении клетки можно запомнить, из какой клетки мы пришли.</p>
+<p>Функция <code>grid_bfs</code> использует <code>grid_neighbors</code> из блока выше. Когда функция извлечёт финиш из очереди, она вернёт длину пути. Вызов <code>grid_bfs(grid, {0, 2}, {2, 2})</code> в C++ для карты выше вернёт 6. Если старт совпадает с финишем, ответ равен 0. Если очередь опустела раньше, пути нет и функция вернёт <code>−1</code>. Для восстановления самого маршрута при добавлении клетки можно запомнить, из какой клетки мы пришли.</p>
 <p>В Python очередь реализована с помощью <code>deque</code>. Удаление первого элемента обычного списка через <code>pop(0)</code> потребовало бы каждый раз сдвигать остальные элементы.</p>
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp">#include &lt;queue&gt;

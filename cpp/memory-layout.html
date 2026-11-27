@@ -40,7 +40,7 @@
 </tr>
 </tbody></table>
 <p>От первого элемента до третьего — два шага по четыре байта. Поэтому адрес третьего элемента на восемь байтов больше начального. Для отдельно объявленных переменных порядок размещения язык не задаёт.</p>
-<p>Размер своего типа можно узнать через <code>sizeof(int)</code>. Он зависит от платформы. <code>sizeof(char)</code> всегда равен одному байту. Обычно в байте восемь битов. Точное число даёт <code>CHAR_BIT</code> из <code>&lt;climits&gt;</code>.</p>
+<p>Размер одного элемента массива можно узнать через <code>sizeof(int)</code>. Он зависит от платформы. <code>sizeof(char)</code> всегда равен одному байту. Обычно в байте восемь битов. Точное число даёт <code>CHAR_BIT</code> из <code>&lt;climits&gt;</code>.</p>
 <h2>Как изменить элемент через указатель?</h2>
 <p><strong>Указатель</strong> хранит адрес. Оператор <code>&amp;</code> позволяет получить адрес объекта, а <code>*</code> перед именем указателя даёт доступ к объекту по этому адресу.</p>
 <pre><code class="language-cpp">int values[3] = {10, 20, 30};
@@ -77,7 +77,7 @@ element_ptr = &amp;values[1];
                                  было 20, записали 99
 </code></pre>
 <p>В нашей модели <code>int</code> занимает четыре восьмибитных байта, и младший байт лежит по меньшему адресу. Запись в <code>*element_ptr</code> меняет значение целого числа. На рисунке числа записаны в шестнадцатеричной системе. У 20 младший байт равен <code>14</code>, у 99 он равен <code>63</code>. Три старших байта и до, и после записи нулевые.</p>
-<p><img src="../assets/cpp/store-word.svg" alt="На little-endian машине с четырёхбайтовым int байты по адресам 0x1004–0x1007 меняются с 14 00 00 00 на 63 00 00 00."></p>
+<details class="chapter-diagram"><summary><img src="../assets/cpp/store-word.svg" alt="На little-endian машине с четырёхбайтовым int байты по адресам 0x1004–0x1007 меняются с 14 00 00 00 на 63 00 00 00."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/store-word.svg" alt="На little-endian машине с четырёхбайтовым int байты по адресам 0x1004–0x1007 меняются с 14 00 00 00 на 63 00 00 00."></div></details>
 <div id="practice"><section class="experiment">
 <style>
     .memory-map {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1rem 0}
@@ -116,7 +116,7 @@ element_ptr = &amp;values[1];
   </section>
   <section aria-labelledby="task-title">
     <h4 id="task-title">Проверь себя</h4>
-    <p>Запиши <strong>258</strong> во второй элемент, сохранив значения 10 и 30 в соседних. Прежде чем нажать кнопку записи, предположи, какие два байта станут ненулевыми.</p>
+    <p>Запиши <strong>258</strong> во второй элемент, сохранив значения 10 и 30 в соседних. Прежде чем нажать кнопку записи, предположи, по каким адресам после записи будут лежать ненулевые байты.</p>
     <p id="memory-task-status" role="status"></p>
   </section>
 

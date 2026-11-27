@@ -31,7 +31,7 @@
 <td align="right">1</td>
 </tr>
 </tbody></table>
-<p><img src="../assets/algorithms/sorting.svg" alt="При сравнении b и aa решение даёт длина. Для aa и ab решает вторая буква."></p>
+<details class="chapter-diagram"><summary><img src="../assets/algorithms/sorting.svg" alt="При сравнении b и aa решение даёт длина. Для aa и ab решает вторая буква."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/algorithms/sorting.svg" alt="При сравнении b и aa решение даёт длина. Для aa и ab решает вторая буква."></div></details>
 <div id="practice"><section class="experiment">
 <h3>Как ключ меняет порядок слов</h3>
 <p>Сравни три правила на одних и тех же словах. При сортировке только по длине слова одинаковой длины сохраняют исходный порядок.</p>
@@ -102,7 +102,7 @@ vector&lt;string&gt; by_length(vector&lt;string&gt; words) {
 </details>
 
 <h2>Когда важен исходный порядок</h2>
-<p>При сортировке только по длине слова <code>aa</code> и <code>ab</code> имеют одинаковый ключ. <strong>Стабильная сортировка</strong> оставит их в том порядке, в котором они встретились на входе. В Python <code>sorted</code> стабильна. В C++ для такой задачи есть <code>std::stable_sort</code>.</p>
+<p>При сортировке только по длине слова <code>aa</code> и <code>ab</code> имеют одинаковый ключ. <strong>Стабильная сортировка</strong> оставит их в том порядке, в котором они встретились на входе. В Python <code>sorted</code> стабильна. В C++ для такой задачи есть <code>std::stable_sort</code>. На исходном списке <code>aa, b, ab, a</code> сортировка только по длине даст <code>b, a, aa, ab</code>: односимвольное <code>b</code> останется перед <code>a</code>. Если добавить второй ключ, <code>by_length</code> поставит <code>a</code> перед <code>b</code>.</p>
 <p>Для <code>std::sort</code> верхняя оценка числа сравнений — <code>O(n log n)</code>. Если одно сравнение слов длиной до <code>L</code> занимает <code>O(L)</code>, общая верхняя оценка времени на сравнения — <code>O(n log n · L)</code>.</p>
 <hr>
 <p><a href="complexity-and-brute-force.html">← Сложность и перебор</a> · <a href="binary-search.html">→ Двоичный поиск</a></p>

@@ -40,13 +40,15 @@
 
 using std::vector;
 
-vector&lt;int&gt; values{10, 20, 30};
-values.insert(values.begin() + 1, 99);  // 10, 99, 20, 30
-values.erase(values.begin() + 1, values.begin() + 3);  // 10, 30
+int main() {
+    vector&lt;int&gt; values{10, 20, 30};
+    values.insert(values.begin() + 1, 99);  // 10, 99, 20, 30
+    values.erase(values.begin() + 1, values.begin() + 3);  // 10, 30
+}
 </code></pre>
 <p>При удалении левая граница указывает на <code>99</code>, правая — на <code>30</code>. Элемент на правой границе сохраняется.</p>
 <p><strong>Почему вставка в середину требует работы.</strong> Представим, что в буфере вектора есть место для четвёртого числа. На рисунке точка обозначает запас места за последним элементом. Чтобы освободить вторую позицию, достаточно сдвинуть хвост на одну позицию вправо, начиная с конца. Если первым переписать 30 числом 20, прежнее значение 30 будет потеряно.</p>
-<p><img src="../assets/cpp/vector-insert.svg" alt="Если место есть, хвост из 20 и 30 можно перенести вправо, начиная с конца, затем записать 99 на индекс 1."></p>
+<details class="chapter-diagram"><summary><img src="../assets/cpp/vector-insert.svg" alt="Если место есть, хвост из 20 и 30 можно перенести вправо, начиная с конца, затем записать 99 на индекс 1."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/vector-insert.svg" alt="Если место есть, хвост из 20 и 30 можно перенести вправо, начиная с конца, затем записать 99 на индекс 1."></div></details>
 <div id="practice"><section class="experiment" id="lab-sequence-operations">
   <h3>Сколько чисел придётся сдвинуть?</h3>
   <p>В буфере вектора есть место ещё для одного элемента. Выбери позицию вставки и перемести хвост по одной ячейке. Сравни вставку в начало и в конец.</p>
@@ -114,21 +116,32 @@ values.erase(values.begin() + 1, values.begin() + 3);  // 10, 30
 <h2>Как удалить соседние повторы</h2>
 <p><code>std::unique</code> оставляет по одному элементу от каждой <strong>соседней</strong> группы равных. Для <code>{4, 4, 2, 4}</code> полезная часть станет <code>{4, 2, 4}</code>. Длина вектора остаётся прежней. Алгоритм возвращает новый конец полезной части. Поэтому обычно пишут:</p>
 <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
 
 using std::unique;
+using std::vector;
 
-values.erase(unique(values.begin(), values.end()), values.end());
+int main() {
+    vector&lt;int&gt; values{4, 4, 2, 4};
+    auto new_end = unique(values.begin(), values.end());
+    values.erase(new_end, values.end());  // Остались 4, 2, 4.
+}
 </code></pre>
 <p>Если нужны все разные числа и изменение порядка допустимо, сначала отсортируй вектор: тогда равные числа окажутся рядом.</p>
 <h2>Как удалить элементы по условию</h2>
 <p>С <code>remove_if</code> похожий принцип. Алгоритм сдвигает вперёд элементы, которые надо сохранить, а хвост удаляет сам вектор:</p>
 <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
 
 using std::remove_if;
+using std::vector;
 
-auto new_end = remove_if(values.begin(), values.end(),
-                         [](int value) { return value &lt; 0; });
-values.erase(new_end, values.end());
+int main() {
+    vector&lt;int&gt; values{2, -5, 3};
+    auto new_end = remove_if(values.begin(), values.end(),
+                             [](int value) { return value &lt; 0; });
+    values.erase(new_end, values.end());  // Остались 2, 3.
+}
 </code></pre>
 <p>Чтобы убрать точное значение <code>x</code>, в таком же шаблоне используй <code>std::remove(values.begin(), values.end(), x)</code>. Начиная с <strong>C++20</strong>, для вектора можно написать <code>std::erase(values, x)</code> или <code>std::erase_if(values, pred)</code>. Это свободные функции, а <code>values.erase(position)</code> — метод вектора. Для решения под C++17 используй два предыдущих шаблона.</p>
 <h2>Как сложить элементы</h2>

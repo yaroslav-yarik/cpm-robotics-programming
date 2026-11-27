@@ -13,7 +13,7 @@ int area = square(side);  // area получает 16, side по-прежнем�
 <p>В объявлении <code>int square(int number)</code> первый <code>int</code> задаёт тип результата, а <code>int number</code> объявляет параметр. При вызове значение аргумента <code>side</code> копируется в <code>number</code>.</p>
 <p>В примере предполагается, что результат помещается в <code>int</code>. <code>return</code> заканчивает работу функции и передаёт результат. Если функция только выполняет действие, можно объявить её с результатом <code>void</code>. Тогда <code>return;</code> означает «закончить работу сейчас».</p>
 <p><strong>Как процессор вызывает функцию.</strong> Если <code>square</code> вызывается отдельной командой, процессору понадобятся две вещи — значение аргумента и адрес команды, с которой продолжить работу после возврата. На многих платформах маленький аргумент передают в регистре. Функция умножает число, оставляет результат в оговорённом регистре и возвращает управление вызывающему коду.</p>
-<p><img src="../assets/cpp/call-return.svg" alt="Вызов передаёт 4 и сохраняет адрес продолжения, функция умножает 4 на 4 и возвращает 16."></p>
+<details class="chapter-diagram"><summary><img src="../assets/cpp/call-return.svg" alt="Вызов передаёт 4 и сохраняет адрес продолжения, функция умножает 4 на 4 и возвращает 16."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/call-return.svg" alt="Вызов передаёт 4 и сохраняет адрес продолжения, функция умножает 4 на 4 и возвращает 16."></div></details>
 <p>Компилятор также может подставить тело <code>square</code> прямо на место вызова. Такое преобразование называют <em>встраиванием</em>. Тогда переход к функции и обратный переход исчезают, а результат для <code>side = 4</code> остаётся равен 16.</p>
 <h2>Ссылка и изменение исходной переменной</h2>
 <p>Ссылка — другое имя уже существующего объекта. В записи <code>int&amp; alias = value;</code> выражения <code>alias</code> и <code>value</code> обозначают один и тот же <code>int</code>. Если записать <code>alias = 5;</code>, значение <code>value</code> тоже будет 5.</p>
@@ -49,7 +49,7 @@ add_bonus(points);  // Теперь points равно 15.
     const ref = get('[data-mode]').value === 'ref';
     const start = Number(get('[data-start]').value);
     const newPoints = ref && step >= 2 ? start + 5 : start;
-    get('[data-code]').textContent = 'void add_bonus(int' + (ref ? '&' : '') + ' score) { score += 5; }\nint points = ' + start + ';\nadd_bonus(points);';
+    get('[data-code]').textContent = 'void add_bonus(int' + (ref ? '&' : '') + ' score) { score += 5; }\n\nint main() {\n    int points = ' + start + ';\n    add_bonus(points);\n}';
     get('[data-points]').textContent = String(newPoints);
     get('[data-score]').textContent = step === 1 ? String(start) : step === 2 ? String(start + 5) : '—';
     status.textContent = [
@@ -104,7 +104,13 @@ add_bonus(points);  // Теперь points равно 15.
 
 using std::cout;
 
-// Функции square и add_bonus определены выше.
+int square(int number) {
+    return number * number;
+}
+
+void add_bonus(int&amp; score) {
+    score += 5;
+}
 
 void swap_scores(int* left, int* right) {
     // Оба указателя должны указывать на существующие int.
