@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Векторы и координаты робота · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Векторы и координаты робота</h1>
+<p>Робот стоит в точке A, смотрит в направлении B и видит метку P. По координатам можно узнать, насколько метка впереди, с какой стороны от курса она находится и где её искать на общей карте. Выберем ось x вправо, ось y вверх и положительные углы против часовой стрелки.</p>
+<h2>Проекция на направление движения</h2>
+<p>Вектор из A в B равен <code>u = B − A</code>. Для метки возьмём <code>v = P − A</code>. Скалярное произведение <code>u · v = ux·vx + uy·vy</code> равно произведению длин векторов и косинусу угла между ними. Поэтому, разделив <code>u · v</code> на длину <code>|u|</code>, получим <strong>знаковую длину проекции</strong> вектора v на направление u. Положительное значение означает «впереди», отрицательное — «позади».</p>
+<p>Чтобы найти саму точку проекции на прямой AB, запишем её как <code>A + t·u</code>. Разность между меткой и проекцией перпендикулярна u, поэтому <code>(v − t·u) · u = 0</code>. Отсюда <code>t = (v · u) / (u · u)</code>. Для ближайшей точки <strong>на отрезке</strong> ограничь t диапазоном от 0 до 1. Если A = B, у прямой нет направления, а ближайшая точка отрезка всегда A.</p>
+<h2>С какой стороны метка</h2>
+<p>Величину <code>det(u, v) = ux·vy − uy·vx</code> называют определителем пары векторов. Её модуль равен площади параллелограмма, поскольку <code>|u|</code> — длина основания, а <code>|det(u, v)| / |u|</code> — высота. Для треугольника ABP ориентированная площадь равна <code>det(u, v) / 2</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Значение определителя</th>
+<th>Положение P при взгляде из A к B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Больше нуля</td>
+<td>Слева</td>
+</tr>
+<tr>
+<td>Меньше нуля</td>
+<td>Справа</td>
+</tr>
+<tr>
+<td>Равно нулю</td>
+<td>На прямой AB</td>
+</tr>
+</tbody></table>
+<p>Последняя строка предполагает A ≠ B. Для целочисленных координат можно сравнить определитель с нулём точно. На изображениях ось y часто направлена вниз. Сначала переведи точки в выбранную систему координат или учти, что знак определителя поменяется.</p>
+<p>Пусть <code>A = (1, 2)</code>, <code>B = (4, 6)</code> и <code>P = (0, 9)</code>. Тогда <code>u = (3, 4)</code>, <code>v = (−1, 7)</code> и <code>|u| = 5</code>. Скалярное произведение равно <code>−3 + 28 = 25</code>. Метка на 5 единиц впереди, а точка её проекции совпадает с B, потому что <code>t = 25 / 25 = 1</code>. Определитель равен <code>21 + 4 = 25</code>. Значит, метка слева, на расстоянии <code>25 / 5 = 5</code> от прямой.</p>
+<div id="practice"><section class="experiment">
+<h3>Найди метку относительно курса</h3>
+<p>Измени курс и положение метки. Посмотри, когда проекция становится отрицательной и когда метка переходит на другую сторону.</p>
+<div class="controls">
+<label>Курс <output data-heading-value></output><br><input type="range" min="-180" max="180" step="5" value="0" data-heading aria-label="Курс в градусах"></label>
+<label>Координата x <output data-x-value></output><br><input type="range" min="-5" max="5" value="3" data-x aria-label="Координата метки x"></label>
+<label>Координата y <output data-y-value></output><br><input type="range" min="-3" max="3" value="2" data-y aria-label="Координата метки y"></label>
+</div>
+<svg viewBox="0 0 490 354" style="display:block;width:100%;max-width:38rem" role="img" aria-label="Карта с курсом робота, меткой и её проекцией">
+<title>Курс, метка и проекция</title>
+<defs><pattern id="geometry-grid" width="32" height="32" patternUnits="userSpaceOnUse" x="21" y="17"><path d="M32 0H0V32" fill="none" stroke="#d7e5df"/></pattern></defs>
+<rect x="21" y="17" width="448" height="320" rx="12" fill="#fff"/>
+<rect x="21" y="17" width="448" height="320" rx="12" fill="url(#geometry-grid)"/>
+<path d="M21 177H469 M245 17V337" stroke="#9cabb4"/>
+<g fill="#4a6374" font-size="16"><text x="452" y="171">x</text><text x="253" y="36">y</text></g>
+<line data-axis x1="245" y1="177" x2="245" y2="177" stroke="#167061" stroke-width="2" stroke-dasharray="6 5"/>
+<g data-course fill="#167061"><path d="M0 -3H117V-9L132 0L117 9V3H0Z"/></g>
+<line data-projection stroke="#be5a14" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="245" cy="177" r="6" fill="#167061"/>
+<circle data-foot r="5" fill="#fff" stroke="#be5a14" stroke-width="3"/>
+<circle data-target r="7" fill="#244f98" stroke="#fff" stroke-width="2"/>
+</svg>
+<p><strong style="color:#167061">Стрелка</strong> — курс, <strong style="color:#244f98">синяя точка</strong> — метка, <strong style="color:#9e4b10">кольцо</strong> — проекция.</p>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const get = selector => root.querySelector(selector);
+  const x = get('[data-x]');
+  const y = get('[data-y]');
+  const heading = get('[data-heading]');
+  const mapX = value => 245 + 32 * value;
+  const mapY = value => 177 - 32 * value;
+  const format = value => (Math.abs(value) < 0.005 ? 0 : value).toLocaleString('ru-RU', {maximumFractionDigits: 2});
+  function position(selector, attributes) {
+    const element = get(selector);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  }
+  function update() {
+    const angle = Number(heading.value) * Math.PI / 180;
+    const px = Number(x.value), py = Number(y.value);
+    const ux = Math.cos(angle), uy = Math.sin(angle);
+    const along = px * ux + py * uy;
+    const across = ux * py - uy * px;
+    const fx = along * ux, fy = along * uy;
+    get('[data-heading-value]').value = heading.value + '°';
+    get('[data-x-value]').value = x.value;
+    get('[data-y-value]').value = y.value;
+    const extent = Math.min(7 / Math.abs(ux), 5 / Math.abs(uy));
+    position('[data-axis]', {x1: mapX(-extent * ux), y1: mapY(-extent * uy), x2: mapX(extent * ux), y2: mapY(extent * uy)});
+    position('[data-course]', {transform: 'translate(245 177) rotate(' + (-heading.value) + ')'});
+    position('[data-target]', {cx: mapX(px), cy: mapY(py)});
+    position('[data-foot]', {cx: mapX(fx), cy: mapY(fy)});
+    position('[data-projection]', {x1: mapX(px), y1: mapY(py), x2: mapX(fx), y2: mapY(fy)});
+    const side = Math.abs(across) < 1e-9 ? 'на линии курса' : across > 0 ? 'слева' : 'справа';
+    get('[role=status]').textContent = 'Проекция: ' + format(along) + '. Определитель единичного вектора курса и вектора к метке: ' + format(across) + '. Метка ' + side + '.';
+  }
+  for (const slider of [x, y, heading]) slider.addEventListener('input', update);
+  update();
+})();
+</script>
+</section>
+</div>
+
+<h2>Из координат робота в координаты карты</h2>
+<p>Пусть в локальной системе x направлен вперёд, y влево. Когда нос робота повёрнут на угол θ от оси x карты, его локальные оси на карте имеют направления <code>(cos θ, sin θ)</code> и <code>(−sin θ, cos θ)</code>. Умножим первое направление на локальное x, второе на локальное y и сложим. Для точки добавим координаты робота <code>(X, Y)</code>.</p>
+<ul>
+<li><code>x_карты = X + x·cos θ − y·sin θ</code></li>
+<li><code>y_карты = Y + x·sin θ + y·cos θ</code></li>
+</ul>
+<p>При <code>(X, Y) = (10, 4)</code> и <code>θ = 90°</code> локальная точка <code>(2, 1)</code> поворачивается в <code>(−1, 2)</code> и попадает в <code>(9, 6)</code>. Для обратного перехода сначала вычти <code>(X, Y)</code>, затем поверни на <code>−θ</code>. В коде углы для <code>sin</code> и <code>cos</code> задаются в радианах. Формула перевода — <code>градусы · π / 180</code>.</p>
+<h2>Шаблон вычислений</h2>
+<p>Для функций с целыми векторами ниже достаточно <code>long long</code>, если исходные координаты по модулю не превышают <code>10⁹</code>. Тогда компоненты разностей не превышают <code>2·10⁹</code>, а сумма двух произведений по модулю не выше <code>8·10¹⁸</code>. Каждая операция занимает <code>O(1)</code> времени и дополнительной памяти. После поворота координаты вещественные, и сравнения требуют точности, указанной в условии.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+
+using std::cos;
+using std::sin;
+
+struct Vector {
+    long long x, y;
+};
+
+struct Point {
+    double x, y;
+};
+
+long long dot(Vector u, Vector v) {
+    return u.x * v.x + u.y * v.y;
+}
+
+long long determinant(Vector u, Vector v) {
+    return u.x * v.y - u.y * v.x;
+}
+
+double projection_parameter(Vector u, Vector v) {
+    // Здесь u — ненулевой вектор.
+    return static_cast&lt;double&gt;(dot(u, v)) / dot(u, u);
+}
+
+Point to_map(Point local, Point origin, double angle) {
+    return {
+        origin.x + local.x * cos(angle) - local.y * sin(angle),
+        origin.y + local.x * sin(angle) + local.y * cos(angle)
+    };
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">from math import cos, sin
+
+
+def dot(u, v):
+    return u[0] * v[0] + u[1] * v[1]
+
+
+def determinant(u, v):
+    return u[0] * v[1] - u[1] * v[0]
+
+
+def projection_parameter(u, v):
+    # Здесь u — ненулевой вектор.
+    return dot(u, v) / dot(u, u)
+
+
+def to_map(local, origin, angle):
+    x, y = local
+    X, Y = origin
+    return (X + x * cos(angle) - y * sin(angle),
+            Y + x * sin(angle) + y * cos(angle))
+</code></pre>
+</details>
+</article></main></body></html>

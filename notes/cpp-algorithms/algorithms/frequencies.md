@@ -77,4 +77,4 @@ def equal_pairs(values):
 
 ---
 
-[← Два указателя и скользящее окно](two-pointers-and-window.md) · [→ Обходы клеточной карты](grid-traversal.md)
+[← Отрезок с заданной суммой](exact-sum.md) · [→ Обходы клеточной карты](grid-traversal.md)

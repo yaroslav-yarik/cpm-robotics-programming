@@ -1,0 +1,43 @@
+<section class="experiment" id="lab-math-round">
+  <h3>Четыре способа округлить число</h3>
+  <p>Проверь, что получится для −2.5 и 2.5. Затем найди положительное число, у которого floor и round дают разные ответы.</p>
+  <label for="rounding-value">Число</label>
+  <input id="rounding-value" type="range" min="-5" max="5" step="0.25" value="-2.5">
+  <p data-result role="status"></p>
+  <table>
+    <thead><tr><th scope="col">Вызов</th><th scope="col">Результат</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>std::floor</code></th><td data-floor></td></tr>
+      <tr><th scope="row"><code>std::ceil</code></th><td data-ceil></td></tr>
+      <tr><th scope="row"><code>std::round</code></th><td data-round></td></tr>
+      <tr><th scope="row"><code>std::trunc</code></th><td data-trunc></td></tr>
+    </tbody>
+  </table>
+  <style>
+    #rounding-value { width: min(16rem, 75%); vertical-align: middle; }
+  </style>
+  <script>
+  (() => {
+    const root = document.getElementById('lab-math-round');
+    const input = root.querySelector('input');
+    const floor = root.querySelector('[data-floor]');
+    const ceil = root.querySelector('[data-ceil]');
+    const round = root.querySelector('[data-round]');
+    const trunc = root.querySelector('[data-trunc]');
+    const result = root.querySelector('[data-result]');
+
+    function update() {
+      const value = input.valueAsNumber;
+      const nearest = Math.sign(value) * Math.floor(Math.abs(value) + 0.5);
+      floor.textContent = Math.floor(value);
+      ceil.textContent = Math.ceil(value);
+      round.textContent = nearest;
+      trunc.textContent = Math.trunc(value);
+      result.textContent = 'Число ' + value + '. Ближайшее целое по std::round равно ' + nearest + '.';
+    }
+
+    input.addEventListener('input', update);
+    update();
+  })();
+  </script>
+</section>

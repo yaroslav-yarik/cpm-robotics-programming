@@ -1,0 +1,43 @@
+<section class="experiment">
+<h3>Сколько вариантов осталось?</h3>
+<p>Набери 1, 0, 1. Какое следующее показание оставит только старт 3?</p>
+<div class="controls"><button>Считать 0</button><button>Считать 1</button><button>Отменить</button><button>Сначала</button></div>
+<div data-strip style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center"></div>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const tiles = '1011010';
+  const [zero, one, undo, reset] = root.querySelectorAll('button');
+  let readings = '';
+  function render() {
+    const strip = root.querySelector('[data-strip]');
+    strip.replaceChildren();
+    const starts = [];
+    Array.from(tiles).forEach((bit, index) => {
+      const match = tiles.startsWith(readings, index);
+      if (match) starts.push(index);
+      const cell = document.createElement('div');
+      cell.style.background = bit === '1' ? '#173448' : '#e5ecee';
+      cell.style.color = bit === '1' ? 'white' : '#173448';
+      cell.style.padding = '.5rem 0';
+      cell.textContent = bit;
+      const label = document.createElement('div');
+      label.textContent = index + (match ? ' ↑' : '');
+      const column = document.createElement('div');
+      column.append(cell, label);
+      strip.append(column);
+    });
+    root.querySelector('[role=status]').textContent = 'Запись ' + (readings || 'пуста') +
+      '. Возможные старты: ' + (starts.join(', ') || 'нет') + '.';
+    undo.disabled = reset.disabled = !readings;
+    zero.disabled = one.disabled = !starts.length || readings.length === tiles.length;
+  }
+  zero.onclick = () => { readings += '0'; render(); };
+  one.onclick = () => { readings += '1'; render(); };
+  undo.onclick = () => { readings = readings.slice(0, -1); render(); };
+  reset.onclick = () => { readings = ''; render(); };
+  render();
+})();
+</script>
+</section>

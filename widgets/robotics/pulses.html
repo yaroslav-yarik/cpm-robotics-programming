@@ -1,0 +1,43 @@
+<section class="experiment">
+<h3>Измени сигнал</h3>
+<p>Нажми на последний ноль. Затем попробуй соединить вспышки, убрав паузу между ними.</p>
+<div class="controls" data-bits></div>
+<p role="status"></p>
+<button type="button">Восстановить запись</button>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const initial = '011001110';
+  const reset = root.querySelector('button');
+  let bits = Array.from(initial);
+  const buttons = bits.map((bit, index) => {
+    const button = document.createElement('button');
+    button.onclick = () => {
+      bits[index] = bits[index] === '1' ? '0' : '1';
+      render();
+    };
+    root.querySelector('[data-bits]').append(button);
+    return button;
+  });
+  function render() {
+    buttons.forEach((button, index) => {
+      button.textContent = bits[index];
+      button.setAttribute('aria-label', 'Интервал ' + index + ', уровень ' + bits[index]);
+      button.setAttribute('aria-pressed', String(bits[index] === '1'));
+    });
+    const report = [];
+    for (const match of bits.join('').matchAll(/1+/g)) {
+      const width = match[0].length;
+      const end = match.index + width;
+      let symbol = width <= 2 ? 'точка' : 'тире';
+      if (width > 4) symbol = '? слишком долго';
+      if (match.index === 0 || end === bits.length) symbol = '? граница записи';
+      report.push('[' + match.index + ', ' + end + ') · ' + width + ' мс · ' + symbol);
+    }
+    root.querySelector('[role=status]').textContent = report.join(' / ') || 'Вспышек нет.';
+  }
+  reset.onclick = () => { bits = Array.from(initial); render(); };
+  render();
+})();
+</script>
+</section>

@@ -136,4 +136,4 @@ def longest_at_most(values, limit):
 
 ---
 
-[← Префиксные суммы](prefix-sums.md) · [→ Частоты](frequencies.md)
+[← Префиксные суммы](prefix-sums.md) · [→ Отрезок с заданной суммой](exact-sum.md)

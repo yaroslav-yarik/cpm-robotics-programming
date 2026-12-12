@@ -1,0 +1,82 @@
+<section class="experiment">
+<h3>Настрой регулятор платформы</h3>
+<p>Цель — 12°. Платформа начинает с 8°. Команда меняет угол на половину своего значения за шаг. Поставь I и D в ноль и сравни P = 1 и P = 3. Отключи ограничение, чтобы увидеть расходимость при P = 4,5.</p>
+<div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center">
+  <label style="min-width:0;max-width:100%">P <input data-p type="range" min="0" max="4.5" step=".1" value="2"> <output data-value></output></label>
+  <label style="min-width:0;max-width:100%">I <input data-i type="range" min="0" max="2" step=".1" value="1"> <output data-value></output></label>
+  <label style="min-width:0;max-width:100%">D <input data-d type="range" min="0" max="1" step=".1" value=".5"> <output data-value></output></label>
+  <label style="min-width:0;max-width:100%"><input data-limit type="checkbox" checked> Команда от −5 до 5</label>
+</div>
+<svg viewBox="0 0 640 220" style="width:100%;display:block;margin:.7rem 0" role="img" aria-label="Цель и угол платформы на 12 шагах"></svg>
+<label style="min-width:0;max-width:100%">Шаг <input data-step type="range" min="0" max="11" step="1" value="0"> <output data-step-number></output> из 11</label>
+<div tabindex="0" role="region" aria-label="Таблица вычислений" style="overflow-x:auto;margin-top:1rem"><table><thead><tr><th>Угол</th><th>Ошибка</th><th>P</th><th>I</th><th>D</th><th>Сумма</th><th>Команда</th></tr></thead>
+<tbody><tr><td data-result></td><td data-result></td><td data-result></td><td data-result></td><td data-result></td><td data-result></td><td data-result></td></tr></tbody></table></div>
+<p data-status role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const get = selector => root.querySelector(selector);
+  const controls = ['[data-p]', '[data-i]', '[data-d]'].map(get);
+  const values = root.querySelectorAll('[data-value]');
+  const commandLimit = get('[data-limit]');
+  const step = get('[data-step]');
+  const graph = get('svg');
+  const result = root.querySelectorAll('[data-result]');
+  const format = number => number.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  const clamp = (value, limit) => Math.min(limit, Math.max(-limit, value));
+
+  function render() {
+    const [kp, ki, kd] = controls.map((control, index) => {
+      values[index].textContent = format(control.valueAsNumber);
+      return control.valueAsNumber;
+    });
+    let angle = 8;
+    let integral = 0;
+    let previousError;
+    const steps = [];
+    for (let k = 0; k < 12; ++k) {
+      const error = 12 - angle;
+      integral = clamp(integral + error * .5, 3);
+      const p = kp * error;
+      const i = ki * integral;
+      const d = previousError === undefined ? 0 : kd * (error - previousError) / .5;
+      const sum = p + i + d;
+      const command = commandLimit.checked ? clamp(sum, 5) : sum;
+      steps.push({ angle, error, p, i, d, sum, command });
+      angle += .5 * command;
+      previousError = error;
+    }
+
+    const selected = step.valueAsNumber;
+    const { angle: position, error, p, i, d, sum, command } = steps[selected];
+    get('[data-step-number]').textContent = selected;
+    [position, error, p, i, d, sum, command].forEach((value, index) => {
+      result[index].textContent = format(value);
+    });
+    get('[data-status]').textContent = sum === command
+      ? 'После команды угол станет ' + format(position + .5 * command) + '°.'
+      : 'Привод достиг предела. После команды угол станет ' + format(position + .5 * command) + '°.';
+
+    const angles = steps.map(item => item.angle);
+    const low = Math.min(7, ...angles);
+    const high = Math.max(13, ...angles);
+    const x = k => 54 + k * 50;
+    const y = value => 188 - 148 * (value - low) / (high - low);
+    const points = angles.map((value, k) => x(k) + ',' + y(value)).join(' ');
+    const labels = angles.map((_, k) => '<text x="' + x(k) + '" y="210" text-anchor="middle" fill="currentColor">' + k + '</text>').join('');
+    graph.innerHTML = '<path d="M54 26V192H604" fill="none" stroke="#94a3b8"/>'
+      + '<line x1="54" x2="604" y1="' + y(12) + '" y2="' + y(12) + '" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>'
+      + '<text x="54" y="17" fill="currentColor">Угол, °</text>'
+      + '<text x="604" y="17" text-anchor="end" fill="#b45309">Цель 12°</text>'
+      + '<text x="49" y="45" text-anchor="end" fill="currentColor">' + format(high) + '</text>'
+      + '<text x="49" y="190" text-anchor="end" fill="currentColor">' + format(low) + '</text>'
+      + '<polyline points="' + points + '" fill="none" stroke="#0f766e" stroke-width="3"/>'
+      + '<circle cx="' + x(selected) + '" cy="' + y(position) + '" r="6" fill="#0f766e" stroke="white" stroke-width="2"/>'
+      + labels;
+  }
+
+  [...controls, commandLimit, step].forEach(control => control.addEventListener('input', render));
+  render();
+})();
+</script>
+</section>

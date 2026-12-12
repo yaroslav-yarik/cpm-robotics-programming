@@ -1,0 +1,94 @@
+<section class="experiment" id="lab-direction">
+  <h3>Куда направлен вектор?</h3>
+  <p>Измени знак одной координаты и проследи за углом. Затем установи обе координаты в ноль.</p>
+  <div class="direction-controls">
+    <label>Горизонталь dx <input type="range" min="-5" max="5" step="1" value="-3" data-x></label>
+    <label>Вертикаль dy <input type="range" min="-5" max="5" step="1" value="4" data-y></label>
+  </div>
+  <canvas width="300" height="300" aria-hidden="true"></canvas>
+  <p data-result role="status"></p>
+  <style>
+    #lab-direction .direction-controls { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+    #lab-direction label { display: grid; gap: .3rem; }
+    #lab-direction canvas { display: block; width: min(100%, 300px); height: auto; margin: .9rem 0; border: 1px solid #96acb7; border-radius: .4rem; }
+  </style>
+  <script>
+  (() => {
+    const root = document.getElementById('lab-direction');
+    const dxInput = root.querySelector('[data-x]');
+    const dyInput = root.querySelector('[data-y]');
+    const result = root.querySelector('[data-result]');
+    const canvas = root.querySelector('canvas');
+    const drawing = canvas.getContext('2d');
+    const center = 150;
+    const step = 24;
+    const format = number => number.toFixed(2);
+
+    function segment(startX, startY, endX, endY) {
+      drawing.beginPath();
+      drawing.moveTo(startX, startY);
+      drawing.lineTo(endX, endY);
+      drawing.stroke();
+    }
+
+    function draw(dx, dy, direction) {
+      drawing.fillStyle = '#f6f9fc';
+      drawing.fillRect(0, 0, canvas.width, canvas.height);
+      drawing.strokeStyle = '#cbd8e2';
+      drawing.lineWidth = 1;
+
+      for (let index = -5; index <= 5; index++) {
+        const gridLine = center + index * step;
+        segment(gridLine, 20, gridLine, 280);
+        segment(20, gridLine, 280, gridLine);
+      }
+
+      drawing.strokeStyle = '#485f70';
+      drawing.lineWidth = 2;
+      segment(16, center, 284, center);
+      segment(center, 16, center, 284);
+      segment(278, center - 4, 284, center);
+      segment(278, center + 4, 284, center);
+      segment(center - 4, 22, center, 16);
+      segment(center + 4, 22, center, 16);
+      drawing.fillStyle = '#243e50';
+      drawing.font = '15px sans-serif';
+      drawing.fillText('x', 285, center - 8);
+      drawing.fillText('y', center + 10, 19);
+
+      if (direction === null) return;
+
+      // Верх экрана соответствует росту математической координаты y.
+      const endX = center + dx * step;
+      const endY = center - dy * step;
+      drawing.strokeStyle = '#a1430e';
+      drawing.beginPath();
+      drawing.arc(center, center, 17, 0, -direction, direction > 0);
+      drawing.stroke();
+      drawing.strokeStyle = '#175e95';
+      drawing.lineWidth = 3;
+      segment(center, center, endX, endY);
+      drawing.fillStyle = '#175e95';
+      drawing.beginPath();
+      drawing.arc(endX, endY, 5, 0, Math.PI * 2);
+      drawing.fill();
+    }
+
+    function update() {
+      const dx = dxInput.valueAsNumber;
+      const dy = dyInput.valueAsNumber;
+      const distance = Math.hypot(dx, dy);
+      const direction = distance === 0 ? null : Math.atan2(dy, dx);
+      draw(dx, dy, direction);
+      const angle = direction === null
+        ? 'Угол не определён.'
+        : 'Угол ' + format(direction * 180 / Math.PI) + '° (' + format(direction) + ' рад).';
+      result.textContent = 'Вектор (' + dx + ', ' + dy + '). Длина ' + format(distance) + '. ' + angle;
+    }
+
+    dxInput.addEventListener('input', update);
+    dyInput.addEventListener('input', update);
+    update();
+  })();
+  </script>
+</section>

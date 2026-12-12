@@ -91,6 +91,41 @@ def upper_bound(values, target):
 
 В стандартных библиотеках уже есть обе операции. В Python это `bisect_left` и `bisect_right` из модуля `bisect`. В C++ функции `std::lower_bound` и `std::upper_bound` возвращают итераторы. Чтобы получить индекс в векторе, вычти `values.begin()` из итератора. Для проверки наличия числа сначала убедись, что индекс меньше `values.size()`, и только затем сравни элемент с искомым числом.
 
+### Сколько раз встречается число
+
+В отсортированном массиве `[1, 3, 3, 7]` тройки занимают позиции 1 и 2. Первая граница указывает на первую тройку, вторая — на семёрку. Длина диапазона равна `3 − 1 = 2`. Для отсутствующей пятёрки обе границы укажут на семёрку. Если нужно только проверить наличие, в C++ достаточно `binary_search(values.begin(), values.end(), target)` из `<algorithm>`.
+
+**C++**
+
+```cpp
+#include <algorithm>
+#include <vector>
+
+using std::lower_bound;
+using std::upper_bound;
+using std::vector;
+
+auto count_equal(const vector<int>& values, int target) {
+    auto first = lower_bound(values.begin(), values.end(), target);
+    auto after = upper_bound(first, values.end(), target);
+    return after - first;
+}
+```
+
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+```python
+from bisect import bisect_left, bisect_right
+
+def count_equal(values, target):
+    first = bisect_left(values, target)
+    after = bisect_right(values, target, lo=first)
+    return after - first
+```
+
+</details>
+
 ## Как найти минимальную вместимость
 
 Нужно перевезти 11 одинаковых деталей не более чем за 3 рейса. Машина вместимостью 3 детали сделает четыре рейса. Машине вместимостью 4 хватит трёх. Ответ равен 4.

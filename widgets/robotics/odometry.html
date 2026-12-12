@@ -1,0 +1,81 @@
+<section class="experiment">
+<h3>Проведи робота по дуге</h3>
+<p>Робот стартует из центра и смотрит вправо. Сравни прямой ход, поворот вокруг одного колеса и разворот на месте. Можно менять оба энкодера вручную. Диаметр колёс 6 см, колея 12 см, один оборот даёт 360 отсчётов.</p>
+<div class="controls">
+<button type="button" data-preset="360 360">Прямо</button>
+<button type="button" data-preset="0 360">Поворот вокруг колеса</button>
+<button type="button" data-preset="-180 180">На месте</button>
+<button type="button" data-preset="60 420">Четверть круга</button>
+</div>
+<div class="controls">
+<label>Левое колесо <output data-left-value></output><br><input type="range" min="-480" max="480" step="10" value="60" data-left aria-label="Приращение левого энкодера"></label>
+<label>Правое колесо <output data-right-value></output><br><input type="range" min="-480" max="480" step="10" value="420" data-right aria-label="Приращение правого энкодера"></label>
+</div>
+<svg viewBox="0 0 490 290" style="display:block;width:100%;max-width:38rem" role="img" aria-label="Траектории центра робота и двух колёс, вид сверху">
+<title>Траектория колёс и положение робота в конце шага</title>
+<defs><pattern id="odometry-grid" width="25" height="25" patternUnits="userSpaceOnUse" x="245" y="145"><path d="M25 0H0V25" fill="none" stroke="#d7e5df"/></pattern></defs>
+<rect x="1" y="1" width="488" height="288" rx="12" fill="#fff" stroke="#c4d2db"/>
+<rect x="1" y="1" width="488" height="288" rx="12" fill="url(#odometry-grid)"/>
+<path d="M1 145H489 M245 1V289" stroke="#a2b3b8"/>
+<polyline data-left-path fill="none" stroke="#285ca3" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline data-right-path fill="none" stroke="#b65a19" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline data-center-path fill="none" stroke="#137264" stroke-width="3"/>
+<circle cx="245" cy="145" r="4" fill="#137264"/>
+<g data-robot>
+<rect x="-13" y="-13" width="28" height="26" rx="6" fill="#d0ebe1" stroke="#137264" stroke-width="2"/>
+<path d="M-9 -15H9 M-9 15H9" stroke="#172f45" stroke-width="5" stroke-linecap="round"/>
+<path d="M-4 0H9 M4 -5L9 0L4 5" fill="none" stroke="#137264" stroke-width="2"/>
+</g>
+</svg>
+<p>Синяя пунктирная линия — левое колесо, рыжая — правое. Сплошная зелёная линия — середина оси. Клетка соответствует 10 см.</p>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const get = selector => root.querySelector(selector);
+  const left = get('[data-left]');
+  const right = get('[data-right]');
+  const format = value => (Math.abs(value) < 0.005 ? 0 : value).toLocaleString('ru-RU', {maximumFractionDigits: 2});
+  function update() {
+    const leftDistance = Number(left.value) * Math.PI / 60;
+    const rightDistance = Number(right.value) * Math.PI / 60;
+    const distance = (leftDistance + rightDistance) / 2;
+    const angle = (rightDistance - leftDistance) / 12;
+    const fromStart = fraction => {
+      const halfway = fraction * angle / 2;
+      const scale = Math.abs(halfway) < 1e-8 ? 1 : Math.sin(halfway) / halfway;
+      const chord = fraction * distance * scale;
+      return [chord * Math.cos(halfway), chord * Math.sin(halfway)];
+    };
+    const screen = (x, y) => [245 + 2.5 * x, 145 - 2.5 * y];
+    for (const [side, offset] of [['left', 6], ['right', -6], ['center', 0]]) {
+      const path = [];
+      for (let step = 0; step <= 64; ++step) {
+        const fraction = step / 64;
+        const [x, y] = fromStart(fraction);
+        const heading = angle * fraction;
+        path.push(screen(x - offset * Math.sin(heading), y + offset * Math.cos(heading)).join(','));
+      }
+      get('[data-' + side + '-path]').setAttribute('points', path.join(' '));
+    }
+    const [x, y] = fromStart(1);
+    const [screenX, screenY] = screen(x, y);
+    const degrees = angle * 180 / Math.PI;
+    get('[data-robot]').setAttribute('transform', 'translate(' + screenX + ' ' + screenY + ') rotate(' + (-degrees) + ')');
+    get('[data-left-value]').value = left.value;
+    get('[data-right-value]').value = right.value;
+    get('[role=status]').textContent = 'Пути колёс: ' + format(leftDistance) + ' см и ' + format(rightDistance) +
+      ' см. Длина пути центра: ' + format(Math.abs(distance)) + ' см. Поворот: ' + format(degrees) +
+      '°. Координаты центра: (' + format(x) + '; ' + format(y) + ') см.';
+  }
+  for (const slider of [left, right]) slider.addEventListener('input', update);
+  for (const button of root.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      [left.value, right.value] = button.dataset.preset.split(' ');
+      update();
+    });
+  }
+  update();
+})();
+</script>
+</section>

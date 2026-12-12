@@ -1,0 +1,31 @@
+<section class="experiment">
+<h3>Собери период из восьми тактов</h3>
+<label>Тактов с уровнем 6 В <input type="range" min="0" max="8" value="2"> <output></output></label>
+<div data-wave style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:1rem 0;text-align:center"></div>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const input = root.querySelector('input');
+  const cells = Array.from({length: 8}, () => {
+    const cell = document.createElement('span');
+    cell.style.padding = '.5rem 0';
+    root.querySelector('[data-wave]').append(cell);
+    return cell;
+  });
+  input.oninput = () => {
+    const high = Number(input.value);
+    root.querySelector('output').textContent = high;
+    cells.forEach((cell, index) => {
+      cell.textContent = index < high ? '1' : '0';
+      cell.style.background = index < high ? '#146458' : '#e1eaef';
+      cell.style.color = index < high ? 'white' : '#173448';
+    });
+    const duty = high / 8;
+    root.querySelector('[role=status]').textContent = 'Заполнение ' + (100 * duty).toLocaleString('ru') +
+      ' %. Средняя мощность ' + (3 * duty).toLocaleString('ru') + ' Вт. За период выделится ' + 3 * high + ' мДж.';
+  };
+  input.oninput();
+})();
+</script>
+</section>

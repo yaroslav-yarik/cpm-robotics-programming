@@ -1,0 +1,73 @@
+<section class="experiment">
+<h3>Собери две ступени</h3>
+<p>Шестерни B и C закреплены на общем валу. Настрой число зубьев и сравни вращение трёх валов. Попробуй сделать число оборотов выходного и входного валов одинаковым.</p>
+<div class="controls">
+<label>A <select data-teeth aria-label="Зубья A"><option>12</option><option selected>18</option><option>24</option><option>30</option><option>36</option></select></label>
+<label>B <select data-teeth aria-label="Зубья B"><option>12</option><option>18</option><option>24</option><option selected>30</option><option>36</option></select></label>
+<label>C <select data-teeth aria-label="Зубья C"><option selected>12</option><option>18</option><option>24</option><option>30</option><option>36</option></select></label>
+<label>D <select data-teeth aria-label="Зубья D"><option>12</option><option>18</option><option>24</option><option>30</option><option selected>36</option></select></label>
+</div>
+<svg viewBox="0 0 470 282" style="display:block;width:100%;max-width:38rem" role="img" aria-label="Две пары шестерён и общий вал B и C">
+<title>Кинематическая схема зубчатой передачи</title>
+<rect x="1" y="1" width="468" height="280" rx="14" fill="#fff" stroke="#c4d2db"/>
+<line data-shaft y1="76" y2="204" stroke="#6b6483" stroke-width="8"/>
+<g data-pair="0"></g><g data-pair="1"></g>
+</svg>
+<label>Входной вал, обороты <output data-turn-value></output><br><input type="range" min="-5" max="5" step="0.05" value="1" data-turn aria-label="Обороты входного вала"></label>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const inputs = Array.from(root.querySelectorAll('[data-teeth]'));
+  const turn = root.querySelector('[data-turn]');
+  const pairs = Array.from(root.querySelectorAll('[data-pair]'));
+  const centerY = [76, 204];
+  const colors = ['#197260', '#65538c', '#65538c', '#245593'];
+  const labels = ['A', 'B', 'C', 'D'];
+  const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+  const format = value => value.toLocaleString('ru-RU', {maximumFractionDigits: 3});
+  const circleRadius = teeth => 1.5 * teeth;
+  function wheel(index, teeth, x, y, turns, phase = 0) {
+    const radius = circleRadius(teeth);
+    const points = [];
+    for (let tooth = 0; tooth < teeth; ++tooth) {
+      for (const [offset, height] of [[-0.45, -2.5], [-0.28, 2.5], [0.28, 2.5], [0.45, -2.5]]) {
+        const angle = 2 * Math.PI * (tooth + offset) / teeth;
+        points.push(((radius + height) * Math.cos(angle)).toFixed(2) + ',' + ((radius + height) * Math.sin(angle)).toFixed(2));
+      }
+    }
+    const rotation = phase - 360 * turns;
+    return '<g transform="translate(' + x + ' ' + y + ')">' +
+      '<g transform="rotate(' + rotation + ')"><polygon points="' + points.join(' ') + '" fill="' + colors[index] + '"/>' +
+      '<path d="M0 0H' + (radius - 6) + '" stroke="#fff" stroke-width="3"/>' +
+      '<circle r="4" fill="#fff"/></g>' +
+      '<text x="0" y="' + (radius + 19) + '" text-anchor="middle" fill="#172f45" font-size="15" font-weight="700">' +
+      labels[index] + ' · ' + teeth + '</text></g>';
+  }
+  function update() {
+    const [a, b, c, d] = inputs.map(input => Number(input.value));
+    const inputTurns = Number(turn.value);
+    const middleTurns = -inputTurns * a / b;
+    const outputTurns = -middleTurns * c / d;
+    const center = 235;
+    const left = center - circleRadius(a) - circleRadius(b);
+    const right = center + circleRadius(c) + circleRadius(d);
+    const shaft = root.querySelector('[data-shaft]');
+    shaft.setAttribute('x1', center);
+    shaft.setAttribute('x2', center);
+    pairs[0].innerHTML = wheel(0, a, left, centerY[0], inputTurns) +
+      wheel(1, b, center, centerY[0], middleTurns, 180 / b);
+    pairs[1].innerHTML = wheel(2, c, center, centerY[1], middleTurns) +
+      wheel(3, d, right, centerY[1], outputTurns, 180 / d);
+    const common = gcd(a * c, b * d);
+    root.querySelector('[data-turn-value]').value = format(inputTurns);
+    root.querySelector('[role=status]').textContent =
+      'Ступени: −' + a + '/' + b + ' и −' + c + '/' + d + '. Итог: +' + (a * c / common) + '/' + (b * d / common) +
+      '. Средний вал: ' + format(middleTurns) + ' об. Выходной вал: ' + format(outputTurns) + ' об.';
+  }
+  for (const input of inputs) input.addEventListener('change', update);
+  turn.addEventListener('input', update);
+  update();
+})();
+</script>
+</section>

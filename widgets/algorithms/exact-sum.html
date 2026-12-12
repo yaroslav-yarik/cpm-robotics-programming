@@ -1,0 +1,51 @@
+<section class="experiment">
+<h3>Что останется после сжатия?</h3>
+<p>Начни с цели 4. Затем поставь 0 и посмотри, когда впервые появится непустой ответ.</p>
+<label>Цель <input type="range" min="0" max="11" value="4"> <output></output></label>
+<div class="controls" data-cells></div>
+<div class="controls"><button type="button" class="primary">Добавить справа</button><button type="button">Сначала</button></div>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const target = root.querySelector('input');
+  const [next, reset] = root.querySelectorAll('button');
+  const values = [2, 0, 3, 1, 4];
+  const cells = values.map(value => {
+    const cell = document.createElement('span');
+    cell.className = 'chip';
+    cell.textContent = value;
+    root.querySelector('[data-cells]').append(cell);
+    return cell;
+  });
+  let left, right, total;
+  function show(removed) {
+    root.querySelector('output').textContent = target.value;
+    cells.forEach((cell, index) => {
+      cell.classList.toggle('changed', left <= index && index < right);
+      cell.style.opacity = index < left ? '0.5' : '1';
+    });
+    const found = left < right && total === Number(target.value);
+    next.disabled = found || right === values.length;
+    const result = found ? 'Ответ найден.' : next.disabled ? 'Подходящего отрезка нет.' : '';
+    root.querySelector('[role=status]').textContent =
+      (removed.length ? 'Убрали слева ' + removed.join(', ') + '. ' : '') +
+      'Окно [' + left + ', ' + right + '), сумма ' + total + '. ' + result;
+  }
+  next.onclick = () => {
+    total += values[right++];
+    const removed = [];
+    while (total > Number(target.value)) {
+      removed.push(values[left]);
+      total -= values[left++];
+    }
+    show(removed);
+  };
+  reset.onclick = target.oninput = () => {
+    left = right = total = 0;
+    show([]);
+  };
+  reset.onclick();
+})();
+</script>
+</section>

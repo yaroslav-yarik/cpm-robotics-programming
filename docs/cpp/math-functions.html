@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Математические функции и округление · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Математические функции и округление</h1>
+<p>В заголовке <code>&lt;cmath&gt;</code> есть функции для корней, степеней, логарифмов и округления. Например, <code>std::sqrt(25.0)</code> возвращает <code>5.0</code>, а <code>std::abs(-3.5)</code> возвращает <code>3.5</code>.</p>
+<h2>Как округлять</h2>
+<p>Допустим, датчик передал поправку <code>-2.7</code> мм. Если у привода шаг 1 мм, способ округления меняет команду.</p>
+<table>
+<thead>
+<tr>
+<th>Цель</th>
+<th>Выражение</th>
+<th align="right">При <code>-2.7</code></th>
+<th align="right">При <code>2.7</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Целое снизу</td>
+<td><code>std::floor(value)</code></td>
+<td align="right">−3</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Целое сверху</td>
+<td><code>std::ceil(value)</code></td>
+<td align="right">−2</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Ближайшее целое</td>
+<td><code>std::round(value)</code></td>
+<td align="right">−3</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Отбросить дробную часть</td>
+<td><code>std::trunc(value)</code></td>
+<td align="right">−2</td>
+<td align="right">2</td>
+</tr>
+</tbody></table>
+<p>Для половин <code>std::round</code> выбирает целое дальше от нуля. Например, из <code>2.5</code> получается 3, а из <code>-2.5</code> получается −3. Все четыре функции для аргумента типа <code>double</code> возвращают <code>double</code>, даже если результат математически целый.</p>
+<div id="practice"><section class="experiment" id="lab-math-round">
+  <h3>Четыре способа округлить число</h3>
+  <p>Проверь, что получится для −2.5 и 2.5. Затем найди положительное число, у которого floor и round дают разные ответы.</p>
+  <label for="rounding-value">Число</label>
+  <input id="rounding-value" type="range" min="-5" max="5" step="0.25" value="-2.5">
+  <p data-result role="status"></p>
+  <table>
+    <thead><tr><th scope="col">Вызов</th><th scope="col">Результат</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>std::floor</code></th><td data-floor></td></tr>
+      <tr><th scope="row"><code>std::ceil</code></th><td data-ceil></td></tr>
+      <tr><th scope="row"><code>std::round</code></th><td data-round></td></tr>
+      <tr><th scope="row"><code>std::trunc</code></th><td data-trunc></td></tr>
+    </tbody>
+  </table>
+  <style>
+    #rounding-value { width: min(16rem, 75%); vertical-align: middle; }
+  </style>
+  <script>
+  (() => {
+    const root = document.getElementById('lab-math-round');
+    const input = root.querySelector('input');
+    const floor = root.querySelector('[data-floor]');
+    const ceil = root.querySelector('[data-ceil]');
+    const round = root.querySelector('[data-round]');
+    const trunc = root.querySelector('[data-trunc]');
+    const result = root.querySelector('[data-result]');
+
+    function update() {
+      const value = input.valueAsNumber;
+      const nearest = Math.sign(value) * Math.floor(Math.abs(value) + 0.5);
+      floor.textContent = Math.floor(value);
+      ceil.textContent = Math.ceil(value);
+      round.textContent = nearest;
+      trunc.textContent = Math.trunc(value);
+      result.textContent = 'Число ' + value + '. Ближайшее целое по std::round равно ' + nearest + '.';
+    }
+
+    input.addEventListener('input', update);
+    update();
+  })();
+  </script>
+</section>
+</div>
+
+<p>Преобразование <code>static_cast&lt;int&gt;(value)</code> тоже отбрасывает дробную часть. Пользуйся им, когда получающееся целое помещается в <code>int</code>. Для деления с округлением вверх, например при подсчёте коробок, можно остаться в целых числах. Если <code>items &gt;= 0</code> и <code>capacity &gt; 0</code>, формула <code>items / capacity + (items % capacity != 0)</code> добавляет коробку для остатка.</p>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+#include &lt;iostream&gt;
+
+using std::ceil;
+using std::cout;
+using std::floor;
+using std::round;
+
+int main() {
+    double offset = -2.7;
+    cout &lt;&lt; floor(offset) &lt;&lt; &#39; &#39; &lt;&lt; ceil(offset) &lt;&lt; &#39; &#39; &lt;&lt; round(offset) &lt;&lt; &#39;\n&#39;;
+
+    int items = 17;
+    int capacity = 5;
+    int boxes = items / capacity + (items % capacity != 0);
+    cout &lt;&lt; boxes &lt;&lt; &#39;\n&#39;;
+}
+</code></pre>
+<p>В первой строке программа напечатает <code>-3 -2 -3</code>. Во второй будет <code>4</code>, потому что три полные коробки вмещают 15 предметов, а для двух оставшихся нужна ещё одна.</p>
+<h2>Корни, степени и логарифмы</h2>
+<table>
+<thead>
+<tr>
+<th>Запись</th>
+<th>Что вычисляет</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>std::abs(value)</code></td>
+<td>Модуль</td>
+<td><code>abs(-3.5)</code> даёт 3.5</td>
+</tr>
+<tr>
+<td><code>std::sqrt(value)</code></td>
+<td>Квадратный корень</td>
+<td><code>sqrt(81.0)</code> даёт 9</td>
+</tr>
+<tr>
+<td><code>std::pow(base, exponent)</code></td>
+<td>Степень</td>
+<td><code>pow(2.0, 3.0)</code> даёт 8</td>
+</tr>
+<tr>
+<td><code>std::log(value)</code></td>
+<td>Натуральный логарифм</td>
+<td><code>log(1.0)</code> даёт 0</td>
+</tr>
+<tr>
+<td><code>std::log2(value)</code></td>
+<td>Логарифм по основанию 2</td>
+<td><code>log2(8.0)</code> даёт 3</td>
+</tr>
+<tr>
+<td><code>std::log10(value)</code></td>
+<td>Десятичный логарифм</td>
+<td><code>log10(1000.0)</code> даёт 3</td>
+</tr>
+</tbody></table>
+<p>Для вещественного квадратного корня аргумент должен быть неотрицательным. Все три логарифма в таблице требуют положительный аргумент. Логарифм по основанию 2 отвечает на вопрос, в какую степень возвести 2, чтобы получить аргумент. Для 8 это 3, а для 12 ответ лежит между 3 и 4, поскольку <code>8 &lt; 12 &lt; 16</code>.</p>
+<p>При работе с целыми числами удобно вычислять квадрат как <code>1LL * value * value</code>, если результат помещается в <code>long long</code>. Первый множитель переводит вычисление в этот тип ещё до умножения. Для целой степени с точным результатом используй умножение в подходящем целочисленном типе с учётом его диапазона. <code>std::pow</code> возвращает вещественное значение, поэтому преобразование результата в целое может потерять точность. У целочисленного <code>std::abs</code> модуль самого маленького числа знакового типа тоже может выходить за диапазон результата.</p>
+<h3>Пример. Сколько раз можно разделить отрезок пополам</h3>
+<p>Вдоль прямой отмечено 64 одинаковых деления. Сколько раз можно делить длину пополам, чтобы осталась одна доля? Поскольку <code>2⁶ = 64</code>, получаем 6: <code>64 → 32 → 16 → 8 → 4 → 2 → 1</code>.</p>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+using std::cout;
+using std::fixed;
+using std::log2;
+using std::setprecision;
+using std::sqrt;
+
+int main() {
+    double divisions = 64.0;
+    cout &lt;&lt; fixed &lt;&lt; setprecision(3);
+    cout &lt;&lt; log2(divisions) &lt;&lt; &#39;\n&#39;;
+    cout &lt;&lt; log2(12.0) &lt;&lt; &#39;\n&#39;;
+    cout &lt;&lt; sqrt(divisions) &lt;&lt; &#39;\n&#39;;
+}
+</code></pre>
+<p><code>fixed</code> вместе с <code>setprecision(3)</code> задаёт три знака после точки при выводе. Программа напечатает <code>6.000</code>, <code>3.585</code> и <code>8.000</code> на отдельных строках. Формат вывода влияет только на напечатанную запись.</p>
+<hr>
+<p><a href="bits-and-bitset.html">← Биты и маски</a> · <a href="angles-and-coordinates.html">→ Углы и координаты</a></p>
+</article></main></body></html>

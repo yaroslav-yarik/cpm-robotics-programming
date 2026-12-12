@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Зубчатые передачи · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Зубчатые передачи</h1>
+<p>Считаем, что у шестерён внешнее зацепление и параллельные оси. Знаки вращения определяем, глядя на все оси с одной стороны. Ведущая шестерня получает вращение от мотора или от предыдущей ступени. Ведомая получает вращение через зацепление.</p>
+<h2>От зубьев к оборотам</h2>
+<p>За один оборот ведущей шестерни через место зацепления проходят все её зубья. Если у неё <code>a</code> зубьев, а у ведомой <code>b</code>, те же <code>a</code> зубьев ведомой соответствуют <code>a / b</code> оборота. В месте контакта обе шестерни движутся в одну сторону, поэтому вокруг своих центров они вращаются в противоположных направлениях.</p>
+<p>Будем считать <strong>отношение скоростей выхода ко входу</strong>. Для одного внешнего зацепления оно равно <code>−a / b</code>. Термин «передаточное число» может обозначать обратную величину, поэтому в задаче сразу уточни, какую из двух скоростей делят на какую. Две шестерни, жёстко соединённые на одном валу, делают одинаковое число оборотов с одинаковым знаком.</p>
+<table>
+<thead>
+<tr>
+<th>Участок</th>
+<th>Отношение выхода ко входу</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>18 зубьев вращают 30 зубьев</td>
+<td><code>−18/30 = −3/5</code></td>
+</tr>
+<tr>
+<td>На том же валу с 30 зубьями закреплена шестерня на 12 зубьев</td>
+<td><code>+1</code></td>
+</tr>
+<tr>
+<td>12 зубьев вращают 36 зубьев</td>
+<td><code>−12/36 = −1/3</code></td>
+</tr>
+</tbody></table>
+<p>Перемножим ступени и получим <code>+1/5</code>. За пять оборотов входа выход сделает один оборот в ту же сторону. При входных 150 об/мин получим 30 об/мин. Если на промежуточном валу работает <strong>одна</strong> шестерня, например <code>18 → 30 → 36</code>, то 30 сократится. Получится <code>(+18/36) = 1/2</code>. Число зацеплений по-прежнему равно двум.</p>
+<div id="practice"><section class="experiment">
+<h3>Собери две ступени</h3>
+<p>Шестерни B и C закреплены на общем валу. Настрой число зубьев и сравни вращение трёх валов. Попробуй сделать число оборотов выходного и входного валов одинаковым.</p>
+<div class="controls">
+<label>A <select data-teeth aria-label="Зубья A"><option>12</option><option selected>18</option><option>24</option><option>30</option><option>36</option></select></label>
+<label>B <select data-teeth aria-label="Зубья B"><option>12</option><option>18</option><option>24</option><option selected>30</option><option>36</option></select></label>
+<label>C <select data-teeth aria-label="Зубья C"><option selected>12</option><option>18</option><option>24</option><option>30</option><option>36</option></select></label>
+<label>D <select data-teeth aria-label="Зубья D"><option>12</option><option>18</option><option>24</option><option>30</option><option selected>36</option></select></label>
+</div>
+<svg viewBox="0 0 470 282" style="display:block;width:100%;max-width:38rem" role="img" aria-label="Две пары шестерён и общий вал B и C">
+<title>Кинематическая схема зубчатой передачи</title>
+<rect x="1" y="1" width="468" height="280" rx="14" fill="#fff" stroke="#c4d2db"/>
+<line data-shaft y1="76" y2="204" stroke="#6b6483" stroke-width="8"/>
+<g data-pair="0"></g><g data-pair="1"></g>
+</svg>
+<label>Входной вал, обороты <output data-turn-value></output><br><input type="range" min="-5" max="5" step="0.05" value="1" data-turn aria-label="Обороты входного вала"></label>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const inputs = Array.from(root.querySelectorAll('[data-teeth]'));
+  const turn = root.querySelector('[data-turn]');
+  const pairs = Array.from(root.querySelectorAll('[data-pair]'));
+  const centerY = [76, 204];
+  const colors = ['#197260', '#65538c', '#65538c', '#245593'];
+  const labels = ['A', 'B', 'C', 'D'];
+  const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+  const format = value => value.toLocaleString('ru-RU', {maximumFractionDigits: 3});
+  const circleRadius = teeth => 1.5 * teeth;
+  function wheel(index, teeth, x, y, turns, phase = 0) {
+    const radius = circleRadius(teeth);
+    const points = [];
+    for (let tooth = 0; tooth < teeth; ++tooth) {
+      for (const [offset, height] of [[-0.45, -2.5], [-0.28, 2.5], [0.28, 2.5], [0.45, -2.5]]) {
+        const angle = 2 * Math.PI * (tooth + offset) / teeth;
+        points.push(((radius + height) * Math.cos(angle)).toFixed(2) + ',' + ((radius + height) * Math.sin(angle)).toFixed(2));
+      }
+    }
+    const rotation = phase - 360 * turns;
+    return '<g transform="translate(' + x + ' ' + y + ')">' +
+      '<g transform="rotate(' + rotation + ')"><polygon points="' + points.join(' ') + '" fill="' + colors[index] + '"/>' +
+      '<path d="M0 0H' + (radius - 6) + '" stroke="#fff" stroke-width="3"/>' +
+      '<circle r="4" fill="#fff"/></g>' +
+      '<text x="0" y="' + (radius + 19) + '" text-anchor="middle" fill="#172f45" font-size="15" font-weight="700">' +
+      labels[index] + ' · ' + teeth + '</text></g>';
+  }
+  function update() {
+    const [a, b, c, d] = inputs.map(input => Number(input.value));
+    const inputTurns = Number(turn.value);
+    const middleTurns = -inputTurns * a / b;
+    const outputTurns = -middleTurns * c / d;
+    const center = 235;
+    const left = center - circleRadius(a) - circleRadius(b);
+    const right = center + circleRadius(c) + circleRadius(d);
+    const shaft = root.querySelector('[data-shaft]');
+    shaft.setAttribute('x1', center);
+    shaft.setAttribute('x2', center);
+    pairs[0].innerHTML = wheel(0, a, left, centerY[0], inputTurns) +
+      wheel(1, b, center, centerY[0], middleTurns, 180 / b);
+    pairs[1].innerHTML = wheel(2, c, center, centerY[1], middleTurns) +
+      wheel(3, d, right, centerY[1], outputTurns, 180 / d);
+    const common = gcd(a * c, b * d);
+    root.querySelector('[data-turn-value]').value = format(inputTurns);
+    root.querySelector('[role=status]').textContent =
+      'Ступени: −' + a + '/' + b + ' и −' + c + '/' + d + '. Итог: +' + (a * c / common) + '/' + (b * d / common) +
+      '. Средний вал: ' + format(middleTurns) + ' об. Выходной вал: ' + format(outputTurns) + ' об.';
+  }
+  for (const input of inputs) input.addEventListener('change', update);
+  turn.addEventListener('input', update);
+  update();
+})();
+</script>
+</section>
+</div>
+
+<h2>Точное отношение и НОД</h2>
+<p>Для точного ответа храни дробь как пару целых чисел <code>(числитель, знаменатель)</code> с положительным знаменателем. Чтобы сократить дробь, раздели оба числа на их наибольший общий делитель. Например, <code>18/30 = 3/5</code>, потому что <code>НОД(18, 30) = 6</code>. Евклидов алгоритм использует равенство <code>НОД(a, b) = НОД(b, a % b)</code>. Делитель обоих чисел делит также остаток, и наоборот, поэтому множество общих делителей сохраняется.</p>
+<p>Чтобы не переполнить целый тип при умножении, сначала сократи дробь очередной ступени, а затем сократи общие множители <strong>крест-накрест</strong>. Например, в <code>3/5 · 5/7</code> сократи две пятёрки до умножения и получи <code>3/7</code>. Знак меняй только при внешнем зацеплении. Пустая цепочка даёт <code>1/1</code>.</p>
+<p>Функции получают список пар <code>(зубья ведущей, зубья ведомой)</code>. Все числа зубьев положительны. Переход по общему валу уже учтён выбором пар, отдельная запись для него не нужна. В C++ требуется, чтобы числитель по модулю и знаменатель <strong>после каждой ступени</strong> помещались в <code>long long</code>. В Python целые числа расширяются автоматически. Для <code>k</code> ступеней выполняется <code>O(k)</code> вычислений НОД. Для операндов до <code>M</code> каждый НОД требует <code>O(log M)</code> делений. При хранении целых в машинном типе достаточно <code>O(1)</code> дополнительной памяти.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;numeric&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+using std::gcd;
+using std::pair;
+using std::vector;
+
+using Fraction = pair&lt;long long, long long&gt;;
+
+Fraction gear_ratio(const vector&lt;Fraction&gt;&amp; meshes) {
+    long long numerator = 1, denominator = 1;
+    for (auto [driver, driven] : meshes) {
+        long long common = gcd(driver, driven);
+        driver /= common;
+        driven /= common;
+
+        common = gcd(numerator, driven);
+        numerator /= common;
+        driven /= common;
+
+        common = gcd(driver, denominator);
+        driver /= common;
+        denominator /= common;
+
+        numerator = -numerator * driver;
+        denominator *= driven;
+    }
+    return {numerator, denominator};
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">from math import gcd
+
+
+def gear_ratio(meshes):
+    numerator, denominator = 1, 1
+    for driver, driven in meshes:
+        common = gcd(driver, driven)
+        driver //= common
+        driven //= common
+
+        common = gcd(numerator, driven)
+        numerator //= common
+        driven //= common
+
+        common = gcd(driver, denominator)
+        driver //= common
+        denominator //= common
+
+        numerator *= -driver
+        denominator *= driven
+    return numerator, denominator
+</code></pre>
+</details>
+
+<p>Модель описывает отношения оборотов. Реальный крутящий момент на выходе зависит от нагрузки и потерь, а люфт особенно заметен при смене направления.</p>
+</article></main></body></html>

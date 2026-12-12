@@ -1,0 +1,33 @@
+<section class="experiment">
+<h3>Почему скачок происходит сразу у двух записей?</h3>
+<p>Сравни пороги 90 и 91. Затем найди самый маленький порог со штрафом 1.</p>
+<label>Порог <input type="range" min="0" max="256" value="100"> <output></output></label>
+<div class="controls"><button>40</button><button>41</button><button>90</button><button>91</button><button>256</button></div>
+<ol></ol><p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const input = root.querySelector('input');
+  const samples = [[40, false], [90, true], [90, false], [150, true]];
+  const rows = samples.map(() => root.querySelector('ol').appendChild(document.createElement('li')));
+  function render() {
+    root.querySelector('output').textContent = input.value;
+    let misses = 0, alarms = 0;
+    samples.forEach(([brightness, mark], index) => {
+      const detected = brightness >= Number(input.value);
+      let result = 'верно';
+      if (mark && !detected) { ++misses; result = 'пропуск'; }
+      if (!mark && detected) { ++alarms; result = 'ложное срабатывание'; }
+      rows[index].textContent = brightness + (mark ? ' · метка' : ' · фон') +
+        (detected ? ' → обнаружено' : ' → отклонено') + ' · ' + result;
+    });
+    root.querySelector('[role=status]').textContent = 'Штраф = ' + alarms + ' + 3 × ' + misses + ' = ' + (alarms + 3 * misses);
+  }
+  input.oninput = render;
+  root.querySelectorAll('button').forEach(button => {
+    button.onclick = () => { input.value = button.textContent; render(); };
+  });
+  render();
+})();
+</script>
+</section>

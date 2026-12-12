@@ -1,0 +1,122 @@
+<section class="experiment">
+<h3>Выдели метки на снимке</h3>
+<p>Установи порог 95. Переключи соседство с 4 на 8, чтобы увидеть, как две области соединяются по диагонали. Выбери область, чтобы рассмотреть её рамку и центр.</p>
+<div style="display:flex;flex-wrap:wrap;gap:.8rem">
+  <label>Порог <input data-threshold type="range" min="0" max="255" step="1" value="180"> <output data-value></output></label>
+  <label>Соседство <select data-connectivity><option value="4">4 стороны</option><option value="8">8 направлений</option></select></label>
+  <label>Область <select data-region></select></label>
+</div>
+<svg viewBox="0 0 640 215" style="width:100%;display:block;margin:.6rem 0" role="img" aria-label="Исходная яркость и области пороговой маски"></svg>
+<p data-status role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const get = selector => root.querySelector(selector);
+  const image = [[10, 210, 200, 25], [35, 190, 85, 20], [15, 30, 95, 220]];
+  const height = image.length;
+  const width = image[0].length;
+  const threshold = get('[data-threshold]');
+  const connectivity = get('[data-connectivity]');
+  const regionSelect = get('[data-region]');
+  const palette = ['#0f766e', '#1d4ed8', '#7e22ce', '#a16207'];
+  const format = number => number.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  const point = (x, y) => '(' + format(x) + '; ' + format(y) + ')';
+
+  function render() {
+    const limit = threshold.valueAsNumber;
+    const moves = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    if (connectivity.value === '8') {
+      moves.push([1, 1], [1, -1], [-1, 1], [-1, -1]);
+    }
+
+    const labels = image.map(row => row.map(() => -1));
+    const regions = [];
+    for (let startY = 0; startY < height; ++startY) {
+      for (let startX = 0; startX < width; ++startX) {
+        if (image[startY][startX] < limit || labels[startY][startX] !== -1) continue;
+
+        const frontier = [[startX, startY]];
+        labels[startY][startX] = regions.length;
+        let sumX = 0;
+        let sumY = 0;
+        let minX = startX;
+        let maxX = startX;
+        let minY = startY;
+        let maxY = startY;
+        for (let i = 0; i < frontier.length; ++i) {
+          const [x, y] = frontier[i];
+          sumX += x;
+          sumY += y;
+          minX = Math.min(minX, x);
+          maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y);
+          maxY = Math.max(maxY, y);
+          for (const [dx, dy] of moves) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height
+                && labels[ny][nx] === -1 && image[ny][nx] >= limit) {
+              labels[ny][nx] = regions.length;
+              frontier.push([nx, ny]);
+            }
+          }
+        }
+        const area = frontier.length;
+        regions.push({ area, centerX: sumX / area, centerY: sumY / area, minX, maxX, minY, maxY });
+      }
+    }
+
+    const selected = Math.min(Number(regionSelect.value), regions.length - 1);
+    regionSelect.disabled = selected < 0;
+    regionSelect.innerHTML = selected < 0 ? '<option value="0">Нет областей</option>'
+      : regions.map((item, index) => '<option value="' + index + '">№ ' + (index + 1) + ' · ' + item.area + ' пикс.</option>').join('');
+    if (selected >= 0) regionSelect.value = selected;
+    get('[data-value]').textContent = limit;
+
+    const size = 48;
+    const left = 66;
+    const right = 382;
+    const top = 52;
+    const cells = (origin, masked) => image.map((row, y) => row.map((light, x) => {
+      const px = origin + x * size;
+      const py = top + y * size;
+      const label = labels[y][x];
+      const color = masked
+        ? (label < 0 ? '#e2e8f0' : palette[label % palette.length])
+        : 'rgb(' + light + ',' + light + ',' + light + ')';
+      const textColor = (masked ? label >= 0 : light < 128) ? 'white' : '#0f172a';
+      return '<rect x="' + px + '" y="' + py + '" width="48" height="48" rx="3" fill="' + color + '" stroke="white"/>'
+        + '<text x="' + (px + 24) + '" y="' + (py + 29) + '" fill="' + textColor + '" text-anchor="middle">'
+        + (masked ? (label < 0 ? '·' : label + 1) : light) + '</text>';
+    }).join('')).join('');
+    const coords = origin => Array.from({ length: width }, (_, x) =>
+      '<text x="' + (origin + 24 + x * size) + '" y="45" text-anchor="middle">' + x + '</text>'
+    ).join('') + Array.from({ length: height }, (_, y) =>
+      '<text x="' + (origin - 10) + '" y="' + (81 + y * size) + '" text-anchor="end">' + y + '</text>'
+    ).join('');
+    let svg = '<g fill="currentColor"><text x="' + left + '" y="21">Яркость</text>'
+      + '<text x="' + right + '" y="21">Области маски</text>' + coords(left) + coords(right) + '</g>'
+      + cells(left, false) + cells(right, true);
+    let status = 'При таком пороге светлых пикселей нет.';
+    if (selected >= 0) {
+      const { area, centerX, centerY, minX, maxX, minY, maxY } = regions[selected];
+      svg += '<rect x="' + (right + minX * size + 2) + '" y="' + (top + minY * size + 2)
+        + '" width="' + ((maxX - minX + 1) * size - 4) + '" height="' + ((maxY - minY + 1) * size - 4)
+        + '" fill="none" stroke="#f59e0b" stroke-width="4"/>'
+        + '<circle cx="' + (right + (centerX + .5) * size) + '" cy="' + (top + (centerY + .5) * size)
+        + '" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>';
+      status = 'Всего областей: ' + regions.length + '. Область № ' + (selected + 1)
+        + '. Площадь ' + area + ' пикс. Центр ' + point(centerX, centerY)
+        + '. Рамка от ' + point(minX, minY) + ' до ' + point(maxX, maxY) + '.';
+    }
+    get('svg').innerHTML = svg;
+    get('[data-status]').textContent = status;
+  }
+
+  threshold.addEventListener('input', render);
+  connectivity.addEventListener('change', render);
+  regionSelect.addEventListener('change', render);
+  render();
+})();
+</script>
+</section>

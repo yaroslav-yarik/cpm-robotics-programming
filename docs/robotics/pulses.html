@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Как читать импульсы по длительности · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Как читать импульсы по длительности</h1>
+<p>На учебной линии короткая вспышка передаёт точку, длинная — тире. Регистратор раз в миллисекунду записывает уровень на весь следующий интервал. В записи <code>011001110</code> сколько вспышек и какой длины?</p>
+<h2>От уровней к промежуткам времени</h2>
+<p>Нумеруем интервалы с нуля. Две единицы занимают <code>[1, 3)</code> и длятся 2 мс. Следующие три занимают <code>[5, 8)</code> и длятся 3 мс. В нашем коде длины 1 и 2 означают точку, 3 и 4 — тире. Более длинный импульс обозначаем знаком <code>?</code>.</p>
+<p>Нужна ещё одна договорённость. Импульс должен быть виден целиком, с нулём по обе стороны. Если запись начинается с единицы, мы могли пропустить начало вспышки. Если заканчивается единицей, неизвестно, сколько она ещё продлится. В обоих случаях пишем <code>?</code>.</p>
+<div id="practice"><section class="experiment">
+<h3>Измени сигнал</h3>
+<p>Нажми на последний ноль. Затем попробуй соединить вспышки, убрав паузу между ними.</p>
+<div class="controls" data-bits></div>
+<p role="status"></p>
+<button type="button">Восстановить запись</button>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const initial = '011001110';
+  const reset = root.querySelector('button');
+  let bits = Array.from(initial);
+  const buttons = bits.map((bit, index) => {
+    const button = document.createElement('button');
+    button.onclick = () => {
+      bits[index] = bits[index] === '1' ? '0' : '1';
+      render();
+    };
+    root.querySelector('[data-bits]').append(button);
+    return button;
+  });
+  function render() {
+    buttons.forEach((button, index) => {
+      button.textContent = bits[index];
+      button.setAttribute('aria-label', 'Интервал ' + index + ', уровень ' + bits[index]);
+      button.setAttribute('aria-pressed', String(bits[index] === '1'));
+    });
+    const report = [];
+    for (const match of bits.join('').matchAll(/1+/g)) {
+      const width = match[0].length;
+      const end = match.index + width;
+      let symbol = width <= 2 ? 'точка' : 'тире';
+      if (width > 4) symbol = '? слишком долго';
+      if (match.index === 0 || end === bits.length) symbol = '? граница записи';
+      report.push('[' + match.index + ', ' + end + ') · ' + width + ' мс · ' + symbol);
+    }
+    root.querySelector('[role=status]').textContent = report.join(' / ') || 'Вспышек нет.';
+  }
+  reset.onclick = () => { bits = Array.from(initial); render(); };
+  render();
+})();
+</script>
+</section>
+</div>
+
+<h2>Один проход по записи</h2>
+<p>Пропускаем нули. На первой единице запоминаем начало и идём до следующего нуля или конца строки. Разность индексов даёт длину. Сначала проверяем обе границы, затем длительность. Иначе последняя одинокая единица незаметно превратится в точку.</p>
+<p>Для входа <code>011001110</code> получим <code>.-</code>. Для <code>1100111</code> получим <code>??</code>. По условию на входе только символы <code>0</code> и <code>1</code>.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;string&gt;
+
+using std::size_t;
+using std::string;
+
+string decode_pulses(const string&amp; levels) {
+    string message;
+    size_t pos = 0;
+    while (pos &lt; levels.size()) {
+        if (levels[pos] == &#39;0&#39;) {
+            ++pos;
+            continue;
+        }
+        size_t start = pos;
+        while (pos &lt; levels.size() &amp;&amp; levels[pos] == &#39;1&#39;) ++pos;
+        size_t width = pos - start;
+        if (start == 0 || pos == levels.size() || width &gt; 4) {
+            message += &#39;?&#39;;
+        } else {
+            message += width &lt;= 2 ? &#39;.&#39; : &#39;-&#39;;
+        }
+    }
+    return message;
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">def decode_pulses(levels):
+    message = []
+    pos = 0
+    while pos &lt; len(levels):
+        if levels[pos] == &#39;0&#39;:
+            pos += 1
+            continue
+        start = pos
+        while pos &lt; len(levels) and levels[pos] == &#39;1&#39;:
+            pos += 1
+        width = pos - start
+        if start == 0 or pos == len(levels) or width &gt; 4:
+            message.append(&#39;?&#39;)
+        else:
+            message.append(&#39;.&#39; if width &lt;= 2 else &#39;-&#39;)
+    return &#39;&#39;.join(message)
+</code></pre>
+</details>
+
+<p>Каждая единица входит ровно в одну максимальную серию. Указатель <code>pos</code> только растёт, поэтому время равно <code>O(n)</code>. Для <code>k</code> вспышек храним <code>O(k)</code> символов. Если вся запись состоит из нулей, ответ — пустая строка.</p>
+<h2>Если на входе напряжения</h2>
+<p>При двух порогах можно получить три состояния. Например, до 1 В включительно считаем уровень низким, от 3 В включительно высоким. Всё между ними неопределённо. Если по правилам неопределённый отсчёт портит весь импульс, при проходе до низкого уровня храни признак ошибки. Замена такого отсчёта нулём может разделить одну повреждённую вспышку на две правдоподобные.</p>
+<p><a href="signals.html">Как обрабатывать серии и дребезг</a> · <a href="../hardware/io.html">Как напряжение становится числом</a></p>
+</article></main></body></html>

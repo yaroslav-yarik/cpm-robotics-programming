@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Локализация по наблюдениям · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Локализация по наблюдениям</h1>
+<p>По краю коридора уложены светлые и тёмные плитки. Датчик смотрит вниз и читает цвет текущей плитки. Тележка движется вправо ровно на одну клетку за шаг. Где она начала путь, если датчик записал <code>101</code>?</p>
+<h2>Что считать возможным стартом</h2>
+<p>Запишем тёмную плитку единицей, светлую нулём. На ленте <code>1011010</code> первая единица оставляет четыре варианта старта. Второй отсчёт исключает позицию 2, за которой сразу идёт ещё одна единица. Третий исключает позицию 5, поскольку лента кончилась.</p>
+<table>
+<thead>
+<tr>
+<th>Прочитано</th>
+<th>Возможные старты</th>
+<th>Текущее положение</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>1</code></td>
+<td>0, 2, 3, 5</td>
+<td>0, 2, 3, 5</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td>0, 3, 5</td>
+<td>1, 4, 6</td>
+</tr>
+<tr>
+<td><code>101</code></td>
+<td>0, 3</td>
+<td>2, 5</td>
+</tr>
+<tr>
+<td><code>1011</code></td>
+<td>0</td>
+<td>3</td>
+</tr>
+</tbody></table>
+<div id="practice"><section class="experiment">
+<h3>Сколько вариантов осталось?</h3>
+<p>Набери 1, 0, 1. Какое следующее показание оставит только старт 3?</p>
+<div class="controls"><button>Считать 0</button><button>Считать 1</button><button>Отменить</button><button>Сначала</button></div>
+<div data-strip style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center"></div>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const tiles = '1011010';
+  const [zero, one, undo, reset] = root.querySelectorAll('button');
+  let readings = '';
+  function render() {
+    const strip = root.querySelector('[data-strip]');
+    strip.replaceChildren();
+    const starts = [];
+    Array.from(tiles).forEach((bit, index) => {
+      const match = tiles.startsWith(readings, index);
+      if (match) starts.push(index);
+      const cell = document.createElement('div');
+      cell.style.background = bit === '1' ? '#173448' : '#e5ecee';
+      cell.style.color = bit === '1' ? 'white' : '#173448';
+      cell.style.padding = '.5rem 0';
+      cell.textContent = bit;
+      const label = document.createElement('div');
+      label.textContent = index + (match ? ' ↑' : '');
+      const column = document.createElement('div');
+      column.append(cell, label);
+      strip.append(column);
+    });
+    root.querySelector('[role=status]').textContent = 'Запись ' + (readings || 'пуста') +
+      '. Возможные старты: ' + (starts.join(', ') || 'нет') + '.';
+    undo.disabled = reset.disabled = !readings;
+    zero.disabled = one.disabled = !starts.length || readings.length === tiles.length;
+  }
+  zero.onclick = () => { readings += '0'; render(); };
+  one.onclick = () => { readings += '1'; render(); };
+  undo.onclick = () => { readings = readings.slice(0, -1); render(); };
+  reset.onclick = () => { readings = ''; render(); };
+  render();
+})();
+</script>
+</section>
+</div>
+
+<h2>Как проверить гипотезу</h2>
+<p>Переберём каждую позицию старта. Для отсчёта с номером <code>step</code> смотрим плитку <code>start + step</code>. Выход за край или первое несовпадение сразу исключает позицию. Оставшиеся старты согласуются со всей записью, потому что мы проверили каждый отсчёт. Любой настоящий старт пройдёт все сравнения при точных измерениях.</p>
+<p>Функция принимает две строки из нулей и единиц. При пустой записи подходит каждая существующая клетка. Список из нескольких позиций означает, что измерений пока недостаточно для однозначного ответа.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+using std::size_t;
+using std::string;
+using std::vector;
+
+vector&lt;size_t&gt; possible_starts(const string&amp; tiles, const string&amp; readings) {
+    vector&lt;size_t&gt; starts;
+    for (size_t start = 0; start &lt; tiles.size(); ++start) {
+        if (readings.size() &gt; tiles.size() - start) break;
+        size_t step = 0;
+        while (step &lt; readings.size() &amp;&amp; tiles[start + step] == readings[step]) {
+            ++step;
+        }
+        if (step == readings.size()) starts.push_back(start);
+    }
+    return starts;
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">def possible_starts(tiles, readings):
+    starts = []
+    for start in range(len(tiles)):
+        if len(readings) &gt; len(tiles) - start:
+            break
+        if all(tiles[start + step] == bit for step, bit in enumerate(readings)):
+            starts.append(start)
+    return starts
+</code></pre>
+</details>
+
+<p>При <code>n</code> плитках и <code>m</code> измерениях потребуется до <code>O(n(m + 1))</code> времени и <code>O(1)</code> дополнительной памяти сверх списка ответов. Для длинной записи с постоянным шагом задачу можно свести к поиску подстроки.</p>
+<h2>Если у карты две координаты</h2>
+<p>Уже на перекрёстке из одной клетки можно поехать в разные стороны. Для неизвестного направления каждая свободная клетка даёт четыре начальные гипотезы. Для каждой храни отдельно старт и текущие строку, столбец и направление. Поворот меняет направление, шаг меняет координаты, показание датчика исключает неподходящие варианты. Если две траектории сошлись, их старты всё ещё различны.</p>
+<p><a href="grids-and-images.html">Как кодировать повороты и расстояния до стен</a> · <a href="odometry.html">Как восстановить путь по колёсам</a></p>
+</article></main></body></html>

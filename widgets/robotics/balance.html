@@ -1,0 +1,36 @@
+<section class="experiment">
+<h3>Передвинь правый груз</h3>
+<label>Координата груза 1 кг, см <input type="range" min="10" max="160" value="70"> <output></output></label>
+<div style="position:relative;margin:2.5rem 1rem 2rem;height:2rem;border-bottom:3px solid #173448">
+  <span style="position:absolute;left:12.5%;width:18.75%;bottom:0;height:100%;background:#c9ecdd"></span>
+  <span style="position:absolute;left:6.25%;top:-1.6rem;transform:translateX(-50%)">2 кг</span>
+  <strong style="position:absolute;bottom:0;transform:translateX(-50%)">▼</strong>
+  <span data-load style="position:absolute;top:-1.6rem;transform:translateX(-50%);white-space:nowrap">1 кг</span>
+  <span style="position:absolute;left:12.5%;top:100%;transform:translateX(-50%)">20</span>
+  <span style="position:absolute;left:31.25%;top:100%;transform:translateX(-50%)">50</span>
+</div>
+<p>Зелёная полоса между опорами. Стрелка показывает центр масс. Найди обе границы равновесия.</p>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const input = root.querySelector('input');
+  input.oninput = () => {
+    const position = Number(input.value);
+    const moment = 20 + position;
+    const center = moment / 3;
+    root.querySelector('output').textContent = position;
+    root.querySelector('[data-load]').style.left = position / 1.6 + '%';
+    root.querySelector('strong').style.left = center / 1.6 + '%';
+    let result = 'Между опорами';
+    if (moment < 60) result = 'Перевес влево';
+    if (moment > 150) result = 'Перевес вправо';
+    if (moment === 60 || moment === 150) result = 'На границе равновесия';
+    root.querySelector('[role=status]').textContent = result + '. Центр масс: ' +
+      moment + ' / 3 ≈ ' + center.toLocaleString('ru', {maximumFractionDigits: 2}) + ' см.';
+    root.querySelector('[data-load]').style.top = position < 37 ? '-3rem' : '-1.6rem';
+  };
+  input.oninput();
+})();
+</script>
+</section>

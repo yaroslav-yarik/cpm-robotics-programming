@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Обратная связь и ПИД-регулятор · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Обратная связь и ПИД-регулятор</h1>
+<p>Платформа должна держать угол 12°. Датчик показывает 9°. Ошибка равна <code>12 − 9 = 3°</code>. Регулятор вычисляет команду приводу, привод меняет положение платформы, датчик снова измеряет угол. Так замыкается контур обратной связи.</p>
+<h2>Ошибка и пропорциональная часть</h2>
+<p>На шаге <code>k</code> ошибка <code>e = цель − измерение</code>. Предположим, положительная команда увеличивает измеряемую величину. Чтобы приблизиться к цели, при положительной ошибке подаём положительную команду, при отрицательной — отрицательную. Простейший способ — умножить ошибку на коэффициент <code>kp</code>. Это пропорциональная часть <code>P = kp · e</code>. Если <code>kp = 4</code>, при ошибке <code>3°</code> команда равна <code>12</code>, при ошибке <code>−2°</code> — <code>−8</code>.</p>
+<p>Ограничение привода задаёт нижнюю и верхнюю границы команды. При диапазоне <code>[−10, 10]</code> команда <code>12</code> превращается в <code>10</code>. Такое ограничение называют насыщением. Даже если увеличить коэффициент и получить <code>24</code>, привод всё равно получит <code>10</code>.</p>
+<h2>Что запоминает ПИД</h2>
+<p>Измерения поступают каждые <code>dt</code> секунд, где <code>dt &gt; 0</code>. На каждом шаге считаем три вклада в команду.</p>
+<table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Расчёт</th>
+<th>Откуда берётся</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P</td>
+<td><code>kp · e</code></td>
+<td>Текущая ошибка</td>
+</tr>
+<tr>
+<td>I</td>
+<td><code>ki · integral</code></td>
+<td>Площадь под графиком ошибки. На этом шаге добавляем прямоугольник <code>e · dt</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>kd · (e − previous_error) / dt</code></td>
+<td>Изменение ошибки за шаг, делённое на длительность шага</td>
+</tr>
+</tbody></table>
+<p>Суммируем три части и ограничиваем результат диапазоном привода. Накопление <code>I</code> помогает при постоянном отклонении. Часть <code>D</code> реагирует на изменение ошибки. Например, если положительная ошибка быстро падает, отрицательная <code>D</code> уменьшает команду. Шумный датчик при малом <code>dt</code> может давать большие скачки <code>D</code>.</p>
+<p>Ниже интеграл начинается с нуля, а на первом шаге <code>D = 0</code>. Ограничиваем и команду, и отдельно накопленный интеграл. Второе ограничение уменьшает накопление ошибки во время насыщения. Без него интеграл мог бы долго оставаться большим даже после достижения цели. Границы интеграла и команды задаются в разных единицах. Если ошибка измеряется в градусах, интеграл измеряется в градусах·секундах.</p>
+<p>Пусть цель равна <code>12°</code>, <code>dt = 0,5</code> с, <code>kp = 2</code>, <code>ki = 1</code> и <code>kd = 0,5</code>. Команда ограничена диапазоном <code>[−5, 5]</code>, интеграл — диапазоном <code>[−3, 3]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Измерение</th>
+<th align="right">Ошибка</th>
+<th align="right">Интеграл после ограничения</th>
+<th align="right">P</th>
+<th align="right">I</th>
+<th align="right">D</th>
+<th align="right">Сумма</th>
+<th align="right">Команда</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8</td>
+<td align="right">4</td>
+<td align="right">2</td>
+<td align="right">8</td>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right">10</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>9</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">6</td>
+<td align="right">3</td>
+<td align="right">−1</td>
+<td align="right">8</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>12</td>
+<td align="right">0</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td align="right">3</td>
+<td align="right">−3</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>13</td>
+<td align="right">−1</td>
+<td align="right">2,5</td>
+<td align="right">−2</td>
+<td align="right">2,5</td>
+<td align="right">−1</td>
+<td align="right">−0,5</td>
+<td align="right">−0,5</td>
+</tr>
+</tbody></table>
+<p>Во второй строке интеграл до ограничения равен <code>2 + 3 · 0,5 = 3,5</code>. Даже при нулевой ошибке на третьем шаге у регулятора есть память о предыдущих шагах.</p>
+<div id="practice"><section class="experiment">
+<h3>Настрой регулятор платформы</h3>
+<p>Цель — 12°. Платформа начинает с 8°. Команда меняет угол на половину своего значения за шаг. Поставь I и D в ноль и сравни P = 1 и P = 3. Отключи ограничение, чтобы увидеть расходимость при P = 4,5.</p>
+<div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center">
+  <label style="min-width:0;max-width:100%">P <input data-p type="range" min="0" max="4.5" step=".1" value="2"> <output data-value></output></label>
+  <label style="min-width:0;max-width:100%">I <input data-i type="range" min="0" max="2" step=".1" value="1"> <output data-value></output></label>
+  <label style="min-width:0;max-width:100%">D <input data-d type="range" min="0" max="1" step=".1" value=".5"> <output data-value></output></label>
+  <label style="min-width:0;max-width:100%"><input data-limit type="checkbox" checked> Команда от −5 до 5</label>
+</div>
+<svg viewBox="0 0 640 220" style="width:100%;display:block;margin:.7rem 0" role="img" aria-label="Цель и угол платформы на 12 шагах"></svg>
+<label style="min-width:0;max-width:100%">Шаг <input data-step type="range" min="0" max="11" step="1" value="0"> <output data-step-number></output> из 11</label>
+<div tabindex="0" role="region" aria-label="Таблица вычислений" style="overflow-x:auto;margin-top:1rem"><table><thead><tr><th>Угол</th><th>Ошибка</th><th>P</th><th>I</th><th>D</th><th>Сумма</th><th>Команда</th></tr></thead>
+<tbody><tr><td data-result></td><td data-result></td><td data-result></td><td data-result></td><td data-result></td><td data-result></td><td data-result></td></tr></tbody></table></div>
+<p data-status role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const get = selector => root.querySelector(selector);
+  const controls = ['[data-p]', '[data-i]', '[data-d]'].map(get);
+  const values = root.querySelectorAll('[data-value]');
+  const commandLimit = get('[data-limit]');
+  const step = get('[data-step]');
+  const graph = get('svg');
+  const result = root.querySelectorAll('[data-result]');
+  const format = number => number.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  const clamp = (value, limit) => Math.min(limit, Math.max(-limit, value));
+
+  function render() {
+    const [kp, ki, kd] = controls.map((control, index) => {
+      values[index].textContent = format(control.valueAsNumber);
+      return control.valueAsNumber;
+    });
+    let angle = 8;
+    let integral = 0;
+    let previousError;
+    const steps = [];
+    for (let k = 0; k < 12; ++k) {
+      const error = 12 - angle;
+      integral = clamp(integral + error * .5, 3);
+      const p = kp * error;
+      const i = ki * integral;
+      const d = previousError === undefined ? 0 : kd * (error - previousError) / .5;
+      const sum = p + i + d;
+      const command = commandLimit.checked ? clamp(sum, 5) : sum;
+      steps.push({ angle, error, p, i, d, sum, command });
+      angle += .5 * command;
+      previousError = error;
+    }
+
+    const selected = step.valueAsNumber;
+    const { angle: position, error, p, i, d, sum, command } = steps[selected];
+    get('[data-step-number]').textContent = selected;
+    [position, error, p, i, d, sum, command].forEach((value, index) => {
+      result[index].textContent = format(value);
+    });
+    get('[data-status]').textContent = sum === command
+      ? 'После команды угол станет ' + format(position + .5 * command) + '°.'
+      : 'Привод достиг предела. После команды угол станет ' + format(position + .5 * command) + '°.';
+
+    const angles = steps.map(item => item.angle);
+    const low = Math.min(7, ...angles);
+    const high = Math.max(13, ...angles);
+    const x = k => 54 + k * 50;
+    const y = value => 188 - 148 * (value - low) / (high - low);
+    const points = angles.map((value, k) => x(k) + ',' + y(value)).join(' ');
+    const labels = angles.map((_, k) => '<text x="' + x(k) + '" y="210" text-anchor="middle" fill="currentColor">' + k + '</text>').join('');
+    graph.innerHTML = '<path d="M54 26V192H604" fill="none" stroke="#94a3b8"/>'
+      + '<line x1="54" x2="604" y1="' + y(12) + '" y2="' + y(12) + '" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>'
+      + '<text x="54" y="17" fill="currentColor">Угол, °</text>'
+      + '<text x="604" y="17" text-anchor="end" fill="#b45309">Цель 12°</text>'
+      + '<text x="49" y="45" text-anchor="end" fill="currentColor">' + format(high) + '</text>'
+      + '<text x="49" y="190" text-anchor="end" fill="currentColor">' + format(low) + '</text>'
+      + '<polyline points="' + points + '" fill="none" stroke="#0f766e" stroke-width="3"/>'
+      + '<circle cx="' + x(selected) + '" cy="' + y(position) + '" r="6" fill="#0f766e" stroke="white" stroke-width="2"/>'
+      + labels;
+  }
+
+  [...controls, commandLimit, step].forEach(control => control.addEventListener('input', render));
+  render();
+})();
+</script>
+</section>
+</div>
+
+<h2>Реализация</h2>
+<p>Функция обрабатывает уже записанные измерения. В цикле робота те же переменные переносят состояние между вызовами. Для П-регулятора достаточно задать <code>ki = kd = 0</code>. Входные числа считаем конечными, шаг положительным, а пределы симметричных диапазонов неотрицательными.</p>
+<p><strong>C++17</strong></p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using std::clamp;
+using std::vector;
+
+vector&lt;double&gt; pid_commands(const vector&lt;double&gt;&amp; measurements, double target,
+                            double dt, double kp, double ki, double kd,
+                            double integral_limit, double command_limit) {
+    double integral = 0.0;
+    double previous_error = 0.0;
+    bool first_sample = true;
+    vector&lt;double&gt; commands;
+    commands.reserve(measurements.size());
+
+    for (double measurement : measurements) {
+        double error = target - measurement;
+        integral = clamp(integral + error * dt, -integral_limit, integral_limit);
+        double slope = first_sample ? 0.0 : (error - previous_error) / dt;
+        double command = kp * error + ki * integral + kd * slope;
+        commands.push_back(clamp(command, -command_limit, command_limit));
+        previous_error = error;
+        first_sample = false;
+    }
+    return commands;
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">def pid_commands(measurements, target, dt, kp, ki, kd,
+                 integral_limit, command_limit):
+    integral = 0.0
+    previous_error = None
+    commands = []
+
+    for measurement in measurements:
+        error = target - measurement
+        integral = max(-integral_limit, min(integral_limit, integral + error * dt))
+        slope = 0.0 if previous_error is None else (error - previous_error) / dt
+        command = kp * error + ki * integral + kd * slope
+        commands.append(max(-command_limit, min(command_limit, command)))
+        previous_error = error
+    return commands
+</code></pre>
+</details>
+
+<p>Для <code>n</code> измерений время равно <code>O(n)</code>, память для состояния — <code>O(1)</code>, для списка команд — <code>O(n)</code>. Для пустой записи список команд пуст. В задаче с переменным интервалом используют длительность конкретного шага. Если округление задано условием, важно выяснить, округляется только команда или значения состояния тоже.</p>
+<p>Устойчивость определяется поведением всего контура на последовательности шагов. В учебной модели из опыта следующий угол вычисляется как <code>y + 0,5 · u</code>. При чистом П-регуляторе без насыщения из этой формулы получается <code>e_next = (1 − 0,5 · kp) · e</code>. Ошибка затухает, когда модуль множителя меньше единицы. При <code>kp = 3</code> множитель равен <code>−0,5</code>, поэтому угол приближается к цели с чередованием знака ошибки. Для реального привода зависимость от команды может включать задержку и инерцию.</p>
+</article></main></body></html>
