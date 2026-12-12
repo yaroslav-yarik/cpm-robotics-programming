@@ -38,9 +38,7 @@
 #include <utility>
 #include <vector>
 
-using std::array;
-using std::pair;
-using std::vector;
+using namespace std;
 
 int best_threshold(const vector<pair<int, bool>>& samples) {
     array<long long, 256> positive{}, negative{};

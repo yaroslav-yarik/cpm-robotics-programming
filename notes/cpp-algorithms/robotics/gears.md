@@ -37,9 +37,7 @@
 #include <utility>
 #include <vector>
 
-using std::gcd;
-using std::pair;
-using std::vector;
+using namespace std;
 
 using Fraction = pair<long long, long long>;
 

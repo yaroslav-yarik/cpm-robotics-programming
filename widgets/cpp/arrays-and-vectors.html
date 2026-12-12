@@ -38,7 +38,7 @@
       });
       table.append(tr);
     });
-    status.textContent = !rowExists ? 'Строки 3 нет: первый вызов table.at(3) выбросит std::out_of_range. До проверки столбца программа не дойдёт.' : !valid ? 'Столбца 5 нет: индексы идут от 0 до 4. В C++ вызов at(5) выбросит std::out_of_range, таблица сохранит значения.' :
+    status.textContent = !rowExists ? 'Строки 3 нет: первый вызов table.at(3) выбросит out_of_range. До проверки столбца программа не дойдёт.' : !valid ? 'Столбца 5 нет: индексы идут от 0 до 4. В C++ вызов at(5) выбросит out_of_range, таблица сохранит значения.' :
       (write ? 'Записано ' + value : 'Сейчас ' + rows[i][j]) + ' в клетке [' + i + '][' + j + ']. От начала этой строки до клетки ' + j + ' элементов.';
   }
   get('[data-row]').onchange = get('[data-col]').onchange = get('[data-val]').onchange = () => draw();

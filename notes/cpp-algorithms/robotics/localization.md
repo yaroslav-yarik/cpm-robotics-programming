@@ -32,9 +32,7 @@
 #include <string>
 #include <vector>
 
-using std::size_t;
-using std::string;
-using std::vector;
+using namespace std;
 
 vector<size_t> possible_starts(const string& tiles, const string& readings) {
     vector<size_t> starts;

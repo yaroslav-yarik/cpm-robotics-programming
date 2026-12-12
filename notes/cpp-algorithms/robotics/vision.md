@@ -45,12 +45,7 @@
 #include <utility>
 #include <vector>
 
-using std::array;
-using std::max;
-using std::min;
-using std::pair;
-using std::queue;
-using std::vector;
+using namespace std;
 
 struct Region {
     long long area;

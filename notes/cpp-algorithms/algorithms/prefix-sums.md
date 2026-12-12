@@ -30,8 +30,7 @@
 #include <cstddef>
 #include <vector>
 
-using std::size_t;
-using std::vector;
+using namespace std;
 
 using Int = long long;
 using Numbers = vector<Int>;
@@ -91,8 +90,7 @@ def range_sum(prefix, left, right):
 #include <cstddef>
 #include <vector>
 
-using std::size_t;
-using std::vector;
+using namespace std;
 
 using Int = long long;
 using Numbers = vector<Int>;

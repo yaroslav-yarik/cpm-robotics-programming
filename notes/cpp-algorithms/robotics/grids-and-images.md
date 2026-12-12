@@ -34,7 +34,7 @@
 ```cpp
 #include <utility>
 
-using std::pair;
+using namespace std;
 
 pair<long long, long long> move(long long row, long long col,
                                 int direction, long long steps) {
@@ -78,11 +78,7 @@ def move(row, col, direction, steps):
 #include <utility>
 #include <vector>
 
-using std::array;
-using std::max;
-using std::min;
-using std::pair;
-using std::vector;
+using namespace std;
 
 array<int, 4> bounding_box(const vector<pair<int, int>>& cells) {
     int top = cells.front().first;
@@ -128,8 +124,7 @@ def bounding_box(cells):
 #include <cstdint>
 #include <vector>
 
-using std::uint32_t;
-using std::vector;
+using namespace std;
 
 void record_color(vector<vector<uint32_t>>& grid,
                   int row, int col, unsigned color) {
@@ -149,6 +144,8 @@ def record_color(grid, row, col, color):
 
 Координаты должны быть допустимыми, номер цвета в C++ лежит в диапазоне от 0 до 31. Если клетки приходят от лучевого датчика, перечисли клетки вдоль известного луча и для каждой запиши соответствующее свидетельство. Что значит последний отсчёт и могут ли наблюдения противоречить друг другу, зависит от модели датчика. Приведённая функция хранит факт наблюдения. Когда нужно число наблюдений, требуются счётчики.
 
+<a id="alignment"></a>
+
 ## Как совместить два набора точек
 
 Поворот квадрата со стороной `side_length` на 90° по часовой стрелке переводит клетку `(row, col)` в `(col, side_length - 1 - row)`. Для совмещения двух наборов точек при фиксированном повороте сравни координаты. Пусть координаты `(second_row, second_col)` взяты уже после выбранного поворота второго набора. Если эта точка должна перейти в `(first_row, first_col)` первого набора, возможен ровно один сдвиг `(first_row - second_row, first_col - second_col)`. Например, в первом наборе отмечены `(1, 2)` и `(1, 3)`, а во втором — `(0, 0)` и `(0, 1)`. Сдвиг `(1, 2)` совмещает обе пары точек. Со сдвигом `(1, 3)` точка `(0, 0)` попадает в `(1, 3)`, а `(0, 1)` — в `(1, 4)`, где совпадения уже нет.
@@ -162,9 +159,7 @@ def record_color(grid, row, col, color):
 #include <utility>
 #include <vector>
 
-using std::map;
-using std::pair;
-using std::vector;
+using namespace std;
 
 using Point = pair<int, int>;
 
@@ -207,7 +202,7 @@ def shift_votes(first, second):
 
 </details>
 
-Оба фрагмента возвращают голоса для сдвигов с хотя бы одним совпадением. Если хотя бы один набор пуст, словарь голосов пуст и при любом сдвиге будет ноль совпадений. Для непустых наборов отсутствующий в словаре сдвиг тоже даёт ноль совпадений. Метод перебирает `a · b` пар для наборов размеров `a` и `b`. Каждое добавление в `Counter` в среднем занимает постоянное время, а в `std::map` зависит логарифмически от числа разных сдвигов. Память пропорциональна числу разных сдвигов.
+Оба фрагмента возвращают голоса для сдвигов с хотя бы одним совпадением. Если хотя бы один набор пуст, словарь голосов пуст и при любом сдвиге будет ноль совпадений. Для непустых наборов отсутствующий в словаре сдвиг тоже даёт ноль совпадений. Метод перебирает `a · b` пар для наборов размеров `a` и `b`. Каждое добавление в `Counter` в среднем занимает постоянное время, а в `map` зависит логарифмически от числа разных сдвигов. Память пропорциональна числу разных сдвигов.
 
 ## Предвычисление расстояния до преграды
 
@@ -220,9 +215,7 @@ def shift_votes(first, second):
 #include <string>
 #include <vector>
 
-using std::size_t;
-using std::string;
-using std::vector;
+using namespace std;
 
 vector<vector<size_t>>
 free_to_right(const vector<string>& grid) {

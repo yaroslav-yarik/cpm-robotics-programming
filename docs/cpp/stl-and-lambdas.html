@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Алгоритмы стандартной библиотеки и лямбды · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Алгоритмы стандартной библиотеки и лямбды</h1>
-<p>Чтобы найти первое отрицательное число в векторе <code>{5, -3, 8, -1, 6}</code>, нужны две вещи. Сначала указываем, где искать, затем — какой элемент нам подходит. Алгоритм <code>std::find_if</code> из <code>&lt;algorithm&gt;</code> вернёт позицию числа <code>-3</code>, первого отрицательного элемента. Для вектора диапазон задаётся двумя итераторами. Например, <code>[a.begin(), a.end())</code> охватывает весь вектор, а <code>[a.begin() + 1, a.end())</code> пропускает первый элемент непустого вектора.</p>
+<p>Чтобы найти первое отрицательное число в векторе <code>{5, -3, 8, -1, 6}</code>, нужны две вещи. Сначала указываем, где искать, затем — какой элемент нам подходит. Алгоритм <code>find_if</code> из <code>&lt;algorithm&gt;</code> вернёт позицию числа <code>-3</code>, первого отрицательного элемента. Для вектора диапазон задаётся двумя итераторами. Например, <code>[a.begin(), a.end())</code> охватывает весь вектор, а <code>[a.begin() + 1, a.end())</code> пропускает первый элемент непустого вектора.</p>
 <h2>Поиск и подсчёт</h2>
 <table>
 <thead>
@@ -10,19 +10,19 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code>std::find(first, last, value)</code></td>
+<td><code>find(first, last, value)</code></td>
 <td>Итератор первого элемента, равного <code>value</code>, или <code>last</code></td>
 </tr>
 <tr>
-<td><code>std::find_if(first, last, pred)</code></td>
+<td><code>find_if(first, last, pred)</code></td>
 <td>Итератор первого элемента, для которого <code>pred</code> вернул <code>true</code>, или <code>last</code></td>
 </tr>
 <tr>
-<td><code>std::count(first, last, value)</code></td>
+<td><code>count(first, last, value)</code></td>
 <td>Число элементов, равных <code>value</code></td>
 </tr>
 <tr>
-<td><code>std::count_if(first, last, pred)</code></td>
+<td><code>count_if(first, last, pred)</code></td>
 <td>Число элементов, прошедших проверку <code>pred</code></td>
 </tr>
 </tbody></table>
@@ -56,7 +56,7 @@
     const matches = tested.filter(x => x < limit).length;
     const done = count === values.length || (find && first >= 0);
     const algorithm = find ? 'find_if' : 'count_if';
-    get('[data-code]').textContent = 'int limit = ' + limit + ';\nauto result = std::' + algorithm + '(values.begin(), values.end(),\n    [limit](int value) { return value < limit; });';
+    get('[data-code]').textContent = 'int limit = ' + limit + ';\nauto result = ' + algorithm + '(values.begin(), values.end(),\n    [limit](int value) { return value < limit; });';
     get('[data-step]').disabled = done;
     const cells = get('[data-values]');
     cells.replaceChildren();
@@ -83,11 +83,11 @@
 
 <p>Компилятор может встроить короткую проверку <code>value &lt; 0</code> в цикл. В таком случае для каждого элемента достаточно выполнить сравнение и обработать его результат, отдельный вызов функции не нужен. Схема показывает, из каких сравнений получается ответ, а набор команд зависит от компилятора.</p>
 <h2>Экстремумы и логические проверки</h2>
-<p><code>std::min_element</code> и <code>std::max_element</code> возвращают итераторы минимума и максимума. Для пустого диапазона результат совпадает с его концом. <code>std::minmax_element</code> находит обе позиции за один проход и возвращает их парой. Эти операции требуют линейного времени.</p>
+<p><code>min_element</code> и <code>max_element</code> возвращают итераторы минимума и максимума. Для пустого диапазона результат совпадает с его концом. <code>minmax_element</code> находит обе позиции за один проход и возвращает их парой. Эти операции требуют линейного времени.</p>
 <ul>
-<li><code>std::any_of(first, last, pred)</code> — хотя бы один элемент подходит.</li>
-<li><code>std::all_of(first, last, pred)</code> — все элементы подходят.</li>
-<li><code>std::none_of(first, last, pred)</code> — подходящих элементов нет.</li>
+<li><code>any_of(first, last, pred)</code> — хотя бы один элемент подходит.</li>
+<li><code>all_of(first, last, pred)</code> — все элементы подходят.</li>
+<li><code>none_of(first, last, pred)</code> — подходящих элементов нет.</li>
 </ul>
 <p>На пустом диапазоне результаты соответственно <code>false</code>, <code>true</code> и <code>true</code>. Например, у утверждения «все элементы чётные» нет ни одного контрпримера в пустом диапазоне.</p>
 <h2>Изменение диапазона</h2>
@@ -99,23 +99,23 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code>std::reverse(first, last)</code></td>
+<td><code>reverse(first, last)</code></td>
 <td><code>{4, 3, 2, 1}</code></td>
 </tr>
 <tr>
-<td><code>std::rotate(first, first + 1, last)</code></td>
+<td><code>rotate(first, first + 1, last)</code></td>
 <td><code>{2, 3, 4, 1}</code>. Элемент с позиции <code>first + 1</code> становится первым</td>
 </tr>
 <tr>
-<td><code>std::fill(first, last, 7)</code></td>
+<td><code>fill(first, last, 7)</code></td>
 <td><code>{7, 7, 7, 7}</code></td>
 </tr>
 <tr>
-<td><code>std::replace(first, last, 2, 9)</code></td>
+<td><code>replace(first, last, 2, 9)</code></td>
 <td><code>{1, 9, 3, 4}</code></td>
 </tr>
 <tr>
-<td><code>std::replace_if(first, last, is_even, 0)</code></td>
+<td><code>replace_if(first, last, is_even, 0)</code></td>
 <td><code>{1, 0, 3, 0}</code></td>
 </tr>
 </tbody></table>
@@ -123,10 +123,10 @@
 <h2>Лямбда и захват переменной</h2>
 <p>Лямбда позволяет записать короткую функцию прямо в месте использования. Например, <code>[](int value) { return value &lt; 0; }</code>. Пустые квадратные скобки означают, что лямбда не берёт переменные из окружающего блока. Чтобы использовать находящийся рядом порог <code>threshold</code>, напиши <code>[threshold](int value) { return value &gt; threshold; }</code>. При таком захвате лямбда хранит копию порога.</p>
 <h3>Как задать порядок сортировки</h3>
-<p>Компаратор для <code>sort</code> получает два аргумента и отвечает, должен ли первый идти раньше второго. Это отличается от предиката <code>find_if</code>, который проверяет один элемент. Для сортировки по убыванию модуля можно сравнивать <code>std::llabs(static_cast&lt;long long&gt;(left)) &gt; std::llabs(static_cast&lt;long long&gt;(right))</code>.</p>
-<p>Функция <code>std::llabs</code> объявлена в <code>&lt;cstdlib&gt;</code>. При 32-битном <code>int</code> переход к <code>long long</code> перед вычислением модуля позволяет обработать и самое маленькое отрицательное число.</p>
+<p>Компаратор для <code>sort</code> получает два аргумента и отвечает, должен ли первый идти раньше второго. Это отличается от предиката <code>find_if</code>, который проверяет один элемент. Для сортировки по убыванию модуля можно сравнивать <code>llabs(static_cast&lt;long long&gt;(left)) &gt; llabs(static_cast&lt;long long&gt;(right))</code>.</p>
+<p>Функция <code>llabs</code> объявлена в <code>&lt;cstdlib&gt;</code>. При 32-битном <code>int</code> переход к <code>long long</code> перед вычислением модуля позволяет обработать и самое маленькое отрицательное число.</p>
 <h3>Как получить сразу две позиции</h3>
-<p>Тип <code>std::pair</code> из <code>&lt;utility&gt;</code> объединяет два значения. Например, <code>std::pair&lt;int, int&gt;</code> хранит два целых числа, а <code>minmax_element</code> возвращает пару итераторов. Обращайся к частям пары через <code>first</code> и <code>second</code> или распакуй её структурной привязкой C++17. Например, <code>auto [smallest, largest] = std::minmax_element(a.begin(), a.end());</code> создаёт два итератора. Если вектор непустой, <code>*smallest</code> и <code>*largest</code> дадут значения.</p>
+<p>Тип <code>pair</code> из <code>&lt;utility&gt;</code> объединяет два значения. Например, <code>pair&lt;int, int&gt;</code> хранит два целых числа, а <code>minmax_element</code> возвращает пару итераторов. Обращайся к частям пары через <code>first</code> и <code>second</code> или распакуй её структурной привязкой C++17. Например, <code>auto [smallest, largest] = minmax_element(a.begin(), a.end());</code> создаёт два итератора. Если вектор непустой, <code>*smallest</code> и <code>*largest</code> дадут значения.</p>
 <h3>Как передать именованную функцию</h3>
 <p>Именованную функцию тоже можно передать как аргумент. Запись <code>bool (*predicate)(int)</code> задаёт указатель на функцию, принимающую <code>int</code> и возвращающую <code>bool</code>. Его вызывают привычным <code>predicate(value)</code>. В параметре <code>find_if</code> прямо пишут имя функции <code>is_even</code> или саму лямбду. Для лямбды с захватом лучше использовать стандартный алгоритм напрямую. В обычный указатель на функцию она не преобразуется.</p>
 <h2>Поиск показаний и замена значений</h2>
@@ -135,13 +135,7 @@
 #include &lt;iostream&gt;
 #include &lt;vector&gt;
 
-using std::all_of;
-using std::count_if;
-using std::cout;
-using std::find_if;
-using std::minmax_element;
-using std::replace_if;
-using std::vector;
+using namespace std;
 
 bool is_negative(int value) {
     return value &lt; 0;

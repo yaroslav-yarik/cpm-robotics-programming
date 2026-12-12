@@ -1,4 +1,4 @@
-# Двоичный поиск
+# Бинпоиск (двоичный поиск)
 
 [Читать на сайте с интерактивами](https://yaroslav-yarik.github.io/cpm-robotics-programming/algorithms/binary-search.html).
 
@@ -41,8 +41,7 @@
 #include <cstddef>
 #include <vector>
 
-using std::size_t;
-using std::vector;
+using namespace std;
 
 using Int = long long;
 using Numbers = vector<Int>;
@@ -89,7 +88,9 @@ def upper_bound(values, target):
 
 </details>
 
-В стандартных библиотеках уже есть обе операции. В Python это `bisect_left` и `bisect_right` из модуля `bisect`. В C++ функции `std::lower_bound` и `std::upper_bound` возвращают итераторы. Чтобы получить индекс в векторе, вычти `values.begin()` из итератора. Для проверки наличия числа сначала убедись, что индекс меньше `values.size()`, и только затем сравни элемент с искомым числом.
+В стандартных библиотеках уже есть обе операции. В Python это `bisect_left` и `bisect_right` из модуля `bisect`. В C++ функции `lower_bound` и `upper_bound` возвращают итераторы. Чтобы получить индекс в векторе, вычти `values.begin()` из итератора. Для проверки наличия числа сначала убедись, что индекс меньше `values.size()`, и только затем сравни элемент с искомым числом.
+
+<a id="bounds"></a>
 
 ### Сколько раз встречается число
 
@@ -101,9 +102,7 @@ def upper_bound(values, target):
 #include <algorithm>
 #include <vector>
 
-using std::lower_bound;
-using std::upper_bound;
-using std::vector;
+using namespace std;
 
 auto count_equal(const vector<int>& values, int target) {
     auto first = lower_bound(values.begin(), values.end(), target);
@@ -126,7 +125,9 @@ def count_equal(values, target):
 
 </details>
 
-## Как найти минимальную вместимость
+<a id="answer"></a>
+
+## Бинпоиск по ответу. Как найти минимальную вместимость
 
 Нужно перевезти 11 одинаковых деталей не более чем за 3 рейса. Машина вместимостью 3 детали сделает четыре рейса. Машине вместимостью 4 хватит трёх. Ответ равен 4.
 
@@ -137,6 +138,8 @@ def count_equal(values, target):
 **C++**
 
 ```cpp
+using namespace std;
+
 using Int = long long;
 
 Int min_batch_size(Int item_count, Int batch_limit) {

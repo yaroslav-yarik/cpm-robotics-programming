@@ -39,10 +39,7 @@
 ```cpp
 #include <cmath>
 
-using std::abs;
-using std::acos;
-using std::cos;
-using std::sin;
+using namespace std;
 
 struct Pose {
     double x, y, angle;

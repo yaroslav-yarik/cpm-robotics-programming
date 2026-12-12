@@ -3,11 +3,15 @@
 <p>Функция — именованная часть программы, которую можно вызвать. Например, <code>square(4)</code> означает «вызвать функцию <code>square</code> и передать ей число 4». Чтобы воспользоваться результатом, его можно присвоить переменной.</p>
 <h2>Передача по значению</h2>
 <p>В вызове <code>square(4)</code> параметр <code>number</code> получает значение 4. Функция возвращает 16. Если вызвать <code>square(x)</code>, внутри функции появляется собственный параметр с копией значения <code>x</code>. Присваивание параметру не меняет <code>x</code> в вызывающем коде.</p>
-<pre><code class="language-cpp">int square(int number) {
+<pre><code class="language-cpp">using namespace std;
+
+int square(int number) {
     return number * number;
 }
 </code></pre>
-<pre><code class="language-cpp">int side = 4;
+<pre><code class="language-cpp">using namespace std;
+
+int side = 4;
 int area = square(side);  // area получает 16, side по-прежнему равно 4.
 </code></pre>
 <p>В объявлении <code>int square(int number)</code> первый <code>int</code> задаёт тип результата, а <code>int number</code> объявляет параметр. При вызове значение аргумента <code>side</code> копируется в <code>number</code>.</p>
@@ -18,15 +22,19 @@ int area = square(side);  // area получает 16, side по-прежнем�
 <h2>Ссылка и изменение исходной переменной</h2>
 <p>Ссылка — другое имя уже существующего объекта. В записи <code>int&amp; alias = value;</code> выражения <code>alias</code> и <code>value</code> обозначают один и тот же <code>int</code>. Если записать <code>alias = 5;</code>, значение <code>value</code> тоже будет 5.</p>
 <p>Таким же способом работает параметр-ссылка. Если у функции параметр <code>int&amp; value</code>, то внутри функции имя <code>value</code> обозначает переданную переменную.</p>
-<pre><code class="language-cpp">void add_bonus(int&amp; score) {
+<pre><code class="language-cpp">using namespace std;
+
+void add_bonus(int&amp; score) {
     score += 5;
 }
 </code></pre>
-<pre><code class="language-cpp">int points = 10;
+<pre><code class="language-cpp">using namespace std;
+
+int points = 10;
 add_bonus(points);  // Теперь points равно 15.
 </code></pre>
 <p>При таком вызове <code>score</code> внутри функции и <code>points</code> снаружи обозначают одну переменную. Вызов <code>add_bonus(10)</code> не скомпилируется. Нужна изменяемая переменная, а у литерала 10 такой переменной нет. Ссылку создают сразу с начальным объектом. Позднее присваивание меняет значение объекта, к которому она относится.</p>
-<p>Для чтения можно использовать ссылку на константу, например <code>const std::string&amp; name</code>. Она позволяет обратиться к строке без копирования и запрещает менять строку через этот параметр. Для маленького числа вроде <code>int</code> обычно проще передать значение.</p>
+<p>Для чтения можно использовать ссылку на константу, например <code>const string&amp; name</code>. Она позволяет обратиться к строке без копирования и запрещает менять строку через этот параметр. Для маленького числа вроде <code>int</code> обычно проще передать значение.</p>
 <div id="practice"><section class="experiment" id="lab-functions-and-pointers">
   <h3>Что останется после возврата из функции?</h3>
   <p>Два варианта <code>add_bonus</code> прибавляют пять. Выбери способ передачи и проследи, где хранится изменившееся число.</p>
@@ -102,7 +110,7 @@ add_bonus(points);  // Теперь points равно 15.
 <h2>Как передача аргумента меняет результат</h2>
 <pre><code class="language-cpp">#include &lt;iostream&gt;
 
-using std::cout;
+using namespace std;
 
 int square(int number) {
     return number * number;
@@ -164,7 +172,7 @@ int main() {
 <td align="right">15</td>
 </tr>
 </tbody></table>
-<p>При вызове <code>swap_scores</code> адреса копируются в параметры <code>left</code> и <code>right</code>. Эти копии адресов по-прежнему ведут к исходным переменным. Поэтому присваивания <code>*left</code> и <code>*right</code> меняют <code>first</code> и <code>second</code>. Для такого обмена в обычном C++ также есть <code>std::swap</code> из <code>&lt;utility&gt;</code>.</p>
+<p>При вызове <code>swap_scores</code> адреса копируются в параметры <code>left</code> и <code>right</code>. Эти копии адресов по-прежнему ведут к исходным переменным. Поэтому присваивания <code>*left</code> и <code>*right</code> меняют <code>first</code> и <code>second</code>. Для такого обмена в обычном C++ также есть <code>swap</code> из <code>&lt;utility&gt;</code>.</p>
 <h2>Время жизни</h2>
 <p>Разыменовывай указатель, только если известно, что он указывает на существующий объект. Для обозначения отсутствующего адреса используется <code>nullptr</code>. Проверка <code>element_ptr != nullptr</code> полезна, когда по договорённости указатель либо действительный, либо пустой.</p>
 <p><strong>Висячий указатель</strong> хранит адрес объекта, время жизни которого уже закончилось. Проверка на <code>nullptr</code> такой указатель не распознаёт.</p>

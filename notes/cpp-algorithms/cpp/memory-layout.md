@@ -9,6 +9,8 @@
 ## От индекса к адресу
 
 ```cpp
+using namespace std;
+
 int values[3] = {10, 20, 30};
 ```
 
@@ -30,6 +32,8 @@ int values[3] = {10, 20, 30};
 **Указатель** хранит адрес. Оператор `&` позволяет получить адрес объекта, а `*` перед именем указателя даёт доступ к объекту по этому адресу.
 
 ```cpp
+using namespace std;
+
 int values[3] = {10, 20, 30};
 int* element_ptr = &values[0];
 element_ptr = &values[1];
@@ -64,7 +68,7 @@ element_ptr хранит 0x1004  ───→  values[1] по адресу 0x100
 ```cpp
 #include <vector>
 
-using std::vector;
+using namespace std;
 
 void example() {
     vector<int> values(1000, 0);

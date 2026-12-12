@@ -30,8 +30,7 @@
 #include <utility>
 #include <vector>
 
-using std::pair;
-using std::vector;
+using namespace std;
 
 long long energy_mj(const vector<pair<int, int>>& segments) {
     long long active_ms = 0;

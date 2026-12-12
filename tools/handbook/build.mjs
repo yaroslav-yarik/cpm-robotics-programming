@@ -20,6 +20,10 @@ const sections = [
   ['hardware', 'Устройство компьютера'], ['cpp', 'Язык C++'],
   ['algorithms', 'Базовые алгоритмы'], ['robotics', 'Прикладные алгоритмы']
 ];
+const navigation = [
+  sections[0], sections[1], ['geometry', 'Геометрия'],
+  sections[2], ['binary-search', 'Бинпоиск'], sections[3]
+];
 const legacy = {
   'cpu.html': 'hardware/cpu.html', 'bits.html': 'cpp/bits-and-bitset.html',
   'memory.html': 'cpp/memory-layout.html', 'search.html': 'algorithms/binary-search.html'
@@ -43,13 +47,13 @@ function build(relative, group) {
     assert.equal(body.split(marker).length, 2, 'Точка вставки: ' + relative);
     body = body.replace(marker, () => '<div id="practice">' + widget + '</div>');
   } else {
-    for (const [slug, label] of sections) {
+    for (const [slug, label] of navigation) {
       body = body.replace('<h2>' + label + '</h2>', '<h2 id="' + slug + '">' + label + '</h2>');
     }
   }
   const nav = group
     ? '<nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#' + group[0] + '">' + group[1] + '</a><a class="jump" href="#practice">К опыту</a></nav>'
-    : '<nav class="reader-nav" aria-label="Разделы">' + sections.map(([slug,label]) => '<a href="#' + slug + '">' + label + '</a>').join(' ') + '</nav>';
+    : '<nav class="reader-nav" aria-label="Разделы">' + navigation.map(([slug,label]) => '<a href="#' + slug + '">' + label + '</a>').join(' ') + '</nav>';
   write(group ? relative.replace(/\.md$/, '.html') : 'index.html',
     '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
     escape(title) + ' · Справочник ЦПМ</title><link rel="stylesheet" href="' + (group ? '../' : '') +

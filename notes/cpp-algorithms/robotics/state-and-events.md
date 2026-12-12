@@ -24,7 +24,7 @@
 ```cpp
 #include <cstdint>
 
-using std::uint64_t;
+using namespace std;
 
 bool has_all_flags(uint64_t state, uint64_t required) {
     return (state & required) == required;
@@ -58,6 +58,8 @@ def has_all_flags(state, required):
 **C++**
 
 ```cpp
+using namespace std;
+
 long long counter_gap(long long previous, long long current,
                       long long modulus) {
     const long long difference = current - previous;
@@ -100,7 +102,7 @@ def counter_gap(previous, current, modulus):
 ```cpp
 #include <optional>
 
-using std::optional;
+using namespace std;
 
 bool read_indicator(optional<long long>& off_at, long long now) {
     if (off_at && *off_at <= now) {

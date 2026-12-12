@@ -26,8 +26,7 @@
 #include <cstddef>
 #include <string>
 
-using std::size_t;
-using std::string;
+using namespace std;
 
 string decode_pulses(const string& levels) {
     string message;

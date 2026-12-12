@@ -30,8 +30,7 @@
 #include <cstddef>
 #include <vector>
 
-using std::size_t;
-using std::vector;
+using namespace std;
 
 using Int = long long;
 using Numbers = vector<Int>;
@@ -95,9 +94,7 @@ def pair_sorted(values, target):
 #include <cstddef>
 #include <vector>
 
-using std::max;
-using std::size_t;
-using std::vector;
+using namespace std;
 
 using Int = long long;
 using Numbers = vector<Int>;

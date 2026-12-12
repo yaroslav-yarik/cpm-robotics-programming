@@ -5,6 +5,8 @@
 [Справочник](../README.md) · Устройство компьютера
 
 ```cpp
+using namespace std;
+
 void add_five(int& value) {
     value = value + 5;
 }

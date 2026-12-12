@@ -48,11 +48,7 @@ value = value₁ + (raw − raw₁) · (value₂ − value₁) / (raw₂ − raw
 #include <deque>
 #include <vector>
 
-using std::array;
-using std::deque;
-using std::size_t;
-using std::sort;
-using std::vector;
+using namespace std;
 
 struct Reading {
     double calibrated;

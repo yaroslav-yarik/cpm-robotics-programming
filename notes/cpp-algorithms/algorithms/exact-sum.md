@@ -33,8 +33,7 @@
 #include <utility>
 #include <vector>
 
-using std::pair;
-using std::vector;
+using namespace std;
 
 pair<int, int> exact_sum(const vector<int>& values, long long target) {
     int left = 0;

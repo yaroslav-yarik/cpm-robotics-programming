@@ -28,9 +28,7 @@
 #include <tuple>
 #include <vector>
 
-using std::size_t;
-using std::tuple;
-using std::vector;
+using namespace std;
 
 using Run = tuple<size_t, size_t, int>;
 
@@ -77,8 +75,7 @@ def runs(values):
 #include <cstddef>
 #include <vector>
 
-using std::size_t;
-using std::vector;
+using namespace std;
 
 vector<int> stable_levels(const vector<int>& samples,
                           size_t required_samples) {
@@ -160,10 +157,7 @@ def stable_levels(samples, required_samples):
 #include <utility>
 #include <vector>
 
-using std::pair;
-using std::size_t;
-using std::sort;
-using std::vector;
+using namespace std;
 
 vector<pair<long long, size_t>>
 threshold_counts(vector<long long> ordered) {

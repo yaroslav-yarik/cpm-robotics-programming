@@ -28,8 +28,7 @@
 #include <utility>
 #include <vector>
 
-using std::pair;
-using std::vector;
+using namespace std;
 
 int balance(const vector<pair<int, int>>& loads, int left, int right) {
     long long mass = 0;

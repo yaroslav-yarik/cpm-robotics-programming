@@ -14,9 +14,7 @@
 #include &lt;utility&gt;
 #include &lt;vector&gt;
 
-using std::pair;
-using std::string;
-using std::vector;
+using namespace std;
 
 using Grid = vector&lt;string&gt;;
 using Cell = pair&lt;int, int&gt;;
@@ -118,8 +116,7 @@ vector&lt;Cell&gt; grid_neighbors(const Grid&amp; grid, Cell cell) {
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp">#include &lt;queue&gt;
 
-using std::queue;
-using std::vector;
+using namespace std;
 
 int grid_bfs(const Grid&amp; grid, Cell start, Cell goal) {
     vector&lt;vector&lt;int&gt;&gt; distance;
@@ -169,7 +166,7 @@ def grid_bfs(grid, start, goal):
 <p>Функция <code>grid_dfs_size</code> тоже использует <code>grid_neighbors</code>. При добавлении клетки помечаем её как посещённую. Когда стек опустеет, каждая достижимая клетка будет учтена ровно один раз. В примере таких клеток семь, включая старт и финиш. Если запоминать предков при первом посещении, полученный путь может оказаться длиннее кратчайшего.</p>
 <p>Оба обхода проверяют не более четырёх соседей каждой обработанной клетки. Для прямоугольной карты высоты <code>h</code> и ширины <code>w</code> время и память составляют <code>O(hw)</code>. Для словарей и множеств Python здесь учтена средняя стоимость обращения.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">using std::vector;
+<pre><code class="language-cpp">using namespace std;
 
 int grid_dfs_size(const Grid&amp; grid, Cell start) {
     vector&lt;vector&lt;bool&gt;&gt; visited;

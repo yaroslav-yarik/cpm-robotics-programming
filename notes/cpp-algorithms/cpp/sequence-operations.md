@@ -24,7 +24,7 @@
 ```cpp
 #include <vector>
 
-using std::vector;
+using namespace std;
 
 int main() {
     vector<int> values{10, 20, 30};
@@ -49,25 +49,24 @@ int main() {
 
 ## Копирование и преобразование
 
-`std::copy` копирует исходный диапазон. `std::transform` вызывает функцию для каждого элемента и записывает результат. Алгоритмы сами не знают размер вектора назначения. Вызов `std::back_inserter(result)` из `<iterator>` создаёт итератор, запись в который вызывает `result.push_back(...)`.
+`copy` копирует исходный диапазон. `transform` вызывает функцию для каждого элемента и записывает результат. Алгоритмы сами не знают размер вектора назначения. Вызов `back_inserter(result)` из `<iterator>` создаёт итератор, запись в который вызывает `result.push_back(...)`.
 
 - `copy(..., result.begin())` требует, чтобы в `result` уже было достаточно элементов для записи.
-- `copy(..., std::back_inserter(result))` дописывает в существующий вектор.
-- `transform(..., std::back_inserter(result), f)` дописывает преобразованные значения.
-- Конструктор `std::vector<int> part(values.begin(), values.begin() + 2);` сразу создаёт копию первых двух элементов, если они есть.
+- `copy(..., back_inserter(result))` дописывает в существующий вектор.
+- `transform(..., back_inserter(result), f)` дописывает преобразованные значения.
+- Конструктор `vector<int> part(values.begin(), values.begin() + 2);` сразу создаёт копию первых двух элементов, если они есть.
 
 Если вызвать `copy` с `back_inserter`, а затем `transform` с тем же выходным вектором, преобразованные значения добавятся после уже скопированных.
 
 ## Как удалить соседние повторы
 
-`std::unique` оставляет по одному элементу от каждой **соседней** группы равных. Для `{4, 4, 2, 4}` полезная часть станет `{4, 2, 4}`. Длина вектора остаётся прежней. Алгоритм возвращает новый конец полезной части. Поэтому обычно пишут:
+`unique` оставляет по одному элементу от каждой **соседней** группы равных. Для `{4, 4, 2, 4}` полезная часть станет `{4, 2, 4}`. Длина вектора остаётся прежней. Алгоритм возвращает новый конец полезной части. Поэтому обычно пишут:
 
 ```cpp
 #include <algorithm>
 #include <vector>
 
-using std::unique;
-using std::vector;
+using namespace std;
 
 int main() {
     vector<int> values{4, 4, 2, 4};
@@ -86,8 +85,7 @@ int main() {
 #include <algorithm>
 #include <vector>
 
-using std::remove_if;
-using std::vector;
+using namespace std;
 
 int main() {
     vector<int> values{2, -5, 3};
@@ -97,11 +95,11 @@ int main() {
 }
 ```
 
-Чтобы убрать точное значение `x`, в таком же шаблоне используй `std::remove(values.begin(), values.end(), x)`. Начиная с **C++20**, для вектора можно написать `std::erase(values, x)` или `std::erase_if(values, pred)`. Это свободные функции, а `values.erase(position)` — метод вектора. Для решения под C++17 используй два предыдущих шаблона.
+Чтобы убрать точное значение `x`, в таком же шаблоне используй `remove(values.begin(), values.end(), x)`. Начиная с **C++20**, для вектора можно написать `erase(values, x)` или `erase_if(values, pred)`. Это свободные функции, а `values.erase(position)` — метод вектора. Для решения под C++17 используй два предыдущих шаблона.
 
 ## Как сложить элементы
 
-`std::accumulate(first, last, initial)` из `<numeric>` последовательно прибавляет элементы к начальному значению. Тип начального значения задаёт тип суммы. Для суммы больших `int` пиши `0LL`, если сумма помещается в `long long`. Запись `long long sum = std::accumulate(..., 0);` сначала считает в `int`, и позднее преобразование не защищает от переполнения.
+`accumulate(first, last, initial)` из `<numeric>` последовательно прибавляет элементы к начальному значению. Тип начального значения задаёт тип суммы. Для суммы больших `int` пиши `0LL`, если сумма помещается в `long long`. Запись `long long sum = accumulate(..., 0);` сначала считает в `int`, и позднее преобразование не защищает от переполнения.
 
 ## Преобразование измерений и сумма
 
@@ -114,14 +112,7 @@ int main() {
 #include <numeric>
 #include <vector>
 
-using std::accumulate;
-using std::back_inserter;
-using std::copy;
-using std::cout;
-using std::remove_if;
-using std::transform;
-using std::unique;
-using std::vector;
+using namespace std;
 
 int main() {
     vector<int> values{2, 2, -5, 3, 3, 2};
@@ -153,4 +144,4 @@ int main() {
 
 ---
 
-[← Алгоритмы стандартной библиотеки и лямбды](stl-and-lambdas.md) · [→ Биты, маски и std::bitset](bits-and-bitset.md)
+[← Алгоритмы стандартной библиотеки и лямбды](stl-and-lambdas.md) · [→ Биты, маски и bitset](bits-and-bitset.md)

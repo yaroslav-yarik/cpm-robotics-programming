@@ -49,8 +49,7 @@
 #include <algorithm>
 #include <vector>
 
-using std::clamp;
-using std::vector;
+using namespace std;
 
 vector<double> pid_commands(const vector<double>& measurements, double target,
                             double dt, double kp, double ki, double kd,

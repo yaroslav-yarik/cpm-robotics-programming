@@ -27,9 +27,7 @@
 #include <utility>
 #include <vector>
 
-using std::pair;
-using std::string;
-using std::vector;
+using namespace std;
 
 using Grid = vector<string>;
 using Cell = pair<int, int>;
@@ -89,8 +87,7 @@ def grid_neighbors(grid, row, col):
 ```cpp
 #include <queue>
 
-using std::queue;
-using std::vector;
+using namespace std;
 
 int grid_bfs(const Grid& grid, Cell start, Cell goal) {
     vector<vector<int>> distance;
@@ -149,7 +146,7 @@ def grid_bfs(grid, start, goal):
 **C++**
 
 ```cpp
-using std::vector;
+using namespace std;
 
 int grid_dfs_size(const Grid& grid, Cell start) {
     vector<vector<bool>> visited;

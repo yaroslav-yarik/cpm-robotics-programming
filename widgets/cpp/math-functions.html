@@ -7,10 +7,10 @@
   <table>
     <thead><tr><th scope="col">Вызов</th><th scope="col">Результат</th></tr></thead>
     <tbody>
-      <tr><th scope="row"><code>std::floor</code></th><td data-floor></td></tr>
-      <tr><th scope="row"><code>std::ceil</code></th><td data-ceil></td></tr>
-      <tr><th scope="row"><code>std::round</code></th><td data-round></td></tr>
-      <tr><th scope="row"><code>std::trunc</code></th><td data-trunc></td></tr>
+      <tr><th scope="row"><code>floor</code></th><td data-floor></td></tr>
+      <tr><th scope="row"><code>ceil</code></th><td data-ceil></td></tr>
+      <tr><th scope="row"><code>round</code></th><td data-round></td></tr>
+      <tr><th scope="row"><code>trunc</code></th><td data-trunc></td></tr>
     </tbody>
   </table>
   <style>
@@ -33,7 +33,7 @@
       ceil.textContent = Math.ceil(value);
       round.textContent = nearest;
       trunc.textContent = Math.trunc(value);
-      result.textContent = 'Число ' + value + '. Ближайшее целое по std::round равно ' + nearest + '.';
+      result.textContent = 'Число ' + value + '. Ближайшее целое по round равно ' + nearest + '.';
     }
 
     input.addEventListener('input', update);
