@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Калибровка и фильтрация показаний · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Калибровка и фильтрация показаний</h1>
+<p>Датчик высоты выдаёт число АЦП. Если площадка находится на высоте <code>0 см</code>, датчик показывает <code>140</code>, а на высоте <code>20 см</code> — <code>540</code>. Калибровка связывает показание с высотой. Фильтр обрабатывает уже целый ряд показаний и сглаживает шум или подавляет отдельные выбросы.</p>
+<h2>Калибровка по двум точкам</h2>
+<p>Предположим, что характеристика датчика линейна на рабочем участке. Пусть <code>raw₁, raw₂</code> — показания для двух известных значений <code>value₁, value₂</code>. Доля пути от первого показания до второго равна <code>(raw − raw₁) / (raw₂ − raw₁)</code>. Ту же долю берём от разности известных значений.</p>
+<pre><code class="language-text">value = value₁ + (raw − raw₁) · (value₂ − value₁) / (raw₂ − raw₁)
+</code></pre>
+<p>Для <code>raw = 340</code> доля равна <code>(340 − 140) / 400 = 0,5</code>, высота равна <code>10 см</code>. Для <code>raw = 140</code> формула возвращает <code>0 см</code>, а для <code>raw = 540</code> — <code>20 см</code>.</p>
+<p>Показания опорных точек должны различаться. Коэффициент может быть отрицательным, если при росте измеряемой величины показание уменьшается. За пределами отрезка формула продолжает прямую. Если датчик там работает нелинейно, нужны другие опорные точки или другая модель. Границы результата применяют по условию задачи.</p>
+<h2>Среднее и медиана в скользящем окне</h2>
+<p>На каждом шаге берём текущий отсчёт и два предыдущих. Пока отсчётов меньше трёх, берём все доступные. Среднее — сумма, делённая на размер окна. Для медианы упорядочиваем отсчёты и берём средний элемент, а при чётном размере — среднее двух средних. В отличие от окна вокруг текущего отсчёта, такое окно можно использовать в реальном времени, поскольку ему нужны только имеющиеся данные.</p>
+<table>
+<thead>
+<tr>
+<th align="right">Сырое показание</th>
+<th align="right">Высота, см</th>
+<th>Окно</th>
+<th align="right">Среднее, см</th>
+<th align="right">Медиана, см</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">300</td>
+<td align="right">8</td>
+<td>8</td>
+<td align="right">8</td>
+<td align="right">8</td>
+</tr>
+<tr>
+<td align="right">320</td>
+<td align="right">9</td>
+<td>8, 9</td>
+<td align="right">8,5</td>
+<td align="right">8,5</td>
+</tr>
+<tr>
+<td align="right">520</td>
+<td align="right">19</td>
+<td>8, 9, 19</td>
+<td align="right">12</td>
+<td align="right">9</td>
+</tr>
+<tr>
+<td align="right">340</td>
+<td align="right">10</td>
+<td>9, 19, 10</td>
+<td align="right">12,67</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td align="right">360</td>
+<td align="right">11</td>
+<td>19, 10, 11</td>
+<td align="right">13,33</td>
+<td align="right">11</td>
+</tr>
+<tr>
+<td align="right">380</td>
+<td align="right">12</td>
+<td>10, 11, 12</td>
+<td align="right">11</td>
+<td align="right">11</td>
+</tr>
+</tbody></table>
+<p>Одиночный скачок до <code>19</code> сдвигает среднее во всех окнах, в которые попал. Для трёх отсчётов медиана выбирает одно из обычных значений, если выброс только один и он расположен с края упорядоченного ряда. При настоящем резком изменении оба фильтра могут запаздывать. Если вместо единичного скачка несколько необычных отсчётов идут подряд, медиана тоже может их пропустить.</p>
+<div id="practice"><section class="experiment">
+<h3>Проверь, как фильтры переживают выброс</h3>
+<p>Измени третий отсчёт и длину окна. По таблице проследи, когда выброс покидает окно. Для пересчёта используются опорные показания 140 и 540.</p>
+<div style="display:flex;flex-wrap:wrap;gap:1rem">
+  <label style="min-width:0;max-width:100%">Третий отсчёт АЦП <input data-sample type="range" min="140" max="540" step="20" value="520"> <output data-value></output></label>
+  <label style="min-width:0;max-width:100%">Длина окна <select data-window><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+</div>
+<svg viewBox="0 0 640 224" style="width:100%;display:block;margin:.6rem 0" role="img" aria-label="График калиброванных показаний, среднего и медианы"></svg>
+<p><strong style="color:#475569">● Калибровка</strong> · <strong style="color:#b45309">● Среднее</strong> · <strong style="color:#0f766e">● Медиана</strong></p>
+<div tabindex="0" role="region" aria-label="Таблица вычислений" style="overflow-x:auto;margin-top:1rem"><table><thead><tr><th>Отсчёт</th><th>АЦП</th><th>Высота, см</th><th>Окно, см</th><th>Среднее, см</th><th>Медиана, см</th></tr></thead><tbody></tbody></table></div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const get = selector => root.querySelector(selector);
+  const sample = get('[data-sample]');
+  const windowSize = get('[data-window]');
+  const format = number => number.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  const graph = get('svg');
+
+  function render() {
+    const samples = [300, 320, sample.valueAsNumber, 340, 360, 380];
+    const heights = samples.map(raw => (raw - 140) / 20);
+    const means = [];
+    const medians = [];
+    get('[data-value]').textContent = sample.valueAsNumber;
+    get('tbody').innerHTML = samples.map((raw, index) => {
+      const window = heights.slice(Math.max(0, index + 1 - Number(windowSize.value)), index + 1);
+      const ordered = [...window].sort((a, b) => a - b);
+      const count = ordered.length;
+      const mean = window.reduce((sum, item) => sum + item, 0) / count;
+      const median = (ordered[Math.floor((count - 1) / 2)] + ordered[Math.floor(count / 2)]) / 2;
+      means.push(mean);
+      medians.push(median);
+      const cells = [index + 1, raw, format(heights[index]), window.join(' · '), format(mean), format(median)];
+      return '<tr><th scope="row">' + cells[0] + '</th>' + cells.slice(1).map(cell => '<td>' + cell + '</td>').join('') + '</tr>';
+    }).join('');
+
+    const x = index => 54 + index * 110;
+    const y = value => 194 - value * 7.8;
+    const axes = [0, 5, 10, 15, 20].map(value =>
+      '<path d="M54 ' + y(value) + 'H604" stroke="#94a3b8" opacity=".45"/>'
+      + '<text x="47" y="' + (y(value) + 4) + '" text-anchor="end" fill="currentColor">' + value + '</text>'
+    ).join('');
+    const labels = heights.map((_, index) =>
+      '<text x="' + x(index) + '" y="215" text-anchor="middle" fill="currentColor">' + (index + 1) + '</text>'
+    ).join('');
+    const lines = [[heights, '#475569', '2 5'], [means, '#b45309', '8 4'], [medians, '#0f766e', 'none']].map(([series, color, dash]) => {
+      const points = series.map((value, index) => x(index) + ',' + y(value)).join(' ');
+      return '<polyline points="' + points + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-dasharray="' + dash + '"/>';
+    }).join('');
+    graph.innerHTML = '<text x="54" y="17" fill="currentColor">Высота, см</text>'
+      + '<path d="M' + x(2) + ' 30V194" stroke="#94a3b8" stroke-dasharray="4 4"/>'
+      + axes + labels + lines;
+  }
+
+  sample.addEventListener('input', render);
+  windowSize.addEventListener('change', render);
+  render();
+})();
+</script>
+</section>
+</div>
+
+<h2>Реализация окна из трёх отсчётов</h2>
+<p>В примере функция возвращает калиброванное значение и оба результата фильтрации на каждом шаге. В расчётах используем дробные числа и округляем только при выводе. Значения опорных точек на входе различны.</p>
+<p><strong>C++17</strong></p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;cstddef&gt;
+#include &lt;deque&gt;
+#include &lt;vector&gt;
+
+using std::array;
+using std::deque;
+using std::size_t;
+using std::sort;
+using std::vector;
+
+struct Reading {
+    double calibrated;
+    double mean;
+    double median;
+};
+
+vector&lt;Reading&gt; filter_samples(const vector&lt;double&gt;&amp; samples,
+                               double raw_low, double raw_high,
+                               double value_low, double value_high) {
+    double scale = (value_high - value_low) / (raw_high - raw_low);
+    deque&lt;double&gt; window;
+    vector&lt;Reading&gt; result;
+    result.reserve(samples.size());
+
+    for (double raw : samples) {
+        double calibrated = value_low + (raw - raw_low) * scale;
+        window.push_back(calibrated);
+        if (window.size() &gt; 3) {
+            window.pop_front();
+        }
+
+        double sum = 0.0;
+        array&lt;double, 3&gt; ordered{};
+        size_t count = window.size();
+        for (size_t i = 0; i &lt; count; ++i) {
+            ordered[i] = window[i];
+            sum += window[i];
+        }
+        sort(ordered.begin(), ordered.begin() + count);
+
+        double median = (ordered[(count - 1) / 2] + ordered[count / 2]) / 2.0;
+        result.push_back({calibrated, sum / count, median});
+    }
+    return result;
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">from collections import deque
+
+
+def filter_samples(samples, raw_low, raw_high, value_low, value_high):
+    scale = (value_high - value_low) / (raw_high - raw_low)
+    window = deque(maxlen=3)
+    result = []
+
+    for raw in samples:
+        calibrated = value_low + (raw - raw_low) * scale
+        window.append(calibrated)
+        ordered = sorted(window)
+        count = len(ordered)
+        median = (ordered[(count - 1) // 2] + ordered[count // 2]) / 2
+        result.append((calibrated, sum(window) / count, median))
+    return result
+</code></pre>
+</details>
+
+<p>Для фиксированного окна из трёх элементов время равно <code>O(n)</code>, дополнительная память без результата — <code>O(1)</code>. Для окна длины <code>w</code> сортировка копии на каждом шаге даёт до <code>O(n · w log w)</code> времени и <code>O(w)</code> памяти. Если нужно только среднее, можно хранить текущую сумму и на каждом шаге прибавлять новый отсчёт и вычитать ушедший. Тогда время для всего ряда равно <code>O(n)</code>. У одной входной точки среднее и медиана совпадают с её калиброванным значением. У пустого ряда нет выходных значений.</p>
+</article></main></body></html>

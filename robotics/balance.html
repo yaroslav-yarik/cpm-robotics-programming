@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Центр масс и устойчивость · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Центр масс и устойчивость</h1>
+<p>На платформе стоят два груза. Груз массой 2 кг находится на отметке 10 см, груз массой 1 кг — на отметке 70 см. Массой самой платформы в этом примере пренебрежём. Опоры расположены на отметках 20 и 50 см. Оба груза за пределами опор. Упадёт ли платформа?</p>
+<h2>Почему нельзя просто усреднить координаты</h2>
+<p>Мысленно раздели груз в 2 кг на два одинаковых груза по 1 кг. Тогда три равные массы расположены в точках 10, 10 и 70. Средняя координата равна <code>(10 + 10 + 70) / 3 = 30</code> см. Она лежит между опорами.</p>
+<p>У любого набора грузов центр масс равен <code>S / M</code>, где <code>S = Σ(mᵢ · xᵢ)</code>, а <code>M = Σmᵢ</code>. Это следует из равенства моментов относительно центра. В сумме <code>Σmᵢ(xᵢ − x) = 0</code> можно собрать все слагаемые с <code>x</code> справа и получить <code>S = M · x</code>.</p>
+<div id="practice"><section class="experiment">
+<h3>Передвинь правый груз</h3>
+<label>Координата груза 1 кг, см <input type="range" min="10" max="160" value="70"> <output></output></label>
+<div style="position:relative;margin:2.5rem 1rem 2rem;height:2rem;border-bottom:3px solid #173448">
+  <span style="position:absolute;left:12.5%;width:18.75%;bottom:0;height:100%;background:#c9ecdd"></span>
+  <span style="position:absolute;left:6.25%;top:-1.6rem;transform:translateX(-50%)">2 кг</span>
+  <strong style="position:absolute;bottom:0;transform:translateX(-50%)">▼</strong>
+  <span data-load style="position:absolute;top:-1.6rem;transform:translateX(-50%);white-space:nowrap">1 кг</span>
+  <span style="position:absolute;left:12.5%;top:100%;transform:translateX(-50%)">20</span>
+  <span style="position:absolute;left:31.25%;top:100%;transform:translateX(-50%)">50</span>
+</div>
+<p>Зелёная полоса между опорами. Стрелка показывает центр масс. Найди обе границы равновесия.</p>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const input = root.querySelector('input');
+  input.oninput = () => {
+    const position = Number(input.value);
+    const moment = 20 + position;
+    const center = moment / 3;
+    root.querySelector('output').textContent = position;
+    root.querySelector('[data-load]').style.left = position / 1.6 + '%';
+    root.querySelector('strong').style.left = center / 1.6 + '%';
+    let result = 'Между опорами';
+    if (moment < 60) result = 'Перевес влево';
+    if (moment > 150) result = 'Перевес вправо';
+    if (moment === 60 || moment === 150) result = 'На границе равновесия';
+    root.querySelector('[role=status]').textContent = result + '. Центр масс: ' +
+      moment + ' / 3 ≈ ' + center.toLocaleString('ru', {maximumFractionDigits: 2}) + ' см.';
+    root.querySelector('[data-load]').style.top = position < 37 ? '-3rem' : '-1.6rem';
+  };
+  input.oninput();
+})();
+</script>
+</section>
+</div>
+
+<h2>Сравнение без округления</h2>
+<p>В этой модели платформа жёсткая, горизонтальная и неподвижная. Учитываем только силу тяжести и реакции опор. Массу самой платформы можно включить отдельным грузом в её центре масс. Все координаты измеряются от одного начала вдоль одной оси.</p>
+<p>При <code>M &gt; 0</code> можно умножить условие <code>left ≤ S / M ≤ right</code> на массу. Получим две целочисленные проверки. Функция возвращает <code>−1</code> для перевеса влево, <code>1</code> для перевеса вправо и <code>0</code>, если равновесие возможно. На самой границе одна из опор уже не нагружена.</p>
+<p>Пары содержат массу и координату. Для примеров хватит не более 100 000 грузов с целыми массами от 1 до 10 000 и координатами грузов и опор по модулю до миллиона. Тогда даже сумма модулей произведений не превосходит <code>10¹⁵</code>. Список непустой, <code>left &lt; right</code>.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+using std::pair;
+using std::vector;
+
+int balance(const vector&lt;pair&lt;int, int&gt;&gt;&amp; loads, int left, int right) {
+    long long mass = 0;
+    long long moment = 0;
+    for (auto [weight, position] : loads) {
+        mass += weight;
+        moment += 1LL * weight * position;
+    }
+    if (moment &lt; mass * left) return -1;
+    if (moment &gt; mass * right) return 1;
+    return 0;
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">def balance(loads, left, right):
+    mass = moment = 0
+    for weight, position in loads:
+        mass += weight
+        moment += weight * position
+    if moment &lt; mass * left:
+        return -1
+    if moment &gt; mass * right:
+        return 1
+    return 0
+</code></pre>
+</details>
+
+<h2>Как быстро обработать перемещения</h2>
+<p>Первый проход занимает <code>O(n)</code> времени и <code>O(1)</code> дополнительной памяти. Если груз массой <code>m</code> передвинули из <code>a</code> в <code>b</code>, общая масса сохраняется. Достаточно прибавить к <code>S</code> величину <code>m · (b − a)</code> за <code>O(1)</code>. В примере перенос правого груза с 70 до 40 уменьшит <code>S</code> с 90 до 60. Центр масс окажется точно над левой опорой.</p>
+<p><a href="geometry.html">Проекции и координаты</a> · <a href="../algorithms/prefix-sums.html">Накопление сумм</a></p>
+</article></main></body></html>

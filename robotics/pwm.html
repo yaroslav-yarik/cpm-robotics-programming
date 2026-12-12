@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ШИМ, мощность и расход энергии · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>ШИМ, мощность и расход энергии</h1>
+<p>Выход контроллера умеет выдавать два уровня, 0 и 6 В. Как получить четверть полной мощности на резисторе? Можно подать 6 В на четверть периода, а оставшееся время держать 0 В. Так работает <strong>широтно-импульсная модуляция</strong>, сокращённо ШИМ.</p>
+<h2>Что считает таймер</h2>
+<p>Пусть за период таймер перебирает значения от 0 до 7. Пока счётчик меньше <code>high</code>, уровень высокий. При <code>high = 2</code> получаем <code>11000000</code>. Коэффициент заполнения <code>D = 2 / 8 = 0,25</code>. Если один такт длится 1 мс, период равен 8 мс, а частота — <code>1 / 0,008 = 125</code> Гц.</p>
+<div id="practice"><section class="experiment">
+<h3>Собери период из восьми тактов</h3>
+<label>Тактов с уровнем 6 В <input type="range" min="0" max="8" value="2"> <output></output></label>
+<div data-wave style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:1rem 0;text-align:center"></div>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const input = root.querySelector('input');
+  const cells = Array.from({length: 8}, () => {
+    const cell = document.createElement('span');
+    cell.style.padding = '.5rem 0';
+    root.querySelector('[data-wave]').append(cell);
+    return cell;
+  });
+  input.oninput = () => {
+    const high = Number(input.value);
+    root.querySelector('output').textContent = high;
+    cells.forEach((cell, index) => {
+      cell.textContent = index < high ? '1' : '0';
+      cell.style.background = index < high ? '#146458' : '#e1eaef';
+      cell.style.color = index < high ? 'white' : '#173448';
+    });
+    const duty = high / 8;
+    root.querySelector('[role=status]').textContent = 'Заполнение ' + (100 * duty).toLocaleString('ru') +
+      ' %. Средняя мощность ' + (3 * duty).toLocaleString('ru') + ' Вт. За период выделится ' + 3 * high + ' мДж.';
+  };
+  input.oninput();
+})();
+</script>
+</section>
+</div>
+
+<h2>Почему среднее напряжение даёт неверную мощность</h2>
+<p>Возьмём идеальный резистор 12 Ом. При включении ток равен <code>6 / 12 = 0,5</code> А, а мощность <code>6 · 0,5 = 3</code> Вт. В выключенном состоянии мощность нулевая. За четверть периода с полной мощностью получаем в среднем <code>3 · 0,25 = 0,75</code> Вт.</p>
+<p>Если сначала усреднить напряжение, получится 1,5 В. Подстановка в <code>U² / R</code> даст всего 0,1875 Вт. В реальной последовательности нужно возводить в квадрат каждое мгновенное напряжение и только потом усреднять. Для нагрузки с индуктивностью расчёт тока требует отдельной модели.</p>
+<h2>Как обработать длинную запись</h2>
+<p>Каждая пара <code>(periods, high)</code> задаёт число полных периодов и число включённых тактов в каждом. Вместо перебора тактов сложим произведения. При такте 1 мс получим время включения в миллисекундах. Один ватт за одну миллисекунду даёт один миллиджоуль.</p>
+<p>Для записи <code>[(100, 2), (50, 8)]</code> выход включён <code>100 · 2 + 50 · 8 = 600</code> мс. Энергия равна <code>1800</code> мДж, или <code>1,8</code> Дж. Периодов в сумме до миллиарда, <code>0 ≤ high ≤ 8</code>.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+using std::pair;
+using std::vector;
+
+long long energy_mj(const vector&lt;pair&lt;int, int&gt;&gt;&amp; segments) {
+    long long active_ms = 0;
+    for (auto [periods, high] : segments) {
+        active_ms += 1LL * periods * high;
+    }
+    return 3 * active_ms;
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">def energy_mj(segments):
+    active_ms = sum(periods * high for periods, high in segments)
+    return 3 * active_ms
+</code></pre>
+</details>
+
+<p>Время <code>O(n)</code> по числу записей, дополнительная память <code>O(1)</code>. При <code>high = 0</code> энергия не расходуется, при <code>high = 8</code> полный период даёт 24 мДж. Если запись закончилась через <code>r</code> тактов после начала очередного периода, добавь ещё <code>min(r, high)</code> включённых тактов.</p>
+<p><a href="state-and-events.html">Как контроллер отсчитывает время</a> · <a href="feedback.html">Как ограничить управляющий сигнал</a></p>
+</article></main></body></html>

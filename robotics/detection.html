@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Как выбрать порог детектора · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Как выбрать порог детектора</h1>
+<p>Датчик выдаёт яркость от 0 до 255. При значении не меньше <code>T</code> программа сообщает, что нашла метку. Для четырёх измерений мы заранее знаем правильные ответы.</p>
+<table>
+<thead>
+<tr>
+<th align="right">Яркость</th>
+<th>Метка есть?</th>
+<th>Решение при <code>T = 100</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">40</td>
+<td>нет</td>
+<td>верно, фон</td>
+</tr>
+<tr>
+<td align="right">90</td>
+<td>да</td>
+<td>пропуск</td>
+</tr>
+<tr>
+<td align="right">90</td>
+<td>нет</td>
+<td>верно, фон</td>
+</tr>
+<tr>
+<td align="right">150</td>
+<td>да</td>
+<td>верно, метка</td>
+</tr>
+</tbody></table>
+<p>При яркости 90 встречаются оба ответа. Ни один порог не разделит эти два случая. Придётся выбрать, какая ошибка для задачи дороже.</p>
+<h2>Два вида ошибок</h2>
+<p><strong>Ложное срабатывание</strong> (FP) означает, что программа нашла метку на фоне. <strong>Пропуск</strong> (FN) означает, что она не заметила настоящую метку. Пусть за ложное срабатывание начисляют 1 штрафной балл, а за пропуск 3. При <code>T = 100</code> штраф равен 3. Если понизить порог до 90, обе записи яркости 90 пройдут проверку. Останется одно ложное срабатывание со штрафом 1.</p>
+<div id="practice"><section class="experiment">
+<h3>Почему скачок происходит сразу у двух записей?</h3>
+<p>Сравни пороги 90 и 91. Затем найди самый маленький порог со штрафом 1.</p>
+<label>Порог <input type="range" min="0" max="256" value="100"> <output></output></label>
+<div class="controls"><button>40</button><button>41</button><button>90</button><button>91</button><button>256</button></div>
+<ol></ol><p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const input = root.querySelector('input');
+  const samples = [[40, false], [90, true], [90, false], [150, true]];
+  const rows = samples.map(() => root.querySelector('ol').appendChild(document.createElement('li')));
+  function render() {
+    root.querySelector('output').textContent = input.value;
+    let misses = 0, alarms = 0;
+    samples.forEach(([brightness, mark], index) => {
+      const detected = brightness >= Number(input.value);
+      let result = 'верно';
+      if (mark && !detected) { ++misses; result = 'пропуск'; }
+      if (!mark && detected) { ++alarms; result = 'ложное срабатывание'; }
+      rows[index].textContent = brightness + (mark ? ' · метка' : ' · фон') +
+        (detected ? ' → обнаружено' : ' → отклонено') + ' · ' + result;
+    });
+    root.querySelector('[role=status]').textContent = 'Штраф = ' + alarms + ' + 3 × ' + misses + ' = ' + (alarms + 3 * misses);
+  }
+  input.oninput = render;
+  root.querySelectorAll('button').forEach(button => {
+    button.onclick = () => { input.value = button.textContent; render(); };
+  });
+  render();
+})();
+</script>
+</section>
+</div>
+
+<h2>Как не пересматривать все измерения</h2>
+<p>Составим две таблицы частот. В ячейке <code>positive[b]</code> хранится число настоящих меток яркости <code>b</code>, в <code>negative[b]</code> — число фоновых измерений такой яркости.</p>
+<p>При пороге 0 проходят все. Тогда FP равно числу фоновых измерений, FN равно нулю. При переходе от <code>b</code> к <code>b + 1</code> перестают проходить <strong>все</strong> измерения яркости <code>b</code>. Вычитаем <code>negative[b]</code> из FP и прибавляем <code>positive[b]</code> к FN. Все прочие ответы сохраняются.</p>
+<p>Переберём пороги от 0 до 256 включительно. Последний позволяет отвергнуть вообще все измерения. При равном штрафе выберем меньший порог, поэтому обновляем ответ только при строгом улучшении. На наших данных минимальный штраф дают все пороги от 41 до 90. Получится именно 41.</p>
+<p>Пары содержат яркость и признак наличия метки. Код рассчитан на запись длиной до миллиарда измерений.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+using std::array;
+using std::pair;
+using std::vector;
+
+int best_threshold(const vector&lt;pair&lt;int, bool&gt;&gt;&amp; samples) {
+    array&lt;long long, 256&gt; positive{}, negative{};
+    long long false_alarms = 0, misses = 0;
+    for (auto [brightness, is_mark] : samples) {
+        if (is_mark) {
+            ++positive[brightness];
+        } else {
+            ++negative[brightness];
+            ++false_alarms;
+        }
+    }
+    int best = 0;
+    long long best_cost = false_alarms;
+    for (int level = 0; level &lt; 256; ++level) {
+        false_alarms -= negative[level];
+        misses += positive[level];
+        long long cost = false_alarms + 3 * misses;
+        if (cost &lt; best_cost) {
+            best_cost = cost;
+            best = level + 1;
+        }
+    }
+    return best;
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">def best_threshold(samples):
+    positive = [0] * 256
+    negative = [0] * 256
+    for brightness, is_mark in samples:
+        if is_mark:
+            positive[brightness] += 1
+        else:
+            negative[brightness] += 1
+    false_alarms = best_cost = sum(negative)
+    misses = best = 0
+    for level in range(256):
+        false_alarms -= negative[level]
+        misses += positive[level]
+        cost = false_alarms + 3 * misses
+        if cost &lt; best_cost:
+            best_cost = cost
+            best = level + 1
+    return best
+</code></pre>
+</details>
+
+<p>Для <code>n</code> измерений и <code>B</code> уровней яркости время равно <code>O(n + B)</code>, дополнительная память — <code>O(B)</code>. При миллиарде возможных уровней выгоднее <a href="signals.html">отсортировать наблюдения</a> и обрабатывать группы одинаковых значений.</p>
+<h2>Как проверить настройку</h2>
+<p>Выбранный порог зафиксируй и оцени на другой записи. Если там фон имеет яркость 60, а метка 120, при <code>T = 41</code> получим одно ложное срабатывание. Подбор нового порога по этим же двум примерам превратит контрольную запись в часть настройки. Для независимой оценки тогда понадобится ещё одна запись.</p>
+<p><a href="../algorithms/frequencies.html">Подсчёт частот</a> · <a href="vision.html">Как выделить объекты на изображении</a></p>
+</article></main></body></html>

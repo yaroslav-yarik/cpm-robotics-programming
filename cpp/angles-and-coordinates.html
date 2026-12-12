@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Углы и координаты · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Углы и координаты</h1>
+<p>Если робот сместился на 3 м по оси x и на 4 м по оси y, он оказался в 5 м от старта. Чтобы задать такое же движение через длину и направление, нужен ещё угол. Будем отсчитывать его от положительного направления оси x против часовой стрелки, при этом ось y направлена вверх.</p>
+<h2>Градусы и радианы</h2>
+<p>Полный оборот равен 360 градусам или 2π радианам. <code>sin</code>, <code>cos</code> и <code>tan</code> из <code>&lt;cmath&gt;</code> принимают угол в радианах. Чтобы перейти между единицами, используй формулы:</p>
+<table>
+<thead>
+<tr>
+<th>Из каких единиц</th>
+<th>Формула C++</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Градусы</td>
+<td><code>radians = degrees * pi / 180.0</code></td>
+<td>90° = π/2</td>
+</tr>
+<tr>
+<td>Радианы</td>
+<td><code>degrees = radians * 180.0 / pi</code></td>
+<td>π/3 = 60°</td>
+</tr>
+</tbody></table>
+<p>В C++17 можно объявить <code>const double pi = std::acos(-1.0);</code>. Обратные функции <code>asin</code>, <code>acos</code>, <code>atan</code> возвращают радианы. Аргументы <code>asin</code> и <code>acos</code> лежат в диапазоне от −1 до 1. Тангенс равен отношению синуса к косинусу, поэтому у углов в 90 и 270 градусов тангенс не определён.</p>
+<h2>Из координат в расстояние и угол</h2>
+<p><code>std::hypot(dx, dy)</code> вычисляет длину √(dx² + dy²). В <code>std::atan2(dy, dx)</code> сначала передаётся вертикальная составляющая, затем горизонтальная. Функция использует их знаки, чтобы найти четверть, и возвращает угол в диапазоне от −π до π. Например, вектор <code>(1, 1)</code> направлен под углом 45°, а <code>(-1, -1)</code> под углом −135°. Отношение <code>dy / dx</code> у обоих векторов одно и то же. Если обе составляющие равны нулю, у смещения длина 0 и направления нет.</p>
+<div id="practice"><section class="experiment" id="lab-direction">
+  <h3>Куда направлен вектор?</h3>
+  <p>Измени знак одной координаты и проследи за углом. Затем установи обе координаты в ноль.</p>
+  <div class="direction-controls">
+    <label>Горизонталь dx <input type="range" min="-5" max="5" step="1" value="-3" data-x></label>
+    <label>Вертикаль dy <input type="range" min="-5" max="5" step="1" value="4" data-y></label>
+  </div>
+  <canvas width="300" height="300" aria-hidden="true"></canvas>
+  <p data-result role="status"></p>
+  <style>
+    #lab-direction .direction-controls { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+    #lab-direction label { display: grid; gap: .3rem; }
+    #lab-direction canvas { display: block; width: min(100%, 300px); height: auto; margin: .9rem 0; border: 1px solid #96acb7; border-radius: .4rem; }
+  </style>
+  <script>
+  (() => {
+    const root = document.getElementById('lab-direction');
+    const dxInput = root.querySelector('[data-x]');
+    const dyInput = root.querySelector('[data-y]');
+    const result = root.querySelector('[data-result]');
+    const canvas = root.querySelector('canvas');
+    const drawing = canvas.getContext('2d');
+    const center = 150;
+    const step = 24;
+    const format = number => number.toFixed(2);
+
+    function segment(startX, startY, endX, endY) {
+      drawing.beginPath();
+      drawing.moveTo(startX, startY);
+      drawing.lineTo(endX, endY);
+      drawing.stroke();
+    }
+
+    function draw(dx, dy, direction) {
+      drawing.fillStyle = '#f6f9fc';
+      drawing.fillRect(0, 0, canvas.width, canvas.height);
+      drawing.strokeStyle = '#cbd8e2';
+      drawing.lineWidth = 1;
+
+      for (let index = -5; index <= 5; index++) {
+        const gridLine = center + index * step;
+        segment(gridLine, 20, gridLine, 280);
+        segment(20, gridLine, 280, gridLine);
+      }
+
+      drawing.strokeStyle = '#485f70';
+      drawing.lineWidth = 2;
+      segment(16, center, 284, center);
+      segment(center, 16, center, 284);
+      segment(278, center - 4, 284, center);
+      segment(278, center + 4, 284, center);
+      segment(center - 4, 22, center, 16);
+      segment(center + 4, 22, center, 16);
+      drawing.fillStyle = '#243e50';
+      drawing.font = '15px sans-serif';
+      drawing.fillText('x', 285, center - 8);
+      drawing.fillText('y', center + 10, 19);
+
+      if (direction === null) return;
+
+      // Верх экрана соответствует росту математической координаты y.
+      const endX = center + dx * step;
+      const endY = center - dy * step;
+      drawing.strokeStyle = '#a1430e';
+      drawing.beginPath();
+      drawing.arc(center, center, 17, 0, -direction, direction > 0);
+      drawing.stroke();
+      drawing.strokeStyle = '#175e95';
+      drawing.lineWidth = 3;
+      segment(center, center, endX, endY);
+      drawing.fillStyle = '#175e95';
+      drawing.beginPath();
+      drawing.arc(endX, endY, 5, 0, Math.PI * 2);
+      drawing.fill();
+    }
+
+    function update() {
+      const dx = dxInput.valueAsNumber;
+      const dy = dyInput.valueAsNumber;
+      const distance = Math.hypot(dx, dy);
+      const direction = distance === 0 ? null : Math.atan2(dy, dx);
+      draw(dx, dy, direction);
+      const angle = direction === null
+        ? 'Угол не определён.'
+        : 'Угол ' + format(direction * 180 / Math.PI) + '° (' + format(direction) + ' рад).';
+      result.textContent = 'Вектор (' + dx + ', ' + dy + '). Длина ' + format(distance) + '. ' + angle;
+    }
+
+    dxInput.addEventListener('input', update);
+    dyInput.addEventListener('input', update);
+    update();
+  })();
+  </script>
+</section>
+</div>
+
+<p>Если известен угол <code>direction</code> в радианах и длина <code>distance</code>, составляющие движения равны <code>distance * cos(direction)</code> и <code>distance * sin(direction)</code>. Например, при длине 10 и угле 60° горизонтальная составляющая равна 5, вертикальная приблизительно 8.66.</p>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+using std::acos;
+using std::atan2;
+using std::cos;
+using std::cout;
+using std::fixed;
+using std::hypot;
+using std::setprecision;
+using std::sin;
+
+int main() {
+    const double pi = acos(-1.0);
+    double dx = -3.0;
+    double dy = 4.0;
+    double distance = hypot(dx, dy);
+    cout &lt;&lt; fixed &lt;&lt; setprecision(2);
+    cout &lt;&lt; &quot;distance: &quot; &lt;&lt; distance &lt;&lt; &#39;\n&#39;;
+
+    if (dx == 0.0 &amp;&amp; dy == 0.0) {
+        cout &lt;&lt; &quot;direction is undefined\n&quot;;
+        return 0;
+    }
+    double direction = atan2(dy, dx);
+    cout &lt;&lt; &quot;degrees: &quot; &lt;&lt; direction * 180.0 / pi &lt;&lt; &#39;\n&#39;;
+
+    double move_radians = 60.0 * pi / 180.0;
+    cout &lt;&lt; &quot;move: &quot; &lt;&lt; 10.0 * cos(move_radians)
+         &lt;&lt; &#39; &#39; &lt;&lt; 10.0 * sin(move_radians) &lt;&lt; &#39;\n&#39;;
+}
+</code></pre>
+<p>Отрицательный <code>dx</code> и положительный <code>dy</code> указывают на вторую четверть. Вместе с заранее заданным движением под углом 60° программа напечатает:</p>
+<pre><code class="language-text">distance: 5.00
+degrees: 126.87
+move: 5.00 8.66
+</code></pre>
+<p>Для задач с углом от 0° до 360° переведи результат <code>atan2</code> в градусы и прибавь 360, если получился отрицательный угол. Например, −135° превращается в 225°. При вычислениях с <code>double</code> косинус 90° может получиться порядка 10⁻¹⁶ из-за приближённого представления угла. Если условие задаёт допустимую погрешность, проверяй разность значений с этой погрешностью.</p>
+<hr>
+<p><a href="math-functions.html">← Математические функции и округление</a> · <a href="../robotics/geometry.html">→ Векторы и координаты робота</a></p>
+</article></main></body></html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Поиск областей на изображении · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Поиск областей на изображении</h1>
+<p>Камера передаёт прямоугольную таблицу яркостей от <code>0</code> до <code>255</code>. Для поиска светлых меток сравним каждую яркость с порогом <code>T</code>. Пиксель с яркостью <code>≥ T</code> получает единицу, остальные получают ноль. Получилась <strong>пороговая маска</strong>. В ней ищем группы единиц, до которых можно дойти по соседним пикселям.</p>
+<h2>Соседство и обход</h2>
+<p>При соседстве по четырём сторонам можно идти вверх, вниз, влево и вправо. При соседстве по восьми направлениям разрешены ещё четыре диагонали. Две единицы, соприкасающиеся углами, образуют одну область по восьми направлениям и две по четырём. Выбор зависит от определения в задаче.</p>
+<p>Будем использовать четыре направления. Просматриваем маску построчно. Увидели ещё не посещённую единицу — начинаем обход в ширину, <code>BFS</code>. Добавляем в очередь допустимые соседние единицы и сразу отмечаем их посещёнными. Когда очередь опустела, вся текущая область обработана. Каждая добавленная единица достижима из стартовой, потому что добавление проходит только через её соседей. Если бы какая-то достижимая единица осталась снаружи, на пути к ней был бы первый пропущенный пиксель. Его предыдущий сосед уже был обработан и добавил бы его в очередь.</p>
+<h2>Площадь, центр и рамка</h2>
+<p>Обозначим столбец пикселя через <code>x</code>, строку через <code>y</code>. Нумерация с нуля, начало координат в верхнем левом углу. Координаты центра пикселя совпадают с его индексами в выбранной системе.</p>
+<ul>
+<li>Площадь <code>A</code> — число единиц в области.</li>
+<li>Центр области — среднее координат её пикселей: <code>(sum_x / A, sum_y / A)</code>. Для вогнутой области центр может попасть на фон.</li>
+<li>Рамка — прямоугольник от <code>(min_x, min_y)</code> до <code>(max_x, max_y)</code> включительно. Его ширина равна <code>max_x − min_x + 1</code>, высота равна <code>max_y − min_y + 1</code>.</li>
+</ul>
+<p>При пороге <code>180</code> в таблице ниже четыре светлых пикселя. Из них три образуют угловую метку, а четвёртый находится отдельно.</p>
+<table>
+<thead>
+<tr>
+<th>y / x</th>
+<th align="right">0</th>
+<th align="right">1</th>
+<th align="right">2</th>
+<th align="right">3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td align="right">10</td>
+<td align="right">210</td>
+<td align="right">200</td>
+<td align="right">25</td>
+</tr>
+<tr>
+<td>1</td>
+<td align="right">35</td>
+<td align="right">190</td>
+<td align="right">85</td>
+<td align="right">20</td>
+</tr>
+<tr>
+<td>2</td>
+<td align="right">15</td>
+<td align="right">30</td>
+<td align="right">95</td>
+<td align="right">220</td>
+</tr>
+</tbody></table>
+<p>Первая область содержит <code>(1, 0)</code>, <code>(2, 0)</code> и <code>(1, 1)</code>. Площадь равна <code>3</code>, центр — <code>(4/3, 1/3)</code>. Рамка от <code>(1, 0)</code> до <code>(2, 1)</code> имеет площадь <code>4</code>, поскольку включает фоновый пиксель <code>(2, 1)</code>. Вторая область состоит из одного пикселя <code>(3, 2)</code>, чей центр и обе границы рамки совпадают.</p>
+<div id="practice"><section class="experiment">
+<h3>Выдели метки на снимке</h3>
+<p>Установи порог 95. Переключи соседство с 4 на 8, чтобы увидеть, как две области соединяются по диагонали. Выбери область, чтобы рассмотреть её рамку и центр.</p>
+<div style="display:flex;flex-wrap:wrap;gap:.8rem">
+  <label>Порог <input data-threshold type="range" min="0" max="255" step="1" value="180"> <output data-value></output></label>
+  <label>Соседство <select data-connectivity><option value="4">4 стороны</option><option value="8">8 направлений</option></select></label>
+  <label>Область <select data-region></select></label>
+</div>
+<svg viewBox="0 0 640 215" style="width:100%;display:block;margin:.6rem 0" role="img" aria-label="Исходная яркость и области пороговой маски"></svg>
+<p data-status role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const get = selector => root.querySelector(selector);
+  const image = [[10, 210, 200, 25], [35, 190, 85, 20], [15, 30, 95, 220]];
+  const height = image.length;
+  const width = image[0].length;
+  const threshold = get('[data-threshold]');
+  const connectivity = get('[data-connectivity]');
+  const regionSelect = get('[data-region]');
+  const palette = ['#0f766e', '#1d4ed8', '#7e22ce', '#a16207'];
+  const format = number => number.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  const point = (x, y) => '(' + format(x) + '; ' + format(y) + ')';
+
+  function render() {
+    const limit = threshold.valueAsNumber;
+    const moves = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    if (connectivity.value === '8') {
+      moves.push([1, 1], [1, -1], [-1, 1], [-1, -1]);
+    }
+
+    const labels = image.map(row => row.map(() => -1));
+    const regions = [];
+    for (let startY = 0; startY < height; ++startY) {
+      for (let startX = 0; startX < width; ++startX) {
+        if (image[startY][startX] < limit || labels[startY][startX] !== -1) continue;
+
+        const frontier = [[startX, startY]];
+        labels[startY][startX] = regions.length;
+        let sumX = 0;
+        let sumY = 0;
+        let minX = startX;
+        let maxX = startX;
+        let minY = startY;
+        let maxY = startY;
+        for (let i = 0; i < frontier.length; ++i) {
+          const [x, y] = frontier[i];
+          sumX += x;
+          sumY += y;
+          minX = Math.min(minX, x);
+          maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y);
+          maxY = Math.max(maxY, y);
+          for (const [dx, dy] of moves) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height
+                && labels[ny][nx] === -1 && image[ny][nx] >= limit) {
+              labels[ny][nx] = regions.length;
+              frontier.push([nx, ny]);
+            }
+          }
+        }
+        const area = frontier.length;
+        regions.push({ area, centerX: sumX / area, centerY: sumY / area, minX, maxX, minY, maxY });
+      }
+    }
+
+    const selected = Math.min(Number(regionSelect.value), regions.length - 1);
+    regionSelect.disabled = selected < 0;
+    regionSelect.innerHTML = selected < 0 ? '<option value="0">Нет областей</option>'
+      : regions.map((item, index) => '<option value="' + index + '">№ ' + (index + 1) + ' · ' + item.area + ' пикс.</option>').join('');
+    if (selected >= 0) regionSelect.value = selected;
+    get('[data-value]').textContent = limit;
+
+    const size = 48;
+    const left = 66;
+    const right = 382;
+    const top = 52;
+    const cells = (origin, masked) => image.map((row, y) => row.map((light, x) => {
+      const px = origin + x * size;
+      const py = top + y * size;
+      const label = labels[y][x];
+      const color = masked
+        ? (label < 0 ? '#e2e8f0' : palette[label % palette.length])
+        : 'rgb(' + light + ',' + light + ',' + light + ')';
+      const textColor = (masked ? label >= 0 : light < 128) ? 'white' : '#0f172a';
+      return '<rect x="' + px + '" y="' + py + '" width="48" height="48" rx="3" fill="' + color + '" stroke="white"/>'
+        + '<text x="' + (px + 24) + '" y="' + (py + 29) + '" fill="' + textColor + '" text-anchor="middle">'
+        + (masked ? (label < 0 ? '·' : label + 1) : light) + '</text>';
+    }).join('')).join('');
+    const coords = origin => Array.from({ length: width }, (_, x) =>
+      '<text x="' + (origin + 24 + x * size) + '" y="45" text-anchor="middle">' + x + '</text>'
+    ).join('') + Array.from({ length: height }, (_, y) =>
+      '<text x="' + (origin - 10) + '" y="' + (81 + y * size) + '" text-anchor="end">' + y + '</text>'
+    ).join('');
+    let svg = '<g fill="currentColor"><text x="' + left + '" y="21">Яркость</text>'
+      + '<text x="' + right + '" y="21">Области маски</text>' + coords(left) + coords(right) + '</g>'
+      + cells(left, false) + cells(right, true);
+    let status = 'При таком пороге светлых пикселей нет.';
+    if (selected >= 0) {
+      const { area, centerX, centerY, minX, maxX, minY, maxY } = regions[selected];
+      svg += '<rect x="' + (right + minX * size + 2) + '" y="' + (top + minY * size + 2)
+        + '" width="' + ((maxX - minX + 1) * size - 4) + '" height="' + ((maxY - minY + 1) * size - 4)
+        + '" fill="none" stroke="#f59e0b" stroke-width="4"/>'
+        + '<circle cx="' + (right + (centerX + .5) * size) + '" cy="' + (top + (centerY + .5) * size)
+        + '" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>';
+      status = 'Всего областей: ' + regions.length + '. Область № ' + (selected + 1)
+        + '. Площадь ' + area + ' пикс. Центр ' + point(centerX, centerY)
+        + '. Рамка от ' + point(minX, minY) + ' до ' + point(maxX, maxY) + '.';
+    }
+    get('svg').innerHTML = svg;
+    get('[data-status]').textContent = status;
+  }
+
+  threshold.addEventListener('input', render);
+  connectivity.addEventListener('change', render);
+  regionSelect.addEventListener('change', render);
+  render();
+})();
+</script>
+</section>
+</div>
+
+<h2>Реализация</h2>
+<p>В коде порог проверяется прямо при обходе. Отдельная таблица хранит отметки посещённых пикселей. Очередь хранит пары <code>(x, y)</code>, к яркости обращаемся как <code>image[y][x]</code>. Для C++ размеры помещаются в <code>int</code>, а площадь и суммы координат — в <code>long long</code>. Все строки имеют одинаковую длину.</p>
+<p><strong>C++17</strong></p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;queue&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+using std::array;
+using std::max;
+using std::min;
+using std::pair;
+using std::queue;
+using std::vector;
+
+struct Region {
+    long long area;
+    double center_x, center_y;
+    int min_x, min_y, max_x, max_y;
+};
+
+vector&lt;Region&gt; find_regions(const vector&lt;vector&lt;int&gt;&gt;&amp; image, int threshold) {
+    if (image.empty() || image[0].empty()) {
+        return {};
+    }
+    int height = static_cast&lt;int&gt;(image.size());
+    int width = static_cast&lt;int&gt;(image[0].size());
+    vector&lt;vector&lt;bool&gt;&gt; visited(height, vector&lt;bool&gt;(width, false));
+    const array&lt;pair&lt;int, int&gt;, 4&gt; moves{{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}};
+    vector&lt;Region&gt; regions;
+
+    for (int start_y = 0; start_y &lt; height; ++start_y) {
+        for (int start_x = 0; start_x &lt; width; ++start_x) {
+            if (visited[start_y][start_x] || image[start_y][start_x] &lt; threshold) {
+                continue;
+            }
+
+            queue&lt;pair&lt;int, int&gt;&gt; frontier;
+            frontier.emplace(start_x, start_y);
+            visited[start_y][start_x] = true;
+            Region region{0, 0.0, 0.0, start_x, start_y, start_x, start_y};
+            long long sum_x = 0;
+            long long sum_y = 0;
+
+            while (!frontier.empty()) {
+                auto [x, y] = frontier.front();
+                frontier.pop();
+                ++region.area;
+                sum_x += x;
+                sum_y += y;
+                region.min_x = min(region.min_x, x);
+                region.max_x = max(region.max_x, x);
+                region.min_y = min(region.min_y, y);
+                region.max_y = max(region.max_y, y);
+
+                for (auto [dx, dy] : moves) {
+                    int next_x = x + dx;
+                    int next_y = y + dy;
+                    if (next_x &gt;= 0 &amp;&amp; next_x &lt; width &amp;&amp; next_y &gt;= 0 &amp;&amp; next_y &lt; height
+                        &amp;&amp; !visited[next_y][next_x] &amp;&amp; image[next_y][next_x] &gt;= threshold) {
+                        frontier.emplace(next_x, next_y);
+                        visited[next_y][next_x] = true;
+                    }
+                }
+            }
+
+            region.center_x = static_cast&lt;double&gt;(sum_x) / region.area;
+            region.center_y = static_cast&lt;double&gt;(sum_y) / region.area;
+            regions.push_back(region);
+        }
+    }
+    return regions;
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">from collections import deque
+
+
+def find_regions(image, threshold):
+    if not image or not image[0]:
+        return []
+    height, width = len(image), len(image[0])
+    visited = [[False] * width for _ in range(height)]
+    moves = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+    regions = []
+
+    for start_y in range(height):
+        for start_x in range(width):
+            if visited[start_y][start_x] or image[start_y][start_x] &lt; threshold:
+                continue
+
+            frontier = deque([(start_x, start_y)])
+            visited[start_y][start_x] = True
+            area = sum_x = sum_y = 0
+            min_x = max_x = start_x
+            min_y = max_y = start_y
+
+            while frontier:
+                x, y = frontier.popleft()
+                area += 1
+                sum_x += x
+                sum_y += y
+                min_x, max_x = min(min_x, x), max(max_x, x)
+                min_y, max_y = min(min_y, y), max(max_y, y)
+
+                for dx, dy in moves:
+                    next_x, next_y = x + dx, y + dy
+                    if (0 &lt;= next_x &lt; width and 0 &lt;= next_y &lt; height
+                            and not visited[next_y][next_x]
+                            and image[next_y][next_x] &gt;= threshold):
+                        frontier.append((next_x, next_y))
+                        visited[next_y][next_x] = True
+
+            regions.append((area, sum_x / area, sum_y / area,
+                            min_x, min_y, max_x, max_y))
+    return regions
+</code></pre>
+</details>
+
+<p>Для таблицы <code>H × W</code> время равно <code>O(H · W)</code>, потому что каждый пиксель проверяется в основном цикле, а у каждого принятого пикселя проверяется четыре соседа. Таблица посещений и очередь требуют до <code>O(H · W)</code> памяти. Пустая таблица и полностью фоновая маска дают пустой список. Если нужно вывести одну область, заранее определи правило для равной площади. Например, можно выбрать первую область построчного просмотра. Слишком высокий порог может разорвать одну метку на части, а низкий — объединить метки через светлый фон.</p>
+</article></main></body></html>

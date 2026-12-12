@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Отрезок с заданной суммой · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#algorithms">Базовые алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Отрезок с заданной суммой</h1>
+<p>За пять секунд счётчик зарегистрировал <code>[2, 0, 3, 1, 4]</code> импульсов. В какие секунды подряд он насчитал ровно пять? Подходят и первые три секунды, и последние две. Научимся находить <strong>первый по правой границе непустой отрезок</strong>. Если для этого конца подходит несколько начал, выберем самое раннее начало.</p>
+<h2>Как двигать границы</h2>
+<p>Окно <code>[left, right)</code> содержит элементы с индекса <code>left</code> до <code>right − 1</code>. Начнём с пустого окна и каждый раз добавим одно число справа. Пока сумма слишком велика, будем убирать по одному числу слева. Проверять равенство нужно после сжатия, в том числе на последнем шаге.</p>
+<table>
+<thead>
+<tr>
+<th align="right">Правая граница</th>
+<th>До сжатия</th>
+<th>Убираем</th>
+<th>Результат при цели 4</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td>2</td>
+<td>—</td>
+<td><code>[2]</code></td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>2</td>
+<td>—</td>
+<td><code>[2, 0]</code></td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>5</td>
+<td>2</td>
+<td><code>[0, 3]</code></td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>4</td>
+<td>—</td>
+<td><code>[0, 3, 1]</code>, ответ <code>[1, 4)</code></td>
+</tr>
+</tbody></table>
+<div id="practice"><section class="experiment">
+<h3>Что останется после сжатия?</h3>
+<p>Начни с цели 4. Затем поставь 0 и посмотри, когда впервые появится непустой ответ.</p>
+<label>Цель <input type="range" min="0" max="11" value="4"> <output></output></label>
+<div class="controls" data-cells></div>
+<div class="controls"><button type="button" class="primary">Добавить справа</button><button type="button">Сначала</button></div>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('section');
+  const target = root.querySelector('input');
+  const [next, reset] = root.querySelectorAll('button');
+  const values = [2, 0, 3, 1, 4];
+  const cells = values.map(value => {
+    const cell = document.createElement('span');
+    cell.className = 'chip';
+    cell.textContent = value;
+    root.querySelector('[data-cells]').append(cell);
+    return cell;
+  });
+  let left, right, total;
+  function show(removed) {
+    root.querySelector('output').textContent = target.value;
+    cells.forEach((cell, index) => {
+      cell.classList.toggle('changed', left <= index && index < right);
+      cell.style.opacity = index < left ? '0.5' : '1';
+    });
+    const found = left < right && total === Number(target.value);
+    next.disabled = found || right === values.length;
+    const result = found ? 'Ответ найден.' : next.disabled ? 'Подходящего отрезка нет.' : '';
+    root.querySelector('[role=status]').textContent =
+      (removed.length ? 'Убрали слева ' + removed.join(', ') + '. ' : '') +
+      'Окно [' + left + ', ' + right + '), сумма ' + total + '. ' + result;
+  }
+  next.onclick = () => {
+    total += values[right++];
+    const removed = [];
+    while (total > Number(target.value)) {
+      removed.push(values[left]);
+      total -= values[left++];
+    }
+    show(removed);
+  };
+  reset.onclick = target.oninput = () => {
+    left = right = total = 0;
+    show([]);
+  };
+  reset.onclick();
+})();
+</script>
+</section>
+</div>
+
+<h2>Почему можно забыть удалённое начало</h2>
+<p>Все числа неотрицательны. Если сумма уже превысила цель, с тем же началом и более поздним концом она останется слишком большой. Поэтому каждое удаление безопасно. После сжатия оставшееся окно имеет наибольшую сумму среди ещё возможных начал. Если она меньше цели, остаётся расширить окно.</p>
+<p>При цели ноль особенно важна проверка <code>left &lt; right</code>. На массиве <code>[7, 0]</code> сразу после удаления семёрки сумма равна нулю, но окно пусто. Ответ появится только после добавления нуля.</p>
+<p>Функция возвращает границы или <code>(-1, -1)</code>. В C++ длина массива должна быть меньше 2³¹ − 1 при 32-битном int, сумма всех чисел — в <code>long long</code>. Цель неотрицательна.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+using std::pair;
+using std::vector;
+
+pair&lt;int, int&gt; exact_sum(const vector&lt;int&gt;&amp; values, long long target) {
+    int left = 0;
+    long long total = 0;
+    for (int right = 1; right &lt;= static_cast&lt;int&gt;(values.size()); ++right) {
+        total += values[right - 1];
+        while (left &lt; right &amp;&amp; total &gt; target) {
+            total -= values[left];
+            ++left;
+        }
+        if (left &lt; right &amp;&amp; total == target) {
+            return {left, right};
+        }
+    }
+    return {-1, -1};
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">def exact_sum(values, target):
+    left = total = 0
+    for right, value in enumerate(values, start=1):
+        total += value
+        while left &lt; right and total &gt; target:
+            total -= values[left]
+            left += 1
+        if left &lt; right and total == target:
+            return left, right
+    return -1, -1
+</code></pre>
+</details>
+
+<h2>Когда способ перестаёт работать</h2>
+<p>Для <code>[6, −2]</code> и цели 4 мы удалили бы шестёрку слишком рано. С отрицательными числами помогают <a href="prefix-sums.html">префиксные суммы</a>. Перед обработкой правой границы храни первые позиции всех встреченных сумм, начиная с нулевой суммы на позиции 0. Для текущей суммы <code>s</code> ищи в таблице <code>s − target</code> и только потом заноси <code>s</code>. Так при цели ноль текущая позиция не образует пару сама с собой.</p>
+<p>У окна обе границы продвигаются не более <code>n</code> раз. Время <code>O(n)</code>, дополнительная память <code>O(1)</code>. Для поиска всех отрезков с нулями одной проверки на каждый конец уже мало. У <code>[0, 0]</code> три непустых отрезка с нулевой суммой.</p>
+<p><a href="two-pointers-and-window.html">← Два указателя и скользящее окно</a> · <a href="frequencies.html">Частоты →</a></p>
+</article></main></body></html>

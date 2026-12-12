@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Одометрия двухколёсного робота · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#robotics">Прикладные алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Одометрия двухколёсного робота</h1>
+<p>Одометрия оценивает положение робота по движению колёс. Будем считать, что ведущие колёса одинакового диаметра, установлены на общей оси и катятся без проскальзывания. Положение робота — координаты середины между колёсами и угол его курса. Ось x направлена вправо, ось y вверх, положительный угол поворачивает робота влево.</p>
+<h2>Из отсчётов энкодера в расстояние</h2>
+<p>Энкодер считает поворот колеса. При двух чтениях вычти предыдущий отсчёт из текущего. Пусть за полный оборот <strong>колеса</strong> получается <code>N</code> отсчётов, а его диаметр равен <code>D</code>. Тогда один отсчёт соответствует <code>πD / N</code> единицам расстояния. Для счётчиков <code>L</code> и <code>R</code>, уже записанных как знаковые приращения, получаем</p>
+<ul>
+<li><code>sL = L · πD / N</code></li>
+<li><code>sR = R · πD / N</code></li>
+</ul>
+<p>Положительный знак означает качение вперёд. Если энкодер установлен на моторе, пересчитай число отсчётов на оборот колеса через <a href="gears.html">отношение скоростей передачи</a>. Выбери одинаковые единицы для диаметра и расстояния между колёсами.</p>
+<h2>Из расстояний в поворот</h2>
+<p>Пусть <code>B</code> — расстояние между колёсами. При движении дугой правое и левое колёса проходят дуги с одним и тем же поворотом <code>Δθ</code>, а их радиусы отличаются на <code>B</code>. По формуле длины дуги разность путей равна <code>B·Δθ</code>, а знаковый путь середины оси равен среднему путей колёс. Получаем</p>
+<ul>
+<li><code>Δθ = (sR − sL) / B</code> в радианах</li>
+<li><code>s = (sL + sR) / 2</code> — знаковый путь середины, модуль <code>|s|</code> — длина пройденной ею дуги</li>
+</ul>
+<p>При <code>sL = sR</code> робот движется прямо. При <code>sL = −sR</code> он разворачивается на месте. Если одно колесо стоит, робот поворачивается вокруг него.</p>
+<p>Пусть <code>D = 6 см</code>, <code>N = 360</code>, <code>B = 12 см</code>, а колёса дали <code>L = 60</code>, <code>R = 420</code> отсчётов. Тогда <code>sL = π см</code>, <code>sR = 7π см</code>. Робот повернётся на <code>π/2</code>, то есть на 90° влево, и его центр пройдёт дугу длиной <code>4π см</code>. Радиус дуги равен <code>s / Δθ = 8 см</code>. Если робот стартовал из начала координат вдоль оси x, четверть окружности приведёт его в <code>(8, 8)</code>.</p>
+<div id="practice"><section class="experiment">
+<h3>Проведи робота по дуге</h3>
+<p>Робот стартует из центра и смотрит вправо. Сравни прямой ход, поворот вокруг одного колеса и разворот на месте. Можно менять оба энкодера вручную. Диаметр колёс 6 см, колея 12 см, один оборот даёт 360 отсчётов.</p>
+<div class="controls">
+<button type="button" data-preset="360 360">Прямо</button>
+<button type="button" data-preset="0 360">Поворот вокруг колеса</button>
+<button type="button" data-preset="-180 180">На месте</button>
+<button type="button" data-preset="60 420">Четверть круга</button>
+</div>
+<div class="controls">
+<label>Левое колесо <output data-left-value></output><br><input type="range" min="-480" max="480" step="10" value="60" data-left aria-label="Приращение левого энкодера"></label>
+<label>Правое колесо <output data-right-value></output><br><input type="range" min="-480" max="480" step="10" value="420" data-right aria-label="Приращение правого энкодера"></label>
+</div>
+<svg viewBox="0 0 490 290" style="display:block;width:100%;max-width:38rem" role="img" aria-label="Траектории центра робота и двух колёс, вид сверху">
+<title>Траектория колёс и положение робота в конце шага</title>
+<defs><pattern id="odometry-grid" width="25" height="25" patternUnits="userSpaceOnUse" x="245" y="145"><path d="M25 0H0V25" fill="none" stroke="#d7e5df"/></pattern></defs>
+<rect x="1" y="1" width="488" height="288" rx="12" fill="#fff" stroke="#c4d2db"/>
+<rect x="1" y="1" width="488" height="288" rx="12" fill="url(#odometry-grid)"/>
+<path d="M1 145H489 M245 1V289" stroke="#a2b3b8"/>
+<polyline data-left-path fill="none" stroke="#285ca3" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline data-right-path fill="none" stroke="#b65a19" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline data-center-path fill="none" stroke="#137264" stroke-width="3"/>
+<circle cx="245" cy="145" r="4" fill="#137264"/>
+<g data-robot>
+<rect x="-13" y="-13" width="28" height="26" rx="6" fill="#d0ebe1" stroke="#137264" stroke-width="2"/>
+<path d="M-9 -15H9 M-9 15H9" stroke="#172f45" stroke-width="5" stroke-linecap="round"/>
+<path d="M-4 0H9 M4 -5L9 0L4 5" fill="none" stroke="#137264" stroke-width="2"/>
+</g>
+</svg>
+<p>Синяя пунктирная линия — левое колесо, рыжая — правое. Сплошная зелёная линия — середина оси. Клетка соответствует 10 см.</p>
+<p role="status"></p>
+<script>
+(() => {
+  const root = document.currentScript.closest('.experiment');
+  const get = selector => root.querySelector(selector);
+  const left = get('[data-left]');
+  const right = get('[data-right]');
+  const format = value => (Math.abs(value) < 0.005 ? 0 : value).toLocaleString('ru-RU', {maximumFractionDigits: 2});
+  function update() {
+    const leftDistance = Number(left.value) * Math.PI / 60;
+    const rightDistance = Number(right.value) * Math.PI / 60;
+    const distance = (leftDistance + rightDistance) / 2;
+    const angle = (rightDistance - leftDistance) / 12;
+    const fromStart = fraction => {
+      const halfway = fraction * angle / 2;
+      const scale = Math.abs(halfway) < 1e-8 ? 1 : Math.sin(halfway) / halfway;
+      const chord = fraction * distance * scale;
+      return [chord * Math.cos(halfway), chord * Math.sin(halfway)];
+    };
+    const screen = (x, y) => [245 + 2.5 * x, 145 - 2.5 * y];
+    for (const [side, offset] of [['left', 6], ['right', -6], ['center', 0]]) {
+      const path = [];
+      for (let step = 0; step <= 64; ++step) {
+        const fraction = step / 64;
+        const [x, y] = fromStart(fraction);
+        const heading = angle * fraction;
+        path.push(screen(x - offset * Math.sin(heading), y + offset * Math.cos(heading)).join(','));
+      }
+      get('[data-' + side + '-path]').setAttribute('points', path.join(' '));
+    }
+    const [x, y] = fromStart(1);
+    const [screenX, screenY] = screen(x, y);
+    const degrees = angle * 180 / Math.PI;
+    get('[data-robot]').setAttribute('transform', 'translate(' + screenX + ' ' + screenY + ') rotate(' + (-degrees) + ')');
+    get('[data-left-value]').value = left.value;
+    get('[data-right-value]').value = right.value;
+    get('[role=status]').textContent = 'Пути колёс: ' + format(leftDistance) + ' см и ' + format(rightDistance) +
+      ' см. Длина пути центра: ' + format(Math.abs(distance)) + ' см. Поворот: ' + format(degrees) +
+      '°. Координаты центра: (' + format(x) + '; ' + format(y) + ') см.';
+  }
+  for (const slider of [left, right]) slider.addEventListener('input', update);
+  for (const button of root.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      [left.value, right.value] = button.dataset.preset.split(' ');
+      update();
+    });
+  }
+  update();
+})();
+</script>
+</section>
+</div>
+
+<h2>Из поворота в координаты</h2>
+<p>За один шаг считаем, что скорости колёс постоянны. Если на шаге угол изменился с <code>θ</code> до <code>θ + Δθ</code>, хорда дуги направлена под средним углом <code>θ + Δθ/2</code>. Её знаковая длина равна <code>2·(s/Δθ)·sin(Δθ/2)</code>. При <code>Δθ = 0</code> формула переходит в прямой ход длиной <code>s</code>. Умножь длину хорды на косинус и синус среднего угла, чтобы получить приращения x и y.</p>
+<p>Код ниже использует <code>sin(δ)/δ</code> при <code>δ = Δθ/2</code>, а при <code>|δ| &lt; 10⁻⁸</code> подставляет 1. В этой области относительная ошибка множителя порядка <code>δ²/6</code>. Для <code>n</code> шагов расчёт занимает <code>O(n)</code> времени и <code>O(1)</code> дополнительной памяти, если хранить только текущее положение. Диаметр, ширина колеи и число отсчётов за оборот должны быть положительными.</p>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+
+using std::abs;
+using std::acos;
+using std::cos;
+using std::sin;
+
+struct Pose {
+    double x, y, angle;
+};
+
+Pose advance_pose(Pose pose, long long left_ticks, long long right_ticks,
+                  double diameter, double track_width, double ticks_per_turn) {
+    const double units_per_tick = acos(-1.0) * diameter / ticks_per_turn;
+    const double left = left_ticks * units_per_tick;
+    const double right = right_ticks * units_per_tick;
+    const double distance = (left + right) / 2.0;
+    const double half_turn = (right - left) / (2.0 * track_width);
+    const double middle_angle = pose.angle + half_turn;
+    const double scale = abs(half_turn) &lt; 1e-8 ? 1.0 : sin(half_turn) / half_turn;
+    const double chord = distance * scale;
+    return {
+        pose.x + chord * cos(middle_angle),
+        pose.y + chord * sin(middle_angle),
+        pose.angle + 2.0 * half_turn
+    };
+}
+</code></pre>
+<details>
+<summary>Тот же алгоритм на Python</summary>
+
+<pre><code class="language-python">from math import cos, pi, sin
+
+
+def advance_pose(pose, left_ticks, right_ticks, diameter, track_width, ticks_per_turn):
+    x, y, angle = pose
+    units_per_tick = pi * diameter / ticks_per_turn
+    left = left_ticks * units_per_tick
+    right = right_ticks * units_per_tick
+    distance = (left + right) / 2
+    half_turn = (right - left) / (2 * track_width)
+    middle_angle = angle + half_turn
+    scale = 1 if abs(half_turn) &lt; 1e-8 else sin(half_turn) / half_turn
+    chord = distance * scale
+    return (x + chord * cos(middle_angle),
+            y + chord * sin(middle_angle),
+            angle + 2 * half_turn)
+</code></pre>
+</details>
+
+<p>На практике сначала проверь знак энкодеров на движении вперёд и выясни, как обрабатывается переполнение счётчика. Проскальзывание, ошибки измерения диаметра и колеи накапливают ошибку положения. Два одинаковых суммарных приращения за длинный интервал могут соответствовать разным траекториям. Считай позу по коротким шагам, а если нужна привязка к карте, уточняй её по внешним ориентирам.</p>
+</article></main></body></html>
