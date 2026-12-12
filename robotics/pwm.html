@@ -43,26 +43,24 @@
 <p>Каждая пара <code>(periods, high)</code> задаёт число полных периодов и число включённых тактов в каждом. Вместо перебора тактов сложим произведения. При такте 1 мс получим время включения в миллисекундах. Один ватт за одну миллисекунду даёт один миллиджоуль.</p>
 <p>Для записи <code>[(100, 2), (50, 8)]</code> выход включён <code>100 · 2 + 50 · 8 = 600</code> мс. Энергия равна <code>1800</code> мДж, или <code>1,8</code> Дж. Периодов в сумме до миллиарда, <code>0 ≤ high ≤ 8</code>.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;utility&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;utility&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-long long energy_mj(const vector&lt;pair&lt;int, int&gt;&gt;&amp; segments) {
-    long long active_ms = 0;
-    for (auto [periods, high] : segments) {
-        active_ms += 1LL * periods * high;
+<span class="hljs-function"><span class="hljs-type">long</span> <span class="hljs-type">long</span> <span class="hljs-title">energy_mj</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;pair&lt;<span class="hljs-type">int</span>, <span class="hljs-type">int</span>&gt;&gt;&amp; segments)</span> </span>{
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> active_ms = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> [periods, high] : segments) {
+        active_ms += <span class="hljs-number">1LL</span> * periods * high;
     }
-    return 3 * active_ms;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> <span class="hljs-number">3</span> * active_ms;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def energy_mj(segments):
-    active_ms = sum(periods * high for periods, high in segments)
-    return 3 * active_ms
-</code></pre>
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">energy_mj</span>(<span class="hljs-params">segments</span>):
+    active_ms = <span class="hljs-built_in">sum</span>(periods * high <span class="hljs-keyword">for</span> periods, high <span class="hljs-keyword">in</span> segments)
+    <span class="hljs-keyword">return</span> <span class="hljs-number">3</span> * active_ms</code></pre>
 </details>
 
 <p>Время <code>O(n)</code> по числу записей, дополнительная память <code>O(1)</code>. При <code>high = 0</code> энергия не расходуется, при <code>high = 8</code> полный период даёт 24 мДж. Если запись закончилась через <code>r</code> тактов после начала очередного периода, добавь ещё <code>min(r, high)</code> включённых тактов.</p>

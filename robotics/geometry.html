@@ -104,62 +104,60 @@
 <h2>Шаблон вычислений</h2>
 <p>Для функций с целыми векторами ниже достаточно <code>long long</code>, если исходные координаты по модулю не превышают <code>10⁹</code>. Тогда компоненты разностей не превышают <code>2·10⁹</code>, а сумма двух произведений по модулю не выше <code>8·10¹⁸</code>. Каждая операция занимает <code>O(1)</code> времени и дополнительной памяти. После поворота координаты вещественные, и сравнения требуют точности, указанной в условии.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cmath&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cmath&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-struct Vector {
-    long long x, y;
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Vector</span> {
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> x, y;
 };
 
-struct Point {
-    double x, y;
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Point</span> {
+    <span class="hljs-type">double</span> x, y;
 };
 
-long long dot(Vector u, Vector v) {
-    return u.x * v.x + u.y * v.y;
+<span class="hljs-function"><span class="hljs-type">long</span> <span class="hljs-type">long</span> <span class="hljs-title">dot</span><span class="hljs-params">(Vector u, Vector v)</span> </span>{
+    <span class="hljs-keyword">return</span> u.x * v.x + u.y * v.y;
 }
 
-long long determinant(Vector u, Vector v) {
-    return u.x * v.y - u.y * v.x;
+<span class="hljs-function"><span class="hljs-type">long</span> <span class="hljs-type">long</span> <span class="hljs-title">determinant</span><span class="hljs-params">(Vector u, Vector v)</span> </span>{
+    <span class="hljs-keyword">return</span> u.x * v.y - u.y * v.x;
 }
 
-double projection_parameter(Vector u, Vector v) {
-    // Здесь u — ненулевой вектор.
-    return static_cast&lt;double&gt;(dot(u, v)) / dot(u, u);
+<span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">projection_parameter</span><span class="hljs-params">(Vector u, Vector v)</span> </span>{
+    <span class="hljs-comment">// Здесь u — ненулевой вектор.</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">static_cast</span>&lt;<span class="hljs-type">double</span>&gt;(<span class="hljs-built_in">dot</span>(u, v)) / <span class="hljs-built_in">dot</span>(u, u);
 }
 
-Point to_map(Point local, Point origin, double angle) {
-    return {
-        origin.x + local.x * cos(angle) - local.y * sin(angle),
-        origin.y + local.x * sin(angle) + local.y * cos(angle)
+<span class="hljs-function">Point <span class="hljs-title">to_map</span><span class="hljs-params">(Point local, Point origin, <span class="hljs-type">double</span> angle)</span> </span>{
+    <span class="hljs-keyword">return</span> {
+        origin.x + local.x * <span class="hljs-built_in">cos</span>(angle) - local.y * <span class="hljs-built_in">sin</span>(angle),
+        origin.y + local.x * <span class="hljs-built_in">sin</span>(angle) + local.y * <span class="hljs-built_in">cos</span>(angle)
     };
-}
-</code></pre>
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">from math import cos, sin
+<pre><code class="language-python"><span class="hljs-keyword">from</span> math <span class="hljs-keyword">import</span> cos, sin
 
 
-def dot(u, v):
-    return u[0] * v[0] + u[1] * v[1]
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">dot</span>(<span class="hljs-params">u, v</span>):
+    <span class="hljs-keyword">return</span> u[<span class="hljs-number">0</span>] * v[<span class="hljs-number">0</span>] + u[<span class="hljs-number">1</span>] * v[<span class="hljs-number">1</span>]
 
 
-def determinant(u, v):
-    return u[0] * v[1] - u[1] * v[0]
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">determinant</span>(<span class="hljs-params">u, v</span>):
+    <span class="hljs-keyword">return</span> u[<span class="hljs-number">0</span>] * v[<span class="hljs-number">1</span>] - u[<span class="hljs-number">1</span>] * v[<span class="hljs-number">0</span>]
 
 
-def projection_parameter(u, v):
-    # Здесь u — ненулевой вектор.
-    return dot(u, v) / dot(u, u)
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">projection_parameter</span>(<span class="hljs-params">u, v</span>):
+    <span class="hljs-comment"># Здесь u — ненулевой вектор.</span>
+    <span class="hljs-keyword">return</span> dot(u, v) / dot(u, u)
 
 
-def to_map(local, origin, angle):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">to_map</span>(<span class="hljs-params">local, origin, angle</span>):
     x, y = local
     X, Y = origin
-    return (X + x * cos(angle) - y * sin(angle),
-            Y + x * sin(angle) + y * cos(angle))
-</code></pre>
+    <span class="hljs-keyword">return</span> (X + x * cos(angle) - y * sin(angle),
+            Y + x * sin(angle) + y * cos(angle))</code></pre>
 </details>
 </article></main></body></html>

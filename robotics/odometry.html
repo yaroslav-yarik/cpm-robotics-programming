@@ -103,51 +103,49 @@
 <p>За один шаг считаем, что скорости колёс постоянны. Если на шаге угол изменился с <code>θ</code> до <code>θ + Δθ</code>, хорда дуги направлена под средним углом <code>θ + Δθ/2</code>. Её знаковая длина равна <code>2·(s/Δθ)·sin(Δθ/2)</code>. При <code>Δθ = 0</code> формула переходит в прямой ход длиной <code>s</code>. Умножь длину хорды на косинус и синус среднего угла, чтобы получить приращения x и y.</p>
 <p>Код ниже использует <code>sin(δ)/δ</code> при <code>δ = Δθ/2</code>, а при <code>|δ| &lt; 10⁻⁸</code> подставляет 1. В этой области относительная ошибка множителя порядка <code>δ²/6</code>. Для <code>n</code> шагов расчёт занимает <code>O(n)</code> времени и <code>O(1)</code> дополнительной памяти, если хранить только текущее положение. Диаметр, ширина колеи и число отсчётов за оборот должны быть положительными.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cmath&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cmath&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-struct Pose {
-    double x, y, angle;
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Pose</span> {
+    <span class="hljs-type">double</span> x, y, angle;
 };
 
-Pose advance_pose(Pose pose, long long left_ticks, long long right_ticks,
-                  double diameter, double track_width, double ticks_per_turn) {
-    const double units_per_tick = acos(-1.0) * diameter / ticks_per_turn;
-    const double left = left_ticks * units_per_tick;
-    const double right = right_ticks * units_per_tick;
-    const double distance = (left + right) / 2.0;
-    const double half_turn = (right - left) / (2.0 * track_width);
-    const double middle_angle = pose.angle + half_turn;
-    const double scale = abs(half_turn) &lt; 1e-8 ? 1.0 : sin(half_turn) / half_turn;
-    const double chord = distance * scale;
-    return {
-        pose.x + chord * cos(middle_angle),
-        pose.y + chord * sin(middle_angle),
-        pose.angle + 2.0 * half_turn
+<span class="hljs-function">Pose <span class="hljs-title">advance_pose</span><span class="hljs-params">(Pose pose, <span class="hljs-type">long</span> <span class="hljs-type">long</span> left_ticks, <span class="hljs-type">long</span> <span class="hljs-type">long</span> right_ticks,
+                  <span class="hljs-type">double</span> diameter, <span class="hljs-type">double</span> track_width, <span class="hljs-type">double</span> ticks_per_turn)</span> </span>{
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> units_per_tick = <span class="hljs-built_in">acos</span>(<span class="hljs-number">-1.0</span>) * diameter / ticks_per_turn;
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> left = left_ticks * units_per_tick;
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> right = right_ticks * units_per_tick;
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> distance = (left + right) / <span class="hljs-number">2.0</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> half_turn = (right - left) / (<span class="hljs-number">2.0</span> * track_width);
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> middle_angle = pose.angle + half_turn;
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> scale = <span class="hljs-built_in">abs</span>(half_turn) &lt; <span class="hljs-number">1e-8</span> ? <span class="hljs-number">1.0</span> : <span class="hljs-built_in">sin</span>(half_turn) / half_turn;
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> chord = distance * scale;
+    <span class="hljs-keyword">return</span> {
+        pose.x + chord * <span class="hljs-built_in">cos</span>(middle_angle),
+        pose.y + chord * <span class="hljs-built_in">sin</span>(middle_angle),
+        pose.angle + <span class="hljs-number">2.0</span> * half_turn
     };
-}
-</code></pre>
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">from math import cos, pi, sin
+<pre><code class="language-python"><span class="hljs-keyword">from</span> math <span class="hljs-keyword">import</span> cos, pi, sin
 
 
-def advance_pose(pose, left_ticks, right_ticks, diameter, track_width, ticks_per_turn):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">advance_pose</span>(<span class="hljs-params">pose, left_ticks, right_ticks, diameter, track_width, ticks_per_turn</span>):
     x, y, angle = pose
     units_per_tick = pi * diameter / ticks_per_turn
     left = left_ticks * units_per_tick
     right = right_ticks * units_per_tick
-    distance = (left + right) / 2
-    half_turn = (right - left) / (2 * track_width)
+    distance = (left + right) / <span class="hljs-number">2</span>
+    half_turn = (right - left) / (<span class="hljs-number">2</span> * track_width)
     middle_angle = angle + half_turn
-    scale = 1 if abs(half_turn) &lt; 1e-8 else sin(half_turn) / half_turn
+    scale = <span class="hljs-number">1</span> <span class="hljs-keyword">if</span> <span class="hljs-built_in">abs</span>(half_turn) &lt; <span class="hljs-number">1e-8</span> <span class="hljs-keyword">else</span> sin(half_turn) / half_turn
     chord = distance * scale
-    return (x + chord * cos(middle_angle),
+    <span class="hljs-keyword">return</span> (x + chord * cos(middle_angle),
             y + chord * sin(middle_angle),
-            angle + 2 * half_turn)
-</code></pre>
+            angle + <span class="hljs-number">2</span> * half_turn)</code></pre>
 </details>
 
 <p>На практике сначала проверь знак энкодеров на движении вперёд и выясни, как обрабатывается переполнение счётчика. Проскальзывание, ошибки измерения диаметра и колеи накапливают ошибку положения. Два одинаковых суммарных приращения за длинный интервал могут соответствовать разным траекториям. Считай позу по коротким шагам, а если нужна привязка к карте, уточняй её по внешним ориентирам.</p>

@@ -77,26 +77,24 @@
 <p>В Python передаём в параметр <code>key</code> функцию, которая строит для каждого слова пару из длины и самого слова. При сравнении пар сначала сравниваются длины. Если длины совпали, сравниваются слова. Функция <code>sorted</code> возвращает новый список.</p>
 <p>В C++ функция сравнения (<strong>компаратор</strong>) отвечает на вопрос «Должно ли первое слово стоять раньше второго?». Для одинаковых слов ответ всегда <code>false</code>, поэтому в компараторе нужен знак <code>&lt;</code>. Функция принимает вектор по значению, сортирует свою копию и возвращает её.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;string&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-vector&lt;string&gt; by_length(vector&lt;string&gt; words) {
-    sort(words.begin(), words.end(), [](const auto&amp; left_word, const auto&amp; right_word) {
-        if (left_word.size() != right_word.size()) return left_word.size() &lt; right_word.size();
-        return left_word &lt; right_word;
+<span class="hljs-function">vector&lt;string&gt; <span class="hljs-title">by_length</span><span class="hljs-params">(vector&lt;string&gt; words)</span> </span>{
+    <span class="hljs-built_in">sort</span>(words.<span class="hljs-built_in">begin</span>(), words.<span class="hljs-built_in">end</span>(), [](<span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; left_word, <span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; right_word) {
+        <span class="hljs-keyword">if</span> (left_word.<span class="hljs-built_in">size</span>() != right_word.<span class="hljs-built_in">size</span>()) <span class="hljs-keyword">return</span> left_word.<span class="hljs-built_in">size</span>() &lt; right_word.<span class="hljs-built_in">size</span>();
+        <span class="hljs-keyword">return</span> left_word &lt; right_word;
     });
-    return words;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> words;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def by_length(words):
-    return sorted(words, key=lambda word: (len(word), word))
-</code></pre>
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">by_length</span>(<span class="hljs-params">words</span>):
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>(words, key=<span class="hljs-keyword">lambda</span> word: (<span class="hljs-built_in">len</span>(word), word))</code></pre>
 </details>
 
 <h2>Когда важен исходный порядок</h2>

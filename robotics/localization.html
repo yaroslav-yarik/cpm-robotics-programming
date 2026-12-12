@@ -81,37 +81,35 @@
 <p>Переберём каждую позицию старта. Для отсчёта с номером <code>step</code> смотрим плитку <code>start + step</code>. Выход за край или первое несовпадение сразу исключает позицию. Оставшиеся старты согласуются со всей записью, потому что мы проверили каждый отсчёт. Любой настоящий старт пройдёт все сравнения при точных измерениях.</p>
 <p>Функция принимает две строки из нулей и единиц. При пустой записи подходит каждая существующая клетка. Список из нескольких позиций означает, что измерений пока недостаточно для однозначного ответа.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;string&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-vector&lt;size_t&gt; possible_starts(const string&amp; tiles, const string&amp; readings) {
-    vector&lt;size_t&gt; starts;
-    for (size_t start = 0; start &lt; tiles.size(); ++start) {
-        if (readings.size() &gt; tiles.size() - start) break;
-        size_t step = 0;
-        while (step &lt; readings.size() &amp;&amp; tiles[start + step] == readings[step]) {
+<span class="hljs-function">vector&lt;<span class="hljs-type">size_t</span>&gt; <span class="hljs-title">possible_starts</span><span class="hljs-params">(<span class="hljs-type">const</span> string&amp; tiles, <span class="hljs-type">const</span> string&amp; readings)</span> </span>{
+    vector&lt;<span class="hljs-type">size_t</span>&gt; starts;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> start = <span class="hljs-number">0</span>; start &lt; tiles.<span class="hljs-built_in">size</span>(); ++start) {
+        <span class="hljs-keyword">if</span> (readings.<span class="hljs-built_in">size</span>() &gt; tiles.<span class="hljs-built_in">size</span>() - start) <span class="hljs-keyword">break</span>;
+        <span class="hljs-type">size_t</span> step = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">while</span> (step &lt; readings.<span class="hljs-built_in">size</span>() &amp;&amp; tiles[start + step] == readings[step]) {
             ++step;
         }
-        if (step == readings.size()) starts.push_back(start);
+        <span class="hljs-keyword">if</span> (step == readings.<span class="hljs-built_in">size</span>()) starts.<span class="hljs-built_in">push_back</span>(start);
     }
-    return starts;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> starts;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def possible_starts(tiles, readings):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">possible_starts</span>(<span class="hljs-params">tiles, readings</span>):
     starts = []
-    for start in range(len(tiles)):
-        if len(readings) &gt; len(tiles) - start:
-            break
-        if all(tiles[start + step] == bit for step, bit in enumerate(readings)):
+    <span class="hljs-keyword">for</span> start <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(tiles)):
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(readings) &gt; <span class="hljs-built_in">len</span>(tiles) - start:
+            <span class="hljs-keyword">break</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">all</span>(tiles[start + step] == bit <span class="hljs-keyword">for</span> step, bit <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(readings)):
             starts.append(start)
-    return starts
-</code></pre>
+    <span class="hljs-keyword">return</span> starts</code></pre>
 </details>
 
 <p>При <code>n</code> плитках и <code>m</code> измерениях потребуется до <code>O(n(m + 1))</code> времени и <code>O(1)</code> дополнительной памяти сверх списка ответов. Для длинной записи с постоянным шагом задачу можно свести к поиску подстроки.</p>

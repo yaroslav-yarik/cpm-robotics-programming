@@ -28,20 +28,18 @@
 </tbody></table>
 <p>Побитовое И (<code>&amp;</code>) оставляет единицы, общие для состояния и маски. Если результат равен всей маске, выполнены все требования. Если достаточно одного из запрошенных признаков, проверяют <code>(state &amp; required) != 0</code>. <a href="../cpp/bits-and-bitset.html">Подробнее о битовых операциях</a>.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstdint&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstdint&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-bool has_all_flags(uint64_t state, uint64_t required) {
-    return (state &amp; required) == required;
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">has_all_flags</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> state, <span class="hljs-type">uint64_t</span> required)</span> </span>{
+    <span class="hljs-keyword">return</span> (state &amp; required) == required;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def has_all_flags(state, required):
-    return (state &amp; required) == required
-</code></pre>
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">has_all_flags</span>(<span class="hljs-params">state, required</span>):
+    <span class="hljs-keyword">return</span> (state &amp; required) == required</code></pre>
 </details>
 
 <p>Маска <code>0</code> означает, что требований нет. Функция вернёт истину для любого состояния. Обе реализации рассчитаны на неотрицательные маски.</p>
@@ -52,20 +50,18 @@ bool has_all_flags(uint64_t state, uint64_t required) {
 <p>Прошло как минимум четыре шага. Тот же результат дали бы 14 или 24 шага. Поэтому точно восстановить разность по двум показаниям можно, если счётчик движется только вперёд и между чтениями проходит меньше <code>m</code> шагов, где <code>m</code> — число разных показаний.</p>
 <p>Входные показания лежат в диапазоне <code>[0, m)</code>, а <code>m &gt; 0</code>. В Python остаток при положительном делителе неотрицателен. В C++ можно взять разность и при необходимости прибавить модуль.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-long long counter_gap(long long previous, long long current,
-                      long long modulus) {
-    const long long difference = current - previous;
-    return difference &lt; 0 ? difference + modulus : difference;
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">long</span> <span class="hljs-type">long</span> <span class="hljs-title">counter_gap</span><span class="hljs-params">(<span class="hljs-type">long</span> <span class="hljs-type">long</span> previous, <span class="hljs-type">long</span> <span class="hljs-type">long</span> current,
+                      <span class="hljs-type">long</span> <span class="hljs-type">long</span> modulus)</span> </span>{
+    <span class="hljs-type">const</span> <span class="hljs-type">long</span> <span class="hljs-type">long</span> difference = current - previous;
+    <span class="hljs-keyword">return</span> difference &lt; <span class="hljs-number">0</span> ? difference + modulus : difference;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def counter_gap(previous, current, modulus):
-    return (current - previous) % modulus
-</code></pre>
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">counter_gap</span>(<span class="hljs-params">previous, current, modulus</span>):
+    <span class="hljs-keyword">return</span> (current - previous) % modulus</code></pre>
 </details>
 
 <p>Если нужен итог за весь журнал, сложи промежутки между <strong>соседними</strong> показаниями. Разность первого и последнего теряет обороты, случившиеся в промежутке.</p>
@@ -146,25 +142,23 @@ long long counter_gap(long long previous, long long current,
 </tbody></table>
 <p>Пример работает с неубывающим временем без перехода счётчика через ноль. При чтении сравниваем действующий срок <code>off_at</code> с <code>now</code>. Если срок уже наступил, убираем его. Отсутствие срока обозначает погасший индикатор.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;optional&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;optional&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-bool read_indicator(optional&lt;long long&gt;&amp; off_at, long long now) {
-    if (off_at &amp;&amp; *off_at &lt;= now) {
-        off_at.reset();
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">read_indicator</span><span class="hljs-params">(optional&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; off_at, <span class="hljs-type">long</span> <span class="hljs-type">long</span> now)</span> </span>{
+    <span class="hljs-keyword">if</span> (off_at &amp;&amp; *off_at &lt;= now) {
+        off_at.<span class="hljs-built_in">reset</span>();
     }
-    return off_at.has_value();
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> off_at.<span class="hljs-built_in">has_value</span>();
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def read_indicator(off_at, now):
-    if off_at is not None and off_at &lt;= now:
-        off_at = None
-    return off_at, off_at is not None
-</code></pre>
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">read_indicator</span>(<span class="hljs-params">off_at, now</span>):
+    <span class="hljs-keyword">if</span> off_at <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">and</span> off_at &lt;= now:
+        off_at = <span class="hljs-literal">None</span>
+    <span class="hljs-keyword">return</span> off_at, off_at <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span></code></pre>
 </details>
 
 <p>Python возвращает обновлённый срок и результат чтения. C++ обновляет срок через ссылку и возвращает результат чтения. Команда включения устанавливает срок <code>now + duration</code>. Обработка занимает <code>O(1)</code> на событие и обходится без прохода по миллисекундам. Если две команды пришли в один момент, порядок их обработки нужно определить заранее.</p>

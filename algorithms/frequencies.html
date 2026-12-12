@@ -89,38 +89,33 @@
 <p>Если частоты лежат в массиве, индекс сразу задаёт смещение нужного счётчика в памяти. Для хеш-таблицы сначала вычисляют хеш ключа, затем ищут запись в выбранной группе. Если разные ключи попали в одну группу, сравниваем их с искомым ключом. При большом числе таких совпадений поиск может замедлиться.</p>
 <p>В Python используем <code>Counter</code>, в C++ — <code>unordered_map</code>. Обращение к счётчику в хеш-таблице в среднем занимает <code>O(1)</code>. Для <code>n</code> чисел время в среднем составляет <code>O(n)</code>, память — <code>O(u)</code>, где <code>u</code> — количество различных чисел. Если из-за коллизий один поиск занимает <code>O(u)</code>, время всего прохода в худшем случае может достигнуть <code>O(n²)</code>. Если нужен порядок по ключам, в C++ подойдёт <code>map</code>. Для него весь проход занимает <code>O(n log(u + 1))</code>. В примере с четырьмя числами <code>equal_pairs</code> вернёт 3.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;unordered_map&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;unordered_map&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Int = long long;
-using Numbers = vector&lt;Int&gt;;
-
-Int equal_pairs(const Numbers&amp; values) {
-    unordered_map&lt;Int, Int&gt; frequencies;
-    Int pair_count = 0;
-    for (Int value : values) {
+<span class="hljs-function"><span class="hljs-type">long</span> <span class="hljs-type">long</span> <span class="hljs-title">equal_pairs</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; values)</span> </span>{
+    unordered_map&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>, <span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt; frequencies;
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> pair_count = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">long</span> <span class="hljs-type">long</span> value : values) {
         pair_count += frequencies[value];
         ++frequencies[value];
     }
-    return pair_count;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> pair_count;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">from collections import Counter
+<pre><code class="language-python"><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter
 
 
-def equal_pairs(values):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">equal_pairs</span>(<span class="hljs-params">values</span>):
     frequencies = Counter()
-    pair_count = 0
-    for value in values:
+    pair_count = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> value <span class="hljs-keyword">in</span> values:
         pair_count += frequencies[value]
-        frequencies[value] += 1
-    return pair_count
-</code></pre>
+        frequencies[value] += <span class="hljs-number">1</span>
+    <span class="hljs-keyword">return</span> pair_count</code></pre>
 </details>
 
 <hr>

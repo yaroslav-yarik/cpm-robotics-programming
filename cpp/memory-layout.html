@@ -2,10 +2,9 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Как устроена память · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Как устроена память</h1>
 <p>Мы уже умеем читать значение по имени. Теперь посмотрим, как найти его по <strong>адресу</strong>. Для этого удобно взять массив. Его элементы в C++ гарантированно лежат подряд.</p>
 <h2>От индекса к адресу</h2>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int values[3] = {10, 20, 30};
-</code></pre>
+<span class="hljs-type">int</span> values[<span class="hljs-number">3</span>] = {<span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">30</span>};</code></pre>
 <p>У каждого байта памяти есть адрес. Предположим, что массив начинается по адресу <code>0x1000</code>, а один <code>int</code> занимает четыре байта. Тогда весь массив займёт 12 байтов. Префикс <code>0x</code> означает шестнадцатеричную запись числа.</p>
 <table>
 <thead>
@@ -45,13 +44,12 @@ int values[3] = {10, 20, 30};
 <p>Размер одного элемента массива можно узнать через <code>sizeof(int)</code>. Он зависит от платформы. <code>sizeof(char)</code> всегда равен одному байту. Обычно в байте восемь битов. Точное число даёт <code>CHAR_BIT</code> из <code>&lt;climits&gt;</code>.</p>
 <h2>Как изменить элемент через указатель?</h2>
 <p><strong>Указатель</strong> хранит адрес. Оператор <code>&amp;</code> позволяет получить адрес объекта, а <code>*</code> перед именем указателя даёт доступ к объекту по этому адресу.</p>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int values[3] = {10, 20, 30};
-int* element_ptr = &amp;values[0];
-element_ptr = &amp;values[1];
-*element_ptr = 99;
-</code></pre>
+<span class="hljs-type">int</span> values[<span class="hljs-number">3</span>] = {<span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">30</span>};
+<span class="hljs-type">int</span>* element_ptr = &amp;values[<span class="hljs-number">0</span>];
+element_ptr = &amp;values[<span class="hljs-number">1</span>];
+*element_ptr = <span class="hljs-number">99</span>;</code></pre>
 <table>
 <thead>
 <tr>
@@ -232,15 +230,14 @@ reset();
 <p>Для процессора это может быть одна команда записи четырёх байтов по адресу. Во многих компьютерах новое значение сначала попадает в <strong>кэш</strong> — небольшую быструю память, где процессор держит недавно использованные данные. Момент, когда изменится содержимое микросхемы ОЗУ, из строки C++ определить нельзя. <a href="../hardware/memory.html">Как связаны кэш и оперативная память</a>.</p>
 <h2>Сколько времени живут данные?</h2>
 <p>На типичной платформе вызов функции может использовать <strong>стек</strong> для локальных данных и служебной информации. Часть значений компилятор может держать в регистрах. Для программиста важно время жизни объекта. Обычная локальная переменная существует с момента её создания до выхода из блока.</p>
-<pre><code class="language-cpp">#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-void example() {
-    vector&lt;int&gt; values(1000, 0);
-    values[0] = 7;
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">example</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">values</span><span class="hljs-params">(<span class="hljs-number">1000</span>, <span class="hljs-number">0</span>)</span></span>;
+    values[<span class="hljs-number">0</span>] = <span class="hljs-number">7</span>;
+}</code></pre>
 <p>У вектора есть две части. Сам объект <code>values</code> создан внутри функции. Тысяча элементов лежит подряд в отдельной области <strong>динамической памяти</strong>, которую часто называют кучей. Объект вектора управляет этой областью и освобождает её при выходе из функции.</p>
 <pre><code class="language-text">Локальный объект              Динамическая память
 values                 ───→   [7][0][0] … [0]

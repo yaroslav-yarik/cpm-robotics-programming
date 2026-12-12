@@ -175,50 +175,48 @@
 <h2>Реализация</h2>
 <p>Функция обрабатывает уже записанные измерения. В цикле робота те же переменные переносят состояние между вызовами. Для П-регулятора достаточно задать <code>ki = kd = 0</code>. Входные числа считаем конечными, шаг положительным, а пределы симметричных диапазонов неотрицательными.</p>
 <p><strong>C++17</strong></p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-vector&lt;double&gt; pid_commands(const vector&lt;double&gt;&amp; measurements, double target,
-                            double dt, double kp, double ki, double kd,
-                            double integral_limit, double command_limit) {
-    double integral = 0.0;
-    double previous_error = 0.0;
-    bool first_sample = true;
-    vector&lt;double&gt; commands;
-    commands.reserve(measurements.size());
+<span class="hljs-function">vector&lt;<span class="hljs-type">double</span>&gt; <span class="hljs-title">pid_commands</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">double</span>&gt;&amp; measurements, <span class="hljs-type">double</span> target,
+                            <span class="hljs-type">double</span> dt, <span class="hljs-type">double</span> kp, <span class="hljs-type">double</span> ki, <span class="hljs-type">double</span> kd,
+                            <span class="hljs-type">double</span> integral_limit, <span class="hljs-type">double</span> command_limit)</span> </span>{
+    <span class="hljs-type">double</span> integral = <span class="hljs-number">0.0</span>;
+    <span class="hljs-type">double</span> previous_error = <span class="hljs-number">0.0</span>;
+    <span class="hljs-type">bool</span> first_sample = <span class="hljs-literal">true</span>;
+    vector&lt;<span class="hljs-type">double</span>&gt; commands;
+    commands.<span class="hljs-built_in">reserve</span>(measurements.<span class="hljs-built_in">size</span>());
 
-    for (double measurement : measurements) {
-        double error = target - measurement;
-        integral = clamp(integral + error * dt, -integral_limit, integral_limit);
-        double slope = first_sample ? 0.0 : (error - previous_error) / dt;
-        double command = kp * error + ki * integral + kd * slope;
-        commands.push_back(clamp(command, -command_limit, command_limit));
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">double</span> measurement : measurements) {
+        <span class="hljs-type">double</span> error = target - measurement;
+        integral = <span class="hljs-built_in">clamp</span>(integral + error * dt, -integral_limit, integral_limit);
+        <span class="hljs-type">double</span> slope = first_sample ? <span class="hljs-number">0.0</span> : (error - previous_error) / dt;
+        <span class="hljs-type">double</span> command = kp * error + ki * integral + kd * slope;
+        commands.<span class="hljs-built_in">push_back</span>(<span class="hljs-built_in">clamp</span>(command, -command_limit, command_limit));
         previous_error = error;
-        first_sample = false;
+        first_sample = <span class="hljs-literal">false</span>;
     }
-    return commands;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> commands;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def pid_commands(measurements, target, dt, kp, ki, kd,
-                 integral_limit, command_limit):
-    integral = 0.0
-    previous_error = None
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">pid_commands</span>(<span class="hljs-params">measurements, target, dt, kp, ki, kd,
+                 integral_limit, command_limit</span>):
+    integral = <span class="hljs-number">0.0</span>
+    previous_error = <span class="hljs-literal">None</span>
     commands = []
 
-    for measurement in measurements:
+    <span class="hljs-keyword">for</span> measurement <span class="hljs-keyword">in</span> measurements:
         error = target - measurement
-        integral = max(-integral_limit, min(integral_limit, integral + error * dt))
-        slope = 0.0 if previous_error is None else (error - previous_error) / dt
+        integral = <span class="hljs-built_in">max</span>(-integral_limit, <span class="hljs-built_in">min</span>(integral_limit, integral + error * dt))
+        slope = <span class="hljs-number">0.0</span> <span class="hljs-keyword">if</span> previous_error <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> (error - previous_error) / dt
         command = kp * error + ki * integral + kd * slope
-        commands.append(max(-command_limit, min(command_limit, command)))
+        commands.append(<span class="hljs-built_in">max</span>(-command_limit, <span class="hljs-built_in">min</span>(command_limit, command)))
         previous_error = error
-    return commands
-</code></pre>
+    <span class="hljs-keyword">return</span> commands</code></pre>
 </details>
 
 <p>Для <code>n</code> измерений время равно <code>O(n)</code>, память для состояния — <code>O(1)</code>, для списка команд — <code>O(n)</code>. Для пустой записи список команд пуст. В задаче с переменным интервалом используют длительность конкретного шага. Если округление задано условием, важно выяснить, округляется только команда или значения состояния тоже.</p>

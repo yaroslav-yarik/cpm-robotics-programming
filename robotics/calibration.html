@@ -129,70 +129,68 @@
 <h2>Реализация окна из трёх отсчётов</h2>
 <p>В примере функция возвращает калиброванное значение и оба результата фильтрации на каждом шаге. В расчётах используем дробные числа и округляем только при выводе. Значения опорных точек на входе различны.</p>
 <p><strong>C++17</strong></p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;array&gt;
-#include &lt;cstddef&gt;
-#include &lt;deque&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;array&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;deque&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-struct Reading {
-    double calibrated;
-    double mean;
-    double median;
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Reading</span> {
+    <span class="hljs-type">double</span> calibrated;
+    <span class="hljs-type">double</span> mean;
+    <span class="hljs-type">double</span> median;
 };
 
-vector&lt;Reading&gt; filter_samples(const vector&lt;double&gt;&amp; samples,
-                               double raw_low, double raw_high,
-                               double value_low, double value_high) {
-    double scale = (value_high - value_low) / (raw_high - raw_low);
-    deque&lt;double&gt; window;
+<span class="hljs-function">vector&lt;Reading&gt; <span class="hljs-title">filter_samples</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">double</span>&gt;&amp; samples,
+                               <span class="hljs-type">double</span> raw_low, <span class="hljs-type">double</span> raw_high,
+                               <span class="hljs-type">double</span> value_low, <span class="hljs-type">double</span> value_high)</span> </span>{
+    <span class="hljs-type">double</span> scale = (value_high - value_low) / (raw_high - raw_low);
+    deque&lt;<span class="hljs-type">double</span>&gt; window;
     vector&lt;Reading&gt; result;
-    result.reserve(samples.size());
+    result.<span class="hljs-built_in">reserve</span>(samples.<span class="hljs-built_in">size</span>());
 
-    for (double raw : samples) {
-        double calibrated = value_low + (raw - raw_low) * scale;
-        window.push_back(calibrated);
-        if (window.size() &gt; 3) {
-            window.pop_front();
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">double</span> raw : samples) {
+        <span class="hljs-type">double</span> calibrated = value_low + (raw - raw_low) * scale;
+        window.<span class="hljs-built_in">push_back</span>(calibrated);
+        <span class="hljs-keyword">if</span> (window.<span class="hljs-built_in">size</span>() &gt; <span class="hljs-number">3</span>) {
+            window.<span class="hljs-built_in">pop_front</span>();
         }
 
-        double sum = 0.0;
-        array&lt;double, 3&gt; ordered{};
-        size_t count = window.size();
-        for (size_t i = 0; i &lt; count; ++i) {
+        <span class="hljs-type">double</span> sum = <span class="hljs-number">0.0</span>;
+        array&lt;<span class="hljs-type">double</span>, 3&gt; ordered{};
+        <span class="hljs-type">size_t</span> count = window.<span class="hljs-built_in">size</span>();
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> i = <span class="hljs-number">0</span>; i &lt; count; ++i) {
             ordered[i] = window[i];
             sum += window[i];
         }
-        sort(ordered.begin(), ordered.begin() + count);
+        <span class="hljs-built_in">sort</span>(ordered.<span class="hljs-built_in">begin</span>(), ordered.<span class="hljs-built_in">begin</span>() + count);
 
-        double median = (ordered[(count - 1) / 2] + ordered[count / 2]) / 2.0;
-        result.push_back({calibrated, sum / count, median});
+        <span class="hljs-type">double</span> median = (ordered[(count - <span class="hljs-number">1</span>) / <span class="hljs-number">2</span>] + ordered[count / <span class="hljs-number">2</span>]) / <span class="hljs-number">2.0</span>;
+        result.<span class="hljs-built_in">push_back</span>({calibrated, sum / count, median});
     }
-    return result;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> result;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">from collections import deque
+<pre><code class="language-python"><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> deque
 
 
-def filter_samples(samples, raw_low, raw_high, value_low, value_high):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">filter_samples</span>(<span class="hljs-params">samples, raw_low, raw_high, value_low, value_high</span>):
     scale = (value_high - value_low) / (raw_high - raw_low)
-    window = deque(maxlen=3)
+    window = deque(maxlen=<span class="hljs-number">3</span>)
     result = []
 
-    for raw in samples:
+    <span class="hljs-keyword">for</span> raw <span class="hljs-keyword">in</span> samples:
         calibrated = value_low + (raw - raw_low) * scale
         window.append(calibrated)
-        ordered = sorted(window)
-        count = len(ordered)
-        median = (ordered[(count - 1) // 2] + ordered[count // 2]) / 2
-        result.append((calibrated, sum(window) / count, median))
-    return result
-</code></pre>
+        ordered = <span class="hljs-built_in">sorted</span>(window)
+        count = <span class="hljs-built_in">len</span>(ordered)
+        median = (ordered[(count - <span class="hljs-number">1</span>) // <span class="hljs-number">2</span>] + ordered[count // <span class="hljs-number">2</span>]) / <span class="hljs-number">2</span>
+        result.append((calibrated, <span class="hljs-built_in">sum</span>(window) / count, median))
+    <span class="hljs-keyword">return</span> result</code></pre>
 </details>
 
 <p>Для фиксированного окна из трёх элементов время равно <code>O(n)</code>, дополнительная память без результата — <code>O(1)</code>. Для окна длины <code>w</code> сортировка копии на каждом шаге даёт до <code>O(n · w log w)</code> времени и <code>O(w)</code> памяти. Если нужно только среднее, можно хранить текущую сумму и на каждом шаге прибавлять новый отсчёт и вычитать ушедший. Тогда время для всего ряда равно <code>O(n)</code>. У одной входной точки среднее и медиана совпадают с её калиброванным значением. У пустого ряда нет выходных значений.</p>

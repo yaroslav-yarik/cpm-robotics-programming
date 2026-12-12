@@ -1,11 +1,10 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Что делает процессор с одной строкой C++ · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#hardware">Устройство компьютера</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Что делает процессор с одной строкой C++</h1>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-void add_five(int&amp; value) {
-    value = value + 5;
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">add_five</span><span class="hljs-params">(<span class="hljs-type">int</span>&amp; value)</span> </span>{
+    value = value + <span class="hljs-number">5</span>;
+}</code></pre>
 <p>Допустим, в элементе массива лежит 7 и мы передали этот элемент в <code>add_five</code>. После вызова там должно быть 12. Как процессор доберётся до семёрки, если в исходнике написано только имя <code>value</code>?</p>
 <h2>Адрес, регистр и команда</h2>
 <p>Компилятор переводит операции C++ в <strong>машинные инструкции</strong> выбранного процессора. Возьмём 32-битный процессор RISC-V и платформу с 32-битным <code>int</code>. Будем прибавлять 5 к числам, для которых результат помещается в <code>int</code>. Пусть адрес элемента уже передан в регистре <code>a0</code>. <strong>Регистр</strong> — маленькое хранилище внутри ядра, которое инструкция может назвать прямо. Другой регистр, <code>t0</code>, используем как временный. Ниже один возможный фрагмент тела функции в записи на ассемблере.</p>
