@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Биты, маски и std::bitset · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Биты, маски и std::bitset</h1>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Биты, маски и bitset · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Биты, маски и bitset</h1>
 <p>Бит принимает одно из двух значений, 0 или 1. Несколько битов подряд могут обозначать число. Чтобы прочитать его, сложи веса всех позиций, в которых стоит единица.</p>
 <table>
 <thead>
@@ -174,8 +174,10 @@ render();
 <p>Возьмём число типа <code>unsigned int</code> или <code>unsigned long long</code>. При сдвиге освободившиеся разряды заполняются нулями. Сдвиг <code>number &lt;&lt; position</code> перемещает биты в сторону больших весов и отбрасывает старшие биты, которым не хватило места. Когда потерь нет, это умножение на 2 в степени <code>position</code>. Сдвиг <code>number &gt;&gt; position</code> равен целочисленному делению на ту же степень двойки. Например, <code>13u &lt;&lt; 1</code> равно 26, а <code>13u &gt;&gt; 1</code> равно 6.</p>
 <p><strong>Маска</strong> — число, у которого единицами отмечены интересующие нас позиции. Если нужен только бит 1, берём число <code>0001</code> и сдвигаем его влево на одну позицию. Получится <code>0010</code>.</p>
 <p>В примерах <code>1ULL</code> имеет тип <code>unsigned long long</code>. Выбирай <code>position</code> от 0 до 63, чтобы сдвиг гарантированно помещался в ширину этого типа на любой реализации.</p>
-<p>Для ширины в конкретном окружении есть <code>std::numeric_limits&lt;unsigned long long&gt;::digits</code> из <code>&lt;limits&gt;</code>. Сдвиг на отрицательное число или на число, равное ширине типа после целочисленных продвижений или больше, недопустим. Тип левого операнда важен. В выражении <code>1 &lt;&lt; position</code> сдвигается <code>int</code>, даже если результат присваивается широкой переменной.</p>
-<pre><code class="language-cpp">unsigned long long flags = 0b1101;
+<p>Для ширины в конкретном окружении есть <code>numeric_limits&lt;unsigned long long&gt;::digits</code> из <code>&lt;limits&gt;</code>. Сдвиг на отрицательное число или на число, равное ширине типа после целочисленных продвижений или больше, недопустим. Тип левого операнда важен. В выражении <code>1 &lt;&lt; position</code> сдвигается <code>int</code>, даже если результат присваивается широкой переменной.</p>
+<pre><code class="language-cpp">using namespace std;
+
+unsigned long long flags = 0b1101;
 unsigned position = 1;
 auto mask = 1ULL &lt;&lt; position;      // Маска из одной единицы: 0010.
 
@@ -188,7 +190,9 @@ auto selected_bit = (flags &gt;&gt; position) &amp; 1ULL;   // 1: выбранн
 <p>Скобки в <code>(flags &amp; mask) != 0</code> задают нужный порядок: сначала применить маску, затем сравнить с нулём. Если требуется проверить сразу несколько флагов, <code>(flags &amp; mask) != 0</code> означает «установлен хотя бы один», а <code>(flags &amp; mask) == mask</code> — «установлены все». Например, маска <code>0b1010</code> проверяет биты 1 и 3.</p>
 <h2>Подсчёт единиц</h2>
 <p>Для положительного <code>number</code> число <code>number - 1</code> меняет младшую единицу на ноль, а стоящие справа нули — на единицы. Поэтому <code>number &amp; (number - 1)</code> убирает ровно младшую единицу. Например, из <code>0b101100</code> получится <code>0b101000</code>.</p>
-<pre><code class="language-cpp">int count_ones(unsigned long long number) {
+<pre><code class="language-cpp">using namespace std;
+
+int count_ones(unsigned long long number) {
     int count = 0;
     while (number != 0) {
         number &amp;= number - 1;
@@ -198,14 +202,13 @@ auto selected_bit = (flags &gt;&gt; position) &amp; 1ULL;   // 1: выбранн
 }
 // count_ones(0b101100) даёт 3, count_ones(0) даёт 0.
 </code></pre>
-<p>Цикл работает столько итераций, сколько в исходном числе единиц. В C++20 доступен <code>std::popcount(number)</code> из <code>&lt;bit&gt;</code> для беззнаковых типов.</p>
+<p>Цикл работает столько итераций, сколько в исходном числе единиц. В C++20 доступен <code>popcount(number)</code> из <code>&lt;bit&gt;</code> для беззнаковых типов.</p>
 <h2>Набор битов фиксированной длины</h2>
-<p>Тип <code>std::bitset&lt;N&gt;</code> из <code>&lt;bitset&gt;</code> хранит ровно <code>N</code> битов. Размер известен при компиляции. Например, <code>std::bitset&lt;8&gt;(13)</code> хранит <code>00001101</code>. Конструирование из целого использует младшие <code>N</code> битов. При выводе старший бит находится слева, а индекс 0 по-прежнему обозначает крайний бит справа.</p>
+<p>Тип <code>bitset&lt;N&gt;</code> из <code>&lt;bitset&gt;</code> хранит ровно <code>N</code> битов. Размер известен при компиляции. Например, <code>bitset&lt;8&gt;(13)</code> хранит <code>00001101</code>. Конструирование из целого использует младшие <code>N</code> битов. При выводе старший бит находится слева, а индекс 0 по-прежнему обозначает крайний бит справа.</p>
 <pre><code class="language-cpp">#include &lt;bitset&gt;
 #include &lt;iostream&gt;
 
-using std::bitset;
-using std::cout;
+using namespace std;
 
 int main() {
     bitset&lt;8&gt; before(0b00001101);
@@ -232,7 +235,7 @@ int main() {
 </thead>
 <tbody><tr>
 <td>Бит на позиции <code>i</code></td>
-<td><code>test(index)</code> проверяет границы и выбрасывает <code>std::out_of_range</code> при ошибке. <code>bits[index]</code> подходит для заведомо допустимого индекса</td>
+<td><code>test(index)</code> проверяет границы и выбрасывает <code>out_of_range</code> при ошибке. <code>bits[index]</code> подходит для заведомо допустимого индекса</td>
 </tr>
 <tr>
 <td>Есть единицы? Все биты нулевые? Все единичные?</td>
@@ -247,7 +250,7 @@ int main() {
 <td><code>set()</code>, <code>reset()</code>, <code>flip()</code></td>
 </tr>
 </tbody></table>
-<p>Два набора одинакового размера можно объединять через <code>&amp;</code>, <code>|</code>, <code>^</code>. Сдвиг на <code>N</code> позиций и больше даёт нулевой набор. <code>to_string()</code> сохраняет все <code>N</code> разрядов, включая ведущие нули. <code>to_ullong()</code> выбрасывает <code>std::overflow_error</code>, когда значение слишком велико для результата.</p>
+<p>Два набора одинакового размера можно объединять через <code>&amp;</code>, <code>|</code>, <code>^</code>. Сдвиг на <code>N</code> позиций и больше даёт нулевой набор. <code>to_string()</code> сохраняет все <code>N</code> разрядов, включая ведущие нули. <code>to_ullong()</code> выбрасывает <code>overflow_error</code>, когда значение слишком велико для результата.</p>
 <hr>
 <p><a href="sequence-operations.html">← Преобразование и редактирование последовательностей</a> · <a href="math-functions.html">→ Математические функции и округление</a></p>
 </article></main></body></html>

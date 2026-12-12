@@ -71,7 +71,7 @@
 </section>
 </div>
 
-<p>Длину объекта <code>std::string</code> можно узнать за постоянное время. Для двух слов равной длины приходится учитывать и содержимое памяти. Чем длиннее общий префикс, тем больше байтов может понадобиться проверить. Реализация иногда сравнивает сразу несколько байтов одной инструкцией.</p>
+<p>Длину объекта <code>string</code> можно узнать за постоянное время. Для двух слов равной длины приходится учитывать и содержимое памяти. Чем длиннее общий префикс, тем больше байтов может понадобиться проверить. Реализация иногда сравнивает сразу несколько байтов одной инструкцией.</p>
 <p>Получается <code>a, b, aa, ab</code>. В примере используются буквы ASCII. В строке UTF-8 C++ считает байты, а Python при вычислении <code>len</code> считает кодовые точки Unicode. Для кириллицы эти величины уже различаются.</p>
 <h2>Как записать правило в коде</h2>
 <p>В Python передаём в параметр <code>key</code> функцию, которая строит для каждого слова пару из длины и самого слова. При сравнении пар сначала сравниваются длины. Если длины совпали, сравниваются слова. Функция <code>sorted</code> возвращает новый список.</p>
@@ -81,9 +81,7 @@
 #include &lt;string&gt;
 #include &lt;vector&gt;
 
-using std::sort;
-using std::string;
-using std::vector;
+using namespace std;
 
 vector&lt;string&gt; by_length(vector&lt;string&gt; words) {
     sort(words.begin(), words.end(), [](const auto&amp; left_word, const auto&amp; right_word) {
@@ -102,8 +100,8 @@ vector&lt;string&gt; by_length(vector&lt;string&gt; words) {
 </details>
 
 <h2>Когда важен исходный порядок</h2>
-<p>При сортировке только по длине слова <code>aa</code> и <code>ab</code> имеют одинаковый ключ. <strong>Стабильная сортировка</strong> оставит их в том порядке, в котором они встретились на входе. В Python <code>sorted</code> стабильна. В C++ для такой задачи есть <code>std::stable_sort</code>. На исходном списке <code>aa, b, ab, a</code> сортировка только по длине даст <code>b, a, aa, ab</code>: односимвольное <code>b</code> останется перед <code>a</code>. Если добавить второй ключ, <code>by_length</code> поставит <code>a</code> перед <code>b</code>.</p>
-<p>Для <code>std::sort</code> верхняя оценка числа сравнений — <code>O(n log n)</code>. Если одно сравнение слов длиной до <code>L</code> занимает <code>O(L)</code>, общая верхняя оценка времени на сравнения — <code>O(n log n · L)</code>.</p>
+<p>При сортировке только по длине слова <code>aa</code> и <code>ab</code> имеют одинаковый ключ. <strong>Стабильная сортировка</strong> оставит их в том порядке, в котором они встретились на входе. В Python <code>sorted</code> стабильна. В C++ для такой задачи есть <code>stable_sort</code>. На исходном списке <code>aa, b, ab, a</code> сортировка только по длине даст <code>b, a, aa, ab</code>: односимвольное <code>b</code> останется перед <code>a</code>. Если добавить второй ключ, <code>by_length</code> поставит <code>a</code> перед <code>b</code>.</p>
+<p>Для <code>sort</code> верхняя оценка числа сравнений — <code>O(n log n)</code>. Если одно сравнение слов длиной до <code>L</code> занимает <code>O(L)</code>, общая верхняя оценка времени на сравнения — <code>O(n log n · L)</code>.</p>
 <hr>
 <p><a href="complexity-and-brute-force.html">← Сложность и перебор</a> · <a href="binary-search.html">→ Двоичный поиск</a></p>
 </article></main></body></html>

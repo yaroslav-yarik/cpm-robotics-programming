@@ -30,7 +30,7 @@
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp">#include &lt;cstdint&gt;
 
-using std::uint64_t;
+using namespace std;
 
 bool has_all_flags(uint64_t state, uint64_t required) {
     return (state &amp; required) == required;
@@ -52,7 +52,9 @@ bool has_all_flags(uint64_t state, uint64_t required) {
 <p>Прошло как минимум четыре шага. Тот же результат дали бы 14 или 24 шага. Поэтому точно восстановить разность по двум показаниям можно, если счётчик движется только вперёд и между чтениями проходит меньше <code>m</code> шагов, где <code>m</code> — число разных показаний.</p>
 <p>Входные показания лежат в диапазоне <code>[0, m)</code>, а <code>m &gt; 0</code>. В Python остаток при положительном делителе неотрицателен. В C++ можно взять разность и при необходимости прибавить модуль.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">long long counter_gap(long long previous, long long current,
+<pre><code class="language-cpp">using namespace std;
+
+long long counter_gap(long long previous, long long current,
                       long long modulus) {
     const long long difference = current - previous;
     return difference &lt; 0 ? difference + modulus : difference;
@@ -146,7 +148,7 @@ bool has_all_flags(uint64_t state, uint64_t required) {
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp">#include &lt;optional&gt;
 
-using std::optional;
+using namespace std;
 
 bool read_indicator(optional&lt;long long&gt;&amp; off_at, long long now) {
     if (off_at &amp;&amp; *off_at &lt;= now) {

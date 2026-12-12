@@ -38,7 +38,7 @@
 <p>Вставка перед <code>end()</code> дописывает в конец. Сам <code>end()</code> нельзя удалить как элемент. Посмотрим, как меняются позиции при двух правках подряд.</p>
 <pre><code class="language-cpp">#include &lt;vector&gt;
 
-using std::vector;
+using namespace std;
 
 int main() {
     vector&lt;int&gt; values{10, 20, 30};
@@ -105,21 +105,20 @@ int main() {
 <p>При вставке в середину и удалении могут сдвигаться многие элементы. Если вектор перераспределил память, старые итераторы и ссылки на его элементы недействительны. При вставке без перераспределения сохраняются итераторы и ссылки на элементы перед точкой вставки. При <code>erase</code> становятся недействительными итераторы и ссылки на удалённые и последующие позиции. Для учебных примеров безопасное правило простое: после изменения вектора вычисляй позиции заново.</p>
 <p>В цикле, который удаляет по итератору, продолжай с результата <code>it = values.erase(it)</code>, если ты удалил элемент, и делай <code>++it</code> только в ветке, где его сохранил. Для удаления многих элементов по условию эффективнее сделать один проход с <code>remove_if</code>.</p>
 <h2>Копирование и преобразование</h2>
-<p><code>std::copy</code> копирует исходный диапазон. <code>std::transform</code> вызывает функцию для каждого элемента и записывает результат. Алгоритмы сами не знают размер вектора назначения. Вызов <code>std::back_inserter(result)</code> из <code>&lt;iterator&gt;</code> создаёт итератор, запись в который вызывает <code>result.push_back(...)</code>.</p>
+<p><code>copy</code> копирует исходный диапазон. <code>transform</code> вызывает функцию для каждого элемента и записывает результат. Алгоритмы сами не знают размер вектора назначения. Вызов <code>back_inserter(result)</code> из <code>&lt;iterator&gt;</code> создаёт итератор, запись в который вызывает <code>result.push_back(...)</code>.</p>
 <ul>
 <li><code>copy(..., result.begin())</code> требует, чтобы в <code>result</code> уже было достаточно элементов для записи.</li>
-<li><code>copy(..., std::back_inserter(result))</code> дописывает в существующий вектор.</li>
-<li><code>transform(..., std::back_inserter(result), f)</code> дописывает преобразованные значения.</li>
-<li>Конструктор <code>std::vector&lt;int&gt; part(values.begin(), values.begin() + 2);</code> сразу создаёт копию первых двух элементов, если они есть.</li>
+<li><code>copy(..., back_inserter(result))</code> дописывает в существующий вектор.</li>
+<li><code>transform(..., back_inserter(result), f)</code> дописывает преобразованные значения.</li>
+<li>Конструктор <code>vector&lt;int&gt; part(values.begin(), values.begin() + 2);</code> сразу создаёт копию первых двух элементов, если они есть.</li>
 </ul>
 <p>Если вызвать <code>copy</code> с <code>back_inserter</code>, а затем <code>transform</code> с тем же выходным вектором, преобразованные значения добавятся после уже скопированных.</p>
 <h2>Как удалить соседние повторы</h2>
-<p><code>std::unique</code> оставляет по одному элементу от каждой <strong>соседней</strong> группы равных. Для <code>{4, 4, 2, 4}</code> полезная часть станет <code>{4, 2, 4}</code>. Длина вектора остаётся прежней. Алгоритм возвращает новый конец полезной части. Поэтому обычно пишут:</p>
+<p><code>unique</code> оставляет по одному элементу от каждой <strong>соседней</strong> группы равных. Для <code>{4, 4, 2, 4}</code> полезная часть станет <code>{4, 2, 4}</code>. Длина вектора остаётся прежней. Алгоритм возвращает новый конец полезной части. Поэтому обычно пишут:</p>
 <pre><code class="language-cpp">#include &lt;algorithm&gt;
 #include &lt;vector&gt;
 
-using std::unique;
-using std::vector;
+using namespace std;
 
 int main() {
     vector&lt;int&gt; values{4, 4, 2, 4};
@@ -133,8 +132,7 @@ int main() {
 <pre><code class="language-cpp">#include &lt;algorithm&gt;
 #include &lt;vector&gt;
 
-using std::remove_if;
-using std::vector;
+using namespace std;
 
 int main() {
     vector&lt;int&gt; values{2, -5, 3};
@@ -143,9 +141,9 @@ int main() {
     values.erase(new_end, values.end());  // Остались 2, 3.
 }
 </code></pre>
-<p>Чтобы убрать точное значение <code>x</code>, в таком же шаблоне используй <code>std::remove(values.begin(), values.end(), x)</code>. Начиная с <strong>C++20</strong>, для вектора можно написать <code>std::erase(values, x)</code> или <code>std::erase_if(values, pred)</code>. Это свободные функции, а <code>values.erase(position)</code> — метод вектора. Для решения под C++17 используй два предыдущих шаблона.</p>
+<p>Чтобы убрать точное значение <code>x</code>, в таком же шаблоне используй <code>remove(values.begin(), values.end(), x)</code>. Начиная с <strong>C++20</strong>, для вектора можно написать <code>erase(values, x)</code> или <code>erase_if(values, pred)</code>. Это свободные функции, а <code>values.erase(position)</code> — метод вектора. Для решения под C++17 используй два предыдущих шаблона.</p>
 <h2>Как сложить элементы</h2>
-<p><code>std::accumulate(first, last, initial)</code> из <code>&lt;numeric&gt;</code> последовательно прибавляет элементы к начальному значению. Тип начального значения задаёт тип суммы. Для суммы больших <code>int</code> пиши <code>0LL</code>, если сумма помещается в <code>long long</code>. Запись <code>long long sum = std::accumulate(..., 0);</code> сначала считает в <code>int</code>, и позднее преобразование не защищает от переполнения.</p>
+<p><code>accumulate(first, last, initial)</code> из <code>&lt;numeric&gt;</code> последовательно прибавляет элементы к начальному значению. Тип начального значения задаёт тип суммы. Для суммы больших <code>int</code> пиши <code>0LL</code>, если сумма помещается в <code>long long</code>. Запись <code>long long sum = accumulate(..., 0);</code> сначала считает в <code>int</code>, и позднее преобразование не защищает от переполнения.</p>
 <h2>Преобразование измерений и сумма</h2>
 <p>Оставим одно число из каждой соседней группы и удалим отрицательные числа. Потом сохраним очищенный ряд и допишем квадраты в тот же выходной вектор.</p>
 <pre><code class="language-cpp">#include &lt;algorithm&gt;
@@ -154,14 +152,7 @@ int main() {
 #include &lt;numeric&gt;
 #include &lt;vector&gt;
 
-using std::accumulate;
-using std::back_inserter;
-using std::copy;
-using std::cout;
-using std::remove_if;
-using std::transform;
-using std::unique;
-using std::vector;
+using namespace std;
 
 int main() {
     vector&lt;int&gt; values{2, 2, -5, 3, 3, 2};
@@ -207,5 +198,5 @@ int main() {
 </tbody></table>
 <p>Порядок действий имеет значение. После удаления отрицательных элементов соседними могут стать числа, которые раньше разделял удалённый элемент. Если нужно схлопнуть и такие новые группы, вызывай <code>unique</code> после фильтрации.</p>
 <hr>
-<p><a href="stl-and-lambdas.html">← Алгоритмы стандартной библиотеки и лямбды</a> · <a href="bits-and-bitset.html">→ Биты, маски и std::bitset</a></p>
+<p><a href="stl-and-lambdas.html">← Алгоритмы стандартной библиотеки и лямбды</a> · <a href="bits-and-bitset.html">→ Биты, маски и bitset</a></p>
 </article></main></body></html>
