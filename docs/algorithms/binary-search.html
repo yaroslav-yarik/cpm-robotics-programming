@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Бинпоиск (двоичный поиск) · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#algorithms">Базовые алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Бинпоиск (двоичный поиск)</h1>
-<h2>Как найти первую тройку</h2>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Бинпоиск (двоичный поиск) · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#algorithms">Базовые алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Бинпоиск (двоичный поиск)</h1><details class="chapter-contents"><summary>В этой главе</summary><ol><li><a href="#part-1">Как найти первую тройку</a></li><li><a href="#part-2">Почему один шаг убирает половину массива</a></li><li><a href="#part-3">Как записать поиск в коде</a></li><li><a href="#part-4">Как посчитать все тройки</a></li><li><a href="#part-5">Бинпоиск по ответу</a></li></ol></details>
+<h2 id="part-1">Как найти первую тройку</h2>
 <p>В отсортированном массиве две тройки. Нужен <strong>индекс первой</strong>. Считаем позиции с нуля.</p>
 <table>
 <thead>
@@ -41,7 +41,7 @@
 </tr>
 </tbody></table>
 <p>Благодаря сортировке все «нет» стоят перед всеми «да». Достаточно найти первое «да». Его позицию называют <strong>нижней границей</strong> для числа 3.</p>
-<h2>Почему один шаг убирает половину массива</h2>
+<h2 id="part-2">Почему один шаг убирает половину массива</h2>
 <p><code>left</code> — начало участка, который ещё нужно проверить. <code>right</code> — позиция сразу за ним. В начале <code>left = 0</code>, <code>right = 4</code>. Проверяем индексы 0, 1, 2 и 3. Так записывают полуинтервал <code>[0, 4)</code>.</p>
 <p>Смотрим на элемент в середине, его индекс обозначим <code>mid</code>. Есть два случая.</p>
 <ul>
@@ -206,7 +206,7 @@ restart();
 </section>
 </div>
 
-<h2>Как записать поиск в коде</h2>
+<h2 id="part-3">Как записать поиск в коде</h2>
 <p>Функция возвращает индекс первого элемента, который больше или равен <code>target</code>. Если ни один элемент не подошёл, она вернёт длину массива. Для пустого массива это 0.</p>
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
@@ -258,7 +258,7 @@ restart();
 </details>
 
 <p><a id="bounds"></a></p>
-<h2>Как посчитать все тройки</h2>
+<h2 id="part-4">Как посчитать все тройки</h2>
 <p>Для массива <code>[1, 3, 3, 7]</code> библиотека C++ даёт три готовые операции из заголовка <code>&lt;algorithm&gt;</code>.</p>
 <table>
 <thead>
@@ -310,7 +310,7 @@ restart();
 </details>
 
 <p><a id="answer"></a></p>
-<h2>Бинпоиск по ответу</h2>
+<h2 id="part-5">Бинпоиск по ответу</h2>
 <p>Нужно перевезти 11 одинаковых деталей не более чем за 3 рейса. Машина вместимостью 3 детали сделает четыре рейса. Машине вместимостью 4 хватит трёх. Ответ равен 4.</p>
 <table>
 <thead>

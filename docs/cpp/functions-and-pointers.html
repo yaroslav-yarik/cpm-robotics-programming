@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Функции, ссылки и указатели · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Функции, ссылки и указатели</h1>
-<p>Функция — именованная часть программы, которую можно вызвать. Например, <code>square(4)</code> означает «вызвать функцию <code>square</code> и передать ей число 4». Чтобы воспользоваться результатом, его можно присвоить переменной.</p>
-<h2>Передача по значению</h2>
-<p>В вызове <code>square(4)</code> параметр <code>number</code> получает значение 4. Функция возвращает 16. Если вызвать <code>square(x)</code>, внутри функции появляется собственный параметр с копией значения <code>x</code>. Присваивание параметру не меняет <code>x</code> в вызывающем коде.</p>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Функции, ссылки и указатели · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Функции, ссылки и указатели</h1><details class="chapter-contents"><summary>В этой главе</summary><ol><li><a href="#part-1">Как число попадает в функцию</a></li><li><a href="#part-2">Как начислить бонус самому игроку</a></li><li><a href="#part-3">Как добраться до значения по адресу</a></li><li><a href="#part-4">Как поменять местами два счёта</a></li><li><a href="#part-5">Когда адресом ещё можно пользоваться</a></li><li><a href="#part-6">Перегрузка и аргументы по умолчанию</a></li></ol></details>
+<p>У квадрата сторона 4. Хотим написать <code>square(4)</code> и получить площадь 16. Что происходит с четвёркой, пока считается площадь? <strong>Функция</strong> — часть программы, к которой можно обратиться по имени. Ей можно передать данные и получить результат.</p>
+<h2 id="part-1">Как число попадает в функцию</h2>
+<p>В вызове <code>square(4)</code> переданная четвёрка называется <strong>аргументом</strong>. Внутри функции есть <strong>параметр</strong> <code>number</code>, куда попадёт значение аргумента. Посмотрим, что меняется, если передать переменную.</p>
 <pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
 <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">square</span><span class="hljs-params">(<span class="hljs-type">int</span> number)</span> </span>{
@@ -12,14 +12,14 @@
 
 <span class="hljs-type">int</span> side = <span class="hljs-number">4</span>;
 <span class="hljs-type">int</span> area = <span class="hljs-built_in">square</span>(side);  <span class="hljs-comment">// area получает 16, side по-прежнему равно 4.</span></code></pre>
-<p>В объявлении <code>int square(int number)</code> первый <code>int</code> задаёт тип результата, а <code>int number</code> объявляет параметр. При вызове значение аргумента <code>side</code> копируется в <code>number</code>.</p>
+<p>При вызове <code>square(side)</code> в <code>number</code> появляется копия значения <code>side</code>. Функция умножает 4 на 4 и передаёт 16 обратно. Первое <code>int</code> в <code>int square(int number)</code> описывает результат, второе — параметр. Такой способ, при котором функция получает собственное значение, называется <strong>передачей по значению</strong>.</p>
 <p>В примере предполагается, что результат помещается в <code>int</code>. <code>return</code> заканчивает работу функции и передаёт результат. Если функция только выполняет действие, можно объявить её с результатом <code>void</code>. Тогда <code>return;</code> означает «закончить работу сейчас».</p>
 <p><strong>Как процессор вызывает функцию.</strong> Если <code>square</code> вызывается отдельной командой, процессору понадобятся две вещи — значение аргумента и адрес команды, с которой продолжить работу после возврата. На многих платформах маленький аргумент передают в регистре. Функция умножает число, оставляет результат в оговорённом регистре и возвращает управление вызывающему коду.</p>
 <details class="chapter-diagram"><summary><img src="../assets/cpp/call-return.svg" alt="Вызов передаёт 4 и сохраняет адрес продолжения, функция умножает 4 на 4 и возвращает 16."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/call-return.svg" alt="Вызов передаёт 4 и сохраняет адрес продолжения, функция умножает 4 на 4 и возвращает 16."></div></details>
 <p>Компилятор также может подставить тело <code>square</code> прямо на место вызова. Такое преобразование называют <em>встраиванием</em>. Тогда переход к функции и обратный переход исчезают, а результат для <code>side = 4</code> остаётся равен 16.</p>
-<h2>Ссылка и изменение исходной переменной</h2>
+<h2 id="part-2">Как начислить бонус самому игроку</h2>
 <p>Ссылка — другое имя уже существующего объекта. В записи <code>int&amp; alias = value;</code> выражения <code>alias</code> и <code>value</code> обозначают один и тот же <code>int</code>. Если записать <code>alias = 5;</code>, значение <code>value</code> тоже будет 5.</p>
-<p>Таким же способом работает параметр-ссылка. Если у функции параметр <code>int&amp; value</code>, то внутри функции имя <code>value</code> обозначает переданную переменную.</p>
+<p>У игрока 10 баллов. Если прибавить 5 к копии, в исходном счёте останется 10. Для функции начисления бонуса нужен параметр-ссылка, чтобы обновить сам счёт. В примере имя параметра — <code>score</code>.</p>
 <pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
 <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">add_bonus</span><span class="hljs-params">(<span class="hljs-type">int</span>&amp; score)</span> </span>{
@@ -76,7 +76,8 @@
 </section>
 </div>
 
-<h2>Адрес и указатель</h2>
+<p>Запусти опыт с 10 баллами в обоих режимах. Сравни внутренний <code>score</code> сразу после прибавления и внешний счёт после возврата.</p>
+<h2 id="part-3">Как добраться до значения по адресу</h2>
 <p>У объекта есть адрес. Для <code>int</code> это адрес первого байта, который он занимает. Указатель хранит адрес. В выражении <code>&amp;score</code> знак <code>&amp;</code> означает «получить адрес переменной <code>score</code>».</p>
 <table>
 <thead>
@@ -103,7 +104,7 @@
 </tr>
 </tbody></table>
 <p>В объявлении <code>int* address</code> звёздочка относится к типу. В выражении <code>*address</code> она означает <strong>разыменование</strong>. Запись <code>address = &amp;other;</code> меняет адрес, который хранит указатель. Запись <code>*address = other;</code> оставляет адрес прежним и копирует значение в объект по этому адресу.</p>
-<h2>Как передача аргумента меняет результат</h2>
+<h2 id="part-4">Как поменять местами два счёта</h2>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
 
 <span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
@@ -168,13 +169,20 @@
 </tr>
 </tbody></table>
 <p>При вызове <code>swap_scores</code> адреса копируются в параметры <code>left</code> и <code>right</code>. Эти копии адресов по-прежнему ведут к исходным переменным. Поэтому присваивания <code>*left</code> и <code>*right</code> меняют <code>first</code> и <code>second</code>. Для такого обмена в обычном C++ также есть <code>swap</code> из <code>&lt;utility&gt;</code>.</p>
-<h2>Время жизни</h2>
+<h2 id="part-5">Когда адресом ещё можно пользоваться</h2>
 <p>Разыменовывай указатель, только если известно, что он указывает на существующий объект. Для обозначения отсутствующего адреса используется <code>nullptr</code>. Проверка <code>element_ptr != nullptr</code> полезна, когда по договорённости указатель либо действительный, либо пустой.</p>
-<p><strong>Висячий указатель</strong> хранит адрес объекта, время жизни которого уже закончилось. Проверка на <code>nullptr</code> такой указатель не распознаёт.</p>
+<p>Представь, что функция создала локальное число и вернула его адрес. Функция закончилась, число уничтожено, адрес остался. Такой указатель называется <strong>висячим</strong>. Он может по-прежнему отличаться от <code>nullptr</code>, поэтому одной проверки адреса мало.</p>
 <p>Локальное объявление <code>int* element_ptr;</code> оставляет указатель без начального значения. Если подходящего объекта пока нет, объяви <code>int* element_ptr = nullptr;</code>. Указатель на локальный объект с автоматическим временем жизни становится непригоден для разыменования после выхода из блока, где этот объект объявлен. Поэтому, если результат функции хранится в локальной переменной <code>int result = 42;</code>, возвращай само значение командой <code>return result;</code>.</p>
-<h2>Перегрузка и аргументы по умолчанию</h2>
+<h2 id="part-6">Перегрузка и аргументы по умолчанию</h2>
 <p><strong>Перегрузка</strong> позволяет дать одно имя функциям с разными наборами параметров. Для <code>print(int)</code> и <code>print(double)</code> вызов <code>print(2)</code> выберет первую, а <code>print(2.0)</code> — вторую. Одного различия в возвращаемом типе для перегрузки недостаточно.</p>
 <p><strong>Аргумент по умолчанию</strong> можно указать в объявлении, например <code>int add(int value, int bonus = 5);</code>. Вызов <code>add(10)</code> будет передавать второй аргумент 5. Вызов <code>add(10, 2)</code> передаст 2.</p>
+<details>
+<summary>Проверь себя. Что станет с points, если у add_bonus убрать амперсанд?</summary>
+
+<p>После вызова в <code>points</code> останется 10. Внутри функции прибавление изменит только собственный параметр <code>score</code>.</p>
+</details>
+
+
 <hr>
 <p><a href="memory-layout.html">← Как устроена память</a> · <a href="arrays-and-vectors.html">→ Массивы, векторы и итераторы</a></p>
 </article></main></body></html>

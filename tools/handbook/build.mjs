@@ -59,6 +59,18 @@ function build(relative, group) {
     '<div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой">' +
     image + '</div></details>');
   if (group) {
+    // Index only chapter headings. The embedded experiment has its own controls.
+    const sections = [];
+    body = body.replace(/<h2>(.*?)<\/h2>/g, (_, heading) => {
+      const id = 'part-' + (sections.length + 1);
+      const label = heading.replace(/<[^>]+>/g, '');
+      sections.push('<li><a href="#' + id + '">' + label + '</a></li>');
+      return '<h2 id="' + id + '">' + heading + '</h2>';
+    });
+    if (sections.length >= 2) {
+      body = body.replace('</h1>', () => '</h1><details class="chapter-contents">' +
+        '<summary>В этой главе</summary><ol>' + sections.join('') + '</ol></details>');
+    }
     const widget = readFileSync(join(root, 'widgets', relative.replace(/\.md$/, '.html')), 'utf8');
     assert.equal(body.split(marker).length, 2, 'Точка вставки: ' + relative);
     body = body.replace(marker, () => '<div id="practice">' + widget + '</div>');

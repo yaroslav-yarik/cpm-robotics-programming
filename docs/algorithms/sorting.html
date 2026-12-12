@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сортировка и ключи · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#algorithms">Базовые алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Сортировка и ключи</h1>
-<h2>Как задать порядок по двум признакам</h2>
-<p>Упорядочим слова <code>aa, b, ab, a</code> по длине. Что делать с <code>aa</code> и <code>ab</code>? Их длины равны, поэтому добавим второе правило. Среди слов одной длины раньше идёт лексикографически меньшее. Для строчных латинских букв это обычный словарный порядок.</p>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сортировка и ключи · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#algorithms">Базовые алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Сортировка и ключи</h1><details class="chapter-contents"><summary>В этой главе</summary><ol><li><a href="#part-1">Кто должен стоять раньше</a></li><li><a href="#part-2">Как передать правило сортировке</a></li><li><a href="#part-3">Когда важен исходный порядок</a></li></ol></details>
+<h2 id="part-1">Кто должен стоять раньше</h2>
+<p>Упорядочим слова <code>aa, b, ab, a</code> по длине. Начнём вручную. Среди двух слов <code>b</code> короче <code>aa</code>, значит, его ставим раньше. А что делать с <code>aa</code> и <code>ab</code>? Длины совпали. Сравним первые буквы, затем вторые. У <code>aa</code> вторая буква меньше, поэтому оно идёт раньше.</p>
+<p>Такой порядок сравнения букв называют <strong>лексикографическим</strong>. Для строчных латинских букв он совпадает с обычным словарным порядком. Чтобы записать оба правила вместе, каждому слову сопоставим пару <code>(длина, слово)</code>. То, по чему мы сравниваем элементы при сортировке, называют <strong>ключом</strong>.</p>
 <table>
 <thead>
 <tr>
 <th>Слово</th>
-<th>Ключ (длина, слово)</th>
+<th>Ключ</th>
 <th align="right">Место в результате</th>
 </tr>
 </thead>
@@ -31,6 +32,7 @@
 <td align="right">1</td>
 </tr>
 </tbody></table>
+<p>Получается <code>a, b, aa, ab</code>. Второй признак пригодился только там, где совпал первый.</p>
 <details class="chapter-diagram"><summary><img src="../assets/algorithms/sorting.svg" alt="При сравнении b и aa решение даёт длина. Для aa и ab решает вторая буква."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/algorithms/sorting.svg" alt="При сравнении b и aa решение даёт длина. Для aa и ab решает вторая буква."></div></details>
 <div id="practice"><section class="experiment">
 <h3>Как ключ меняет порядок слов</h3>
@@ -71,11 +73,11 @@
 </section>
 </div>
 
-<p>Длину объекта <code>string</code> можно узнать за постоянное время. Для двух слов равной длины приходится учитывать и содержимое памяти. Чем длиннее общий префикс, тем больше байтов может понадобиться проверить. Реализация иногда сравнивает сразу несколько байтов одной инструкцией.</p>
-<p>Получается <code>a, b, aa, ab</code>. В примере используются буквы ASCII. В строке UTF-8 C++ считает байты, а Python при вычислении <code>len</code> считает кодовые точки Unicode. Для кириллицы эти величины уже различаются.</p>
-<h2>Как записать правило в коде</h2>
-<p>В Python передаём в параметр <code>key</code> функцию, которая строит для каждого слова пару из длины и самого слова. При сравнении пар сначала сравниваются длины. Если длины совпали, сравниваются слова. Функция <code>sorted</code> возвращает новый список.</p>
-<p>В C++ функция сравнения (<strong>компаратор</strong>) отвечает на вопрос «Должно ли первое слово стоять раньше второго?». Для одинаковых слов ответ всегда <code>false</code>, поэтому в компараторе нужен знак <code>&lt;</code>. Функция принимает вектор по значению, сортирует свою копию и возвращает её.</p>
+<p>В опыте переключи правило «Длина, затем алфавит» на «Только длина». Предскажи, какие два слова поменяются местами.</p>
+<h2 id="part-2">Как передать правило сортировке</h2>
+<p>В примере вручную сравнили несколько слов. За всю сортировку отвечает библиотека, нам достаточно точно описать порядок.</p>
+<p>В Python передаём в параметр <code>key</code> функцию, которая строит для каждого слова пару <code>(len(word), word)</code>. <code>sorted</code> сравнивает пары, начиная с первого поля, и возвращает новый список.</p>
+<p>В C++ <code>sort</code> получает функцию сравнения. Её называют <strong>компаратором</strong>. Она отвечает на вопрос «Должно ли первое слово стоять раньше второго?». При разных длинах ответ даёт первое условие, при одинаковых сравниваем сами слова. Для двух одинаковых слов оба направления должны дать <code>false</code>. Поэтому использовать <code>&lt;=</code> вместо <code>&lt;</code> здесь нельзя. <code>by_length</code> сортирует копию вектора и возвращает её.</p>
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
@@ -97,9 +99,19 @@
     <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>(words, key=<span class="hljs-keyword">lambda</span> word: (<span class="hljs-built_in">len</span>(word), word))</code></pre>
 </details>
 
-<h2>Когда важен исходный порядок</h2>
-<p>При сортировке только по длине слова <code>aa</code> и <code>ab</code> имеют одинаковый ключ. <strong>Стабильная сортировка</strong> оставит их в том порядке, в котором они встретились на входе. В Python <code>sorted</code> стабильна. В C++ для такой задачи есть <code>stable_sort</code>. На исходном списке <code>aa, b, ab, a</code> сортировка только по длине даст <code>b, a, aa, ab</code>: односимвольное <code>b</code> останется перед <code>a</code>. Если добавить второй ключ, <code>by_length</code> поставит <code>a</code> перед <code>b</code>.</p>
-<p>Для <code>sort</code> верхняя оценка числа сравнений — <code>O(n log n)</code>. Если одно сравнение слов длиной до <code>L</code> занимает <code>O(L)</code>, общая верхняя оценка времени на сравнения — <code>O(n log n · L)</code>.</p>
+<h2 id="part-3">Когда важен исходный порядок</h2>
+<p>Если ключ — только длина, то у <code>b</code> и <code>a</code> ключи равны. Что тогда стоит первым? При <strong>стабильной сортировке</strong> элементы с одинаковыми ключами сохраняют исходный порядок. Для нашего списка получим <code>b, a, aa, ab</code>. В Python <code>sorted</code> стабильна. В C++ для сохранения такого порядка используй <code>stable_sort</code>.</p>
+<p>Если добавить второе правило, ключи для <code>b</code> и <code>a</code> станут разными. Теперь <code>a</code> окажется раньше, даже если на входе оно стоит последним.</p>
+<h3>Сколько стоит сравнение слов</h3>
+<p>Длину <code>string</code> можно узнать за постоянное время. Если длины равны, сравниваем содержимое. Например, у <code>abcf</code> и <code>abcg</code> первые три буквы совпадут и ответ даст четвёртая. При длине слова до <code>L</code> сравнение может занять <code>O(L)</code>. У <code>sort</code> не более <code>O(n log n)</code> сравнений, поэтому время на сравнения оцениваем сверху как <code>O(n log n · L)</code>.</p>
+<p>В примере все буквы латинские из набора ASCII и каждая занимает один байт. Для текста в UTF-8 C++ считает байты строки, а <code>len</code> в Python считает кодовые точки Unicode. Например, у строки <code>кот</code> в UTF-8 шесть байтов и три кодовые точки.</p>
+<p>В каком порядке в примере <code>cat, at, bat, a</code> окажутся <code>cat</code> и <code>bat</code> при каждом из двух правил сортировки по длине?</p>
+<details>
+<summary>Проверить ответ</summary>
+
+<p>При стабильной сортировке только по длине сохраняется <code>cat, bat</code>. Если после длины сравниваем слово, порядок меняется на <code>bat, cat</code>.</p>
+</details>
+
 <hr>
 <p><a href="complexity-and-brute-force.html">← Сложность и перебор</a> · <a href="binary-search.html">→ Двоичный поиск</a></p>
 </article></main></body></html>
