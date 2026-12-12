@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Префиксные суммы · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#algorithms">Базовые алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Префиксные суммы</h1>
-<h2>Как получить сумму участка одним вычитанием</h2>
-<p>Пусть в массиве <code>[2, −5, 4]</code> нужно много раз находить суммы разных участков. Заранее посчитаем сумму первых <code>k</code> элементов для каждого возможного <code>k</code>. Такую сумму называют <strong>префиксной</strong>. В формулах и на схеме обозначим таблицу через <code>p</code>, а в коде назовём её <code>prefix</code>. Пустой префикс имеет длину 0 и сумму 0.</p>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Префиксные суммы · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#algorithms">Базовые алгоритмы</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Префиксные суммы</h1><details class="chapter-contents"><summary>В этой главе</summary><ol><li><a href="#part-1">Как сложить участок одним вычитанием</a></li><li><a href="#part-2">Как сложить числа в прямоугольнике</a></li></ol></details>
+<h2 id="part-1">Как сложить участок одним вычитанием</h2>
+<p>Есть показания <code>[2, −5, 4]</code>. Нужно отвечать на вопросы вроде «Чему равна сумма со второго показания по третье?». Один запрос легко решить сложением. Если длинных участков много, одни и те же числа придётся складывать снова.</p>
+<p>Посчитаем заранее суммы от начала массива. Начальный кусок называют <strong>префиксом</strong>. Запишем в <code>p[k]</code> сумму первых <code>k</code> элементов. Для пустого префикса <code>p[0] = 0</code>.</p>
 <table>
 <thead>
 <tr>
@@ -13,6 +14,13 @@
 </tr>
 </thead>
 <tbody><tr>
+<td>Что прибавили</td>
+<td align="right">—</td>
+<td align="right">2</td>
+<td align="right">−5</td>
+<td align="right">4</td>
+</tr>
+<tr>
 <td>Сумма первых <code>k</code>, <code>p[k]</code></td>
 <td align="right">0</td>
 <td align="right">2</td>
@@ -20,7 +28,8 @@
 <td align="right">1</td>
 </tr>
 </tbody></table>
-<p>Найдём сумму на участке <code>[1, 3)</code>, то есть элементов с индексами 1 и 2. В <code>p[3]</code> уже входят все три элемента. Вычтем <code>p[1]</code>, чтобы убрать первый элемент. Получим <code>1 − 2 = −1</code>, столько же даёт прямое сложение <code>−5 + 4</code>.</p>
+<p>Нужны элементы с индексами 1 и 2. Удобно записать этот участок как <code>[1, 3)</code>. Индекс 1 входит в участок, индекс 3 уже за его пределами.</p>
+<p>В <code>p[3]</code> входят все три числа, в том числе лишнее первое. Оно целиком сидит в <code>p[1]</code>. Вычитаем и получаем <code>p[3] − p[1] = 1 − 2 = −1</code>. При прямом сложении выходит то же самое, <code>−5 + 4 = −1</code>.</p>
 <details class="chapter-diagram"><summary><img src="../assets/algorithms/prefix-sums.svg" alt="Под числами −5 и 4 выделен участок от границы p[1] до p[3]. Их разность равна −1."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/algorithms/prefix-sums.svg" alt="Под числами −5 и 4 выделен участок от границы p[1] до p[3]. Их разность равна −1."></div></details>
 <div id="practice"><section class="experiment">
 <h3>Выбери границы суммы</h3>
@@ -53,9 +62,11 @@
 </section>
 </div>
 
-<p>При построении процессор может держать текущую сумму в регистре и записывать очередной результат по следующему адресу. При запросе достаточно прочитать из готовой таблицы два значения, даже если между ними миллион элементов.</p>
-<p>Для любого участка <code>[left, right)</code> ответ равен <strong><code>p[right] − p[left]</code></strong>. В запросах <code>0 ≤ left ≤ right ≤ n</code>, где <code>n</code> — длина массива. Если границы совпадают, участок пуст и его сумма равна нулю.</p>
-<p>Функция <code>prefix_sums</code> за один проход строит таблицу длины <code>n + 1</code>. Построение занимает <code>O(n)</code> времени и памяти. Затем каждый вызов <code>range_sum</code> занимает <code>O(1)</code>. Для <code>q</code> запросов получаем <code>O(n + q)</code> времени вместо <code>O(nq)</code> при повторном подсчёте. Если изменить элемент массива, придётся обновить затронутые префиксы.</p>
+<p>В опыте поменяй среднее число. Какие суммы в таблице придётся пересчитать? А теперь поставь обе границы на 2. Получится пустой участок, поэтому одно и то же значение вычитается из себя.</p>
+<h3>Что хранит код</h3>
+<p>В коде таблица <code>p</code> называется <code>prefix</code>. Она начинается с 0. Для каждого нового числа складываем его с последней записанной суммой. После <code>n</code> чисел получим <code>n + 1</code> границ. Нулевая ячейка позволяет запросить участок от начала без отдельного условия.</p>
+<p>Для участка <code>[left, right)</code> берём <strong><code>prefix[right] − prefix[left]</code></strong>. Границы должны удовлетворять <code>0 ≤ left ≤ right ≤ n</code>. Например, чтобы взять до элемента с индексом 2 включительно, ставим <code>right = 3</code>.</p>
+<p>Построение занимает <code>O(n)</code> времени и памяти. Запрос читает только две ячейки таблицы и занимает <code>O(1)</code>. Для <code>q</code> запросов суммарное время <code>O(n + q)</code>. Если на каждый запрос снова проходить по массиву, то в худшем случае выйдет <code>O(nq)</code>. При изменении исходного числа надо обновить все префиксные суммы, куда оно входит. В C++ и суммы префиксов, и ответы должны помещаться в <code>long long</code>.</p>
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
@@ -85,21 +96,19 @@
     <span class="hljs-keyword">return</span> prefix[right] - prefix[left]</code></pre>
 </details>
 
-<h2>Как сложить числа в прямоугольнике</h2>
-<p>Все строки исходной таблицы должны иметь одинаковую длину. В двумерном случае <code>p[i][j]</code> хранит сумму прямоугольника на пересечении первых <code>i</code> строк и первых <code>j</code> столбцов. Первая строка и первый столбец таблицы сумм нулевые. Например, <code>p[1][2] = 3</code> — сумма первых двух чисел верхней строки.</p>
+<h2 id="part-2">Как сложить числа в прямоугольнике</h2>
+<p>Теперь показания лежат в таблице. Один прямоугольник можно просуммировать двумя циклами. Если запросов много, снова заранее сложим участки от начала. Здесь начало — верхний левый угол, а две границы задают, сколько первых строк и сколько первых столбцов берём.</p>
+<p>В <code>p[i][j]</code> хранится сумма прямоугольника из первых <code>i</code> строк и первых <code>j</code> столбцов. При <code>i = 0</code> или <code>j = 0</code> в прямоугольнике нет чисел, поэтому первая строка и первый столбец таблицы сумм нулевые. Например, <code>p[1][2] = 1 + 2 = 3</code>.</p>
 <pre><code class="language-text">Исходная таблица       Префиксные суммы
   1   2   3              0   0   0   0
   4  -5   6              0   1   3   6
                          0   5   2  11
 </code></pre>
-<p>При построении таблицы идём по строке и накапливаем <code>row_sum</code> от её начала. К этой сумме прибавляем уже посчитанный прямоугольник прямо над ней.</p>
-<p>Чтобы получить сумму строк <code>[top, bottom)</code> и столбцов <code>[left, right)</code>, достаточно четырёх чисел.</p>
-<ol>
-<li>Берём <code>p[bottom][right]</code>. Туда входит всё до правого нижнего угла нужного прямоугольника.</li>
-<li>Вычитаем <code>p[top][right]</code> сверху и <code>p[bottom][left]</code> слева.</li>
-<li>Прибавляем <code>p[top][left]</code>. Этот угол попал в оба вычтенных прямоугольника.</li>
-</ol>
-<p>Например, выберем обе строки и два правых столбца. В них лежат 2, 3, −5 и 6. По таблице получаем <code>11 − 0 − 5 + 0 = 6</code>. Для таблицы <code>h × w</code> с положительными размерами построение занимает <code>O(hw)</code> времени. Таблица префиксов занимает <code>(h + 1)(w + 1)</code> ячеек, запрос — <code>O(1)</code> времени. В коде та же формула сгруппирована по полосам. Сначала берём сумму нужных строк до столбца <code>right</code>, затем вычитаем из неё сумму тех же строк до <code>left</code>. В C++ суммы прямоугольников, включая промежуточные полосы, должны помещаться в <code>long long</code>. Границы запроса должны удовлетворять условиям <code>0 ≤ top ≤ bottom ≤ h</code> и <code>0 ≤ left ≤ right ≤ w</code>.</p>
+<p>Как получить <code>p[2][2]</code>? В верхней строке уже посчитана сумма первых двух клеток, 3. Во второй строке слева накопилось <code>4 + (−5) = −1</code>. Вместе это 2. Так же устроен цикл. Он ведёт сумму текущей строки <code>row_sum</code> и прибавляет к ней готовый прямоугольник над ней.</p>
+<h3>Как вырезать нужную часть</h3>
+<p>Нужны строки <code>[top, bottom)</code> и столбцы <code>[left, right)</code>. Начинаем с большого прямоугольника <code>p[bottom][right]</code>. Из него вычитаем всё выше нужных строк, <code>p[top][right]</code>, и всё левее нужных столбцов, <code>p[bottom][left]</code>. Левый верхний угол попал под оба вычитания. Чтобы убрать его ровно один раз, прибавляем <code>p[top][left]</code> обратно.</p>
+<p>Возьмём обе строки и два правых столбца. В них лежат 2, 3, −5 и 6. По таблице получаем <code>11 − 0 − 5 + 0 = 6</code>. В коде та же формула собрана по полосам. Сначала <code>through_right</code> берёт нужные строки до столбца <code>right</code>. Затем <code>before_left</code> считает, сколько в тех же строках лежит до границы <code>left</code>. Их разность оставляет нужные столбцы.</p>
+<p>У исходной таблицы <code>h</code> строк и <code>w</code> столбцов, все строки одной длины. Построение для положительных размеров занимает <code>O(hw)</code> времени. Таблица префиксов хранит <code>(h + 1)(w + 1)</code> чисел, а запрос читает четыре из них и занимает <code>O(1)</code>. Для запроса нужны границы <code>0 ≤ top ≤ bottom ≤ h</code> и <code>0 ≤ left ≤ right ≤ w</code>. В C++ промежуточные суммы, включая полосы, должны помещаться в <code>long long</code>.</p>
 <p><strong>C++</strong></p>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
@@ -145,6 +154,13 @@
     through_right = prefix[bottom][right] - prefix[top][right]
     before_left = prefix[bottom][left] - prefix[top][left]
     <span class="hljs-keyword">return</span> through_right - before_left</code></pre>
+</details>
+
+<p>Как по таблице получить одну клетку со значением −5? Здесь придётся вернуть вычтенный дважды угол.</p>
+<details>
+<summary>Проверить ответ</summary>
+
+<p>Берём строки <code>[1, 2)</code> и столбцы <code>[1, 2)</code>. Сумма равна <code>p[2][2] − p[1][2] − p[2][1] + p[1][1] = 2 − 3 − 5 + 1 = −5</code>. Последняя единица возвращает угол в первой строке и первом столбце.</p>
 </details>
 
 <hr>

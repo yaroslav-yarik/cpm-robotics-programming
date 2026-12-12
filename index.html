@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Справочник по C++ и алгоритмам · Справочник ЦПМ</title><link rel="stylesheet" href="style.css"></head><body><main class="reader"><nav class="reader-nav" aria-label="Разделы"><a href="#hardware">Устройство компьютера</a> <a href="#cpp">Язык C++</a> <a href="#geometry">Геометрия</a> <a href="#algorithms">Базовые алгоритмы</a> <a href="#binary-search">Бинпоиск</a> <a href="#robotics">Прикладные алгоритмы</a></nav><article><h1>Справочник по C++ и алгоритмам</h1>
-<p>Для 9–11 классов. Если ты только начинаешь писать на C++, открой <a href="cpp/variables-and-memory.html">«Что такое переменная»</a>. Если готовишься к региональному этапу по робототехнике, выбери задачу по её данным в разделе «Прикладные алгоритмы». В каждой главе можно изменить данные в интерактивном примере и проверить, как изменится результат.</p>
+<p>Справочник для 9–11 классов. С чего начать?</p>
+<ul>
+<li><strong>Пишу первые программы.</strong> Разберись, <a href="cpp/variables-and-memory.html">что такое переменная</a> и <a href="hardware/cpu.html">как процессор меняет её значение</a>.</li>
+<li><strong>Решение не укладывается во время.</strong> <a href="algorithms/complexity-and-brute-force.html">Оцени число операций</a>, затем посмотри, как <a href="algorithms/prefix-sums.html">считать суммы на отрезках</a> или <a href="algorithms/binary-search.html">искать границу бинпоиском</a>.</li>
+<li><strong>Готовлюсь к региональному этапу по робототехнике.</strong> Начни с <a href="robotics/geometry.html">координат на карте</a> или <a href="robotics/odometry.html">движения по отсчётам колёс</a>.</li>
+</ul>
+<p>В каждой главе есть интерактивный пример. Попробуй сначала предсказать ответ, затем измени данные и проверь себя.</p>
 <h2 id="hardware">Устройство компьютера</h2>
 <p>Представь, что программа выводит на экран нажатую клавишу. На рисунке стрелки показывают путь информации. Между нажатием и появлением буквы успевают поработать несколько устройств и операционная система.</p>
 <details class="chapter-diagram"><summary><img src="assets/hardware/computer.svg" alt="Клавиатура сообщает о нажатии через контроллер. Программа обрабатывает событие и обновляет изображение. Контроллер экрана считывает пиксели."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="assets/hardware/computer.svg" alt="Клавиатура сообщает о нажатии через контроллер. Программа обрабатывает событие и обновляет изображение. Контроллер экрана считывает пиксели."></div></details>

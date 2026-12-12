@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Биты, маски и bitset · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Биты, маски и bitset</h1>
-<p>Бит принимает одно из двух значений, 0 или 1. Несколько битов подряд могут обозначать число. Чтобы прочитать его, сложи веса всех позиций, в которых стоит единица.</p>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Биты, маски и bitset · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Биты, маски и bitset</h1><details class="chapter-contents"><summary>В этой главе</summary><ol><li><a href="#part-1">Как найти лампочки, которые горели в обоих кадрах?</a></li><li><a href="#part-2">Как выделить одну позицию</a></li><li><a href="#part-3">Подсчёт единиц</a></li><li><a href="#part-4">Набор битов фиксированной длины</a></li></ol></details>
+<p>На роботе четыре лампочки. Три горят, одна погашена. Запишем их состояние как <code>1101</code>, где 1 значит «горит». Каждая позиция — <strong>бит</strong>. У неё есть только два значения, 0 и 1. Все четыре бита вместе можно прочитать как число.</p>
 <table>
 <thead>
 <tr>
@@ -27,7 +27,8 @@
 </tr>
 </tbody></table>
 <p>Позиции нумеруются справа налево с нуля. В числе <code>1101</code> единицы стоят на позициях 3, 2 и 0, поэтому его значение равно <code>8 + 4 + 1 = 13</code>. В C++ префикс <code>0b</code> обозначает двоичную запись числа, а <code>0x</code> — шестнадцатеричную.</p>
-<h2>Побитовые операции</h2>
+<h2 id="part-1">Как найти лампочки, которые горели в обоих кадрах?</h2>
+<p>В одном кадре состояние лампочек было <code>1100</code>, в другом — <code>1010</code>. Хотим получить единицы только там, где лампочка горит в обоих случаях. Пройдём по одинаковым позициям двух записей. Правило «обе единицы» называется <strong>побитовым И</strong>. Есть и другие правила для тех же пар битов.</p>
 <table>
 <thead>
 <tr>
@@ -168,11 +169,12 @@ render();
 </section>
 </div>
 
+<p>В опыте возьми два одинаковых набора. Какие позиции останутся единичными после И, а какие после исключающего ИЛИ?</p>
 <p>Между соседними столбцами нет переноса. Такую операцию над машинным словом обычно выполняет арифметико-логическое устройство процессора за одну команду AND. Рисунок показывает четыре младших разряда для удобства чтения. <a href="../hardware/cpu.html">Как устроен процессор</a>.</p>
 <p>Операторы <code>&amp;&amp;</code>, <code>||</code> и <code>!</code> определяют истинность целого выражения. Например, <code>2 &amp;&amp; 1</code> даёт <code>true</code>, а <code>2 &amp; 1</code> даёт 0, потому что у этих чисел нет общих установленных битов. Запись <code>^</code> обозначает исключающее ИЛИ. В C++ она не возводит в степень.</p>
-<h2>Сдвиги и отдельные биты</h2>
+<h2 id="part-2">Как выделить одну позицию</h2>
 <p>Возьмём число типа <code>unsigned int</code> или <code>unsigned long long</code>. При сдвиге освободившиеся разряды заполняются нулями. Сдвиг <code>number &lt;&lt; position</code> перемещает биты в сторону больших весов и отбрасывает старшие биты, которым не хватило места. Когда потерь нет, это умножение на 2 в степени <code>position</code>. Сдвиг <code>number &gt;&gt; position</code> равен целочисленному делению на ту же степень двойки. Например, <code>13u &lt;&lt; 1</code> равно 26, а <code>13u &gt;&gt; 1</code> равно 6.</p>
-<p><strong>Маска</strong> — число, у которого единицами отмечены интересующие нас позиции. Если нужен только бит 1, берём число <code>0001</code> и сдвигаем его влево на одну позицию. Получится <code>0010</code>.</p>
+<p>Хотим проверить вторую лампочку справа. Сделаем число с единственной единицей именно на этой позиции. Сдвиг <code>0b0001 &lt;&lt; 1</code> даёт <code>0b0010</code>. Такое число называют <strong>маской</strong>. Если применить И к <code>1101</code> и <code>0010</code>, получится ноль: выбранная лампочка погашена.</p>
 <p>В примерах <code>1ULL</code> имеет тип <code>unsigned long long</code>. Выбирай <code>position</code> от 0 до 63, чтобы сдвиг гарантированно помещался в ширину этого типа на любой реализации.</p>
 <p>Для ширины в конкретном окружении есть <code>numeric_limits&lt;unsigned long long&gt;::digits</code> из <code>&lt;limits&gt;</code>. Сдвиг на отрицательное число или на число, равное ширине типа после целочисленных продвижений или больше, недопустим. Тип левого операнда важен. В выражении <code>1 &lt;&lt; position</code> сдвигается <code>int</code>, даже если результат присваивается широкой переменной.</p>
 <pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
@@ -186,9 +188,9 @@ flags |= mask;                       <span class="hljs-comment">// 1111: вкл�
 flags &amp;= ~mask;                      <span class="hljs-comment">// 1101: выключить только этот бит.</span>
 flags ^= mask;                       <span class="hljs-comment">// 1111: переключить выбранный бит.</span>
 <span class="hljs-keyword">auto</span> selected_bit = (flags &gt;&gt; position) &amp; <span class="hljs-number">1ULL</span>;   <span class="hljs-comment">// 1: выбранный бит перемещён на позицию 0.</span></code></pre>
-<p>Скобки в <code>(flags &amp; mask) != 0</code> задают нужный порядок: сначала применить маску, затем сравнить с нулём. Если требуется проверить сразу несколько флагов, <code>(flags &amp; mask) != 0</code> означает «установлен хотя бы один», а <code>(flags &amp; mask) == mask</code> — «установлены все». Например, маска <code>0b1010</code> проверяет биты 1 и 3.</p>
-<h2>Подсчёт единиц</h2>
-<p>Для положительного <code>number</code> число <code>number - 1</code> меняет младшую единицу на ноль, а стоящие справа нули — на единицы. Поэтому <code>number &amp; (number - 1)</code> убирает ровно младшую единицу. Например, из <code>0b101100</code> получится <code>0b101000</code>.</p>
+<p>Проследи за выбранной позицией в примере. <code>|=</code> ставит там единицу, <code>&amp;= ~mask</code> стирает её, а <code>^=</code> переключает ноль обратно в единицу. Скобки в <code>(flags &amp; mask) != 0</code> задают порядок: применить маску и лишь затем сравнить результат с нулём. Если требуется проверить сразу несколько флагов, <code>(flags &amp; mask) != 0</code> означает «установлен хотя бы один», а <code>(flags &amp; mask) == mask</code> — «установлены все». Например, маска <code>0b1010</code> проверяет биты 1 и 3.</p>
+<h2 id="part-3">Подсчёт единиц</h2>
+<p>Сколько единиц в <code>101100</code>? Можно смотреть на каждый бит по очереди. Можно за один шаг убирать крайнюю правую единицу. Когда из <code>101100</code> вычитаем 1, получаем <code>101011</code>. Крайняя правая единица стала нулём, а два нуля правее неё стали единицами. Применяем И к обоим числам и получаем <code>101000</code>. Повторяем: <code>101000 → 100000 → 000000</code>. Столько же шагов, сколько единиц.</p>
 <pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
 <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">count_ones</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> <span class="hljs-type">long</span> <span class="hljs-type">long</span> number)</span> </span>{
@@ -201,8 +203,8 @@ flags ^= mask;                       <span class="hljs-comment">// 1111: пер�
 }
 <span class="hljs-comment">// count_ones(0b101100) даёт 3, count_ones(0) даёт 0.</span></code></pre>
 <p>Цикл работает столько итераций, сколько в исходном числе единиц. В C++20 доступен <code>popcount(number)</code> из <code>&lt;bit&gt;</code> для беззнаковых типов.</p>
-<h2>Набор битов фиксированной длины</h2>
-<p>Тип <code>bitset&lt;N&gt;</code> из <code>&lt;bitset&gt;</code> хранит ровно <code>N</code> битов. Размер известен при компиляции. Например, <code>bitset&lt;8&gt;(13)</code> хранит <code>00001101</code>. Конструирование из целого использует младшие <code>N</code> битов. При выводе старший бит находится слева, а индекс 0 по-прежнему обозначает крайний бит справа.</p>
+<h2 id="part-4">Набор битов фиксированной длины</h2>
+<p>Если всегда нужно ровно восемь позиций, можно объявить <code>bitset&lt;8&gt;</code>. В общем случае <code>bitset&lt;N&gt;</code> из <code>&lt;bitset&gt;</code> хранит ровно <code>N</code> битов. Размер известен при компиляции. Например, <code>bitset&lt;8&gt;(13)</code> хранит <code>00001101</code>. Конструирование из целого использует младшие <code>N</code> битов. При выводе старший бит находится слева, а индекс 0 по-прежнему обозначает крайний бит справа.</p>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;bitset&gt;</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
 
@@ -248,6 +250,13 @@ flags ^= mask;                       <span class="hljs-comment">// 1111: пер�
 </tr>
 </tbody></table>
 <p>Два набора одинакового размера можно объединять через <code>&amp;</code>, <code>|</code>, <code>^</code>. Сдвиг на <code>N</code> позиций и больше даёт нулевой набор. <code>to_string()</code> сохраняет все <code>N</code> разрядов, включая ведущие нули. <code>to_ullong()</code> выбрасывает <code>overflow_error</code>, когда значение слишком велико для результата.</p>
+<details>
+<summary>Проверь себя. Какую маску нужно применить через XOR, чтобы в 1101 переключить биты 0 и 2?</summary>
+
+<p><code>0b0101</code>. Обе выбранные единицы обратятся в нули, результат — <code>0b1000</code>.</p>
+</details>
+
+
 <hr>
 <p><a href="sequence-operations.html">← Преобразование и редактирование последовательностей</a> · <a href="math-functions.html">→ Математические функции и округление</a></p>
 </article></main></body></html>

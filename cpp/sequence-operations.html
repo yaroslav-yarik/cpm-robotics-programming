@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Преобразование и редактирование последовательностей · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Преобразование и редактирование последовательностей</h1>
-<p>Пусть в векторе стоят числа <code>10, 20, 30</code>. Чтобы поместить <code>99</code> между первым и вторым числами, нужно указать позицию <strong>перед</strong> <code>20</code>. В C++ эту позицию задаёт итератор <code>values.begin() + 1</code>.</p>
-<h2>Вставка и удаление по позиции</h2>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Преобразование и редактирование последовательностей · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Преобразование и редактирование последовательностей</h1><details class="chapter-contents"><summary>В этой главе</summary><ol><li><a href="#part-1">Вставка и удаление по позиции</a></li><li><a href="#part-2">Копирование и преобразование</a></li><li><a href="#part-3">Как удалить соседние повторы</a></li><li><a href="#part-4">Как удалить элементы по условию</a></li><li><a href="#part-5">Как сложить элементы</a></li><li><a href="#part-6">Преобразование измерений и сумма</a></li></ol></details>
+<p>В ряду <code>[10, 20, 30]</code> нужно вставить 99 между 10 и 20. Куда денутся 20 и 30? Чтобы вектор освободил место перед двадцаткой, передай в <code>insert</code> итератор <code>values.begin() + 1</code>.</p>
+<h2 id="part-1">Вставка и удаление по позиции</h2>
 <p>Пусть <code>values</code> — вектор, а <code>position</code> обозначает позицию в нём.</p>
 <table>
 <thead>
@@ -45,7 +45,7 @@
     values.<span class="hljs-built_in">insert</span>(values.<span class="hljs-built_in">begin</span>() + <span class="hljs-number">1</span>, <span class="hljs-number">99</span>);  <span class="hljs-comment">// 10, 99, 20, 30</span>
     values.<span class="hljs-built_in">erase</span>(values.<span class="hljs-built_in">begin</span>() + <span class="hljs-number">1</span>, values.<span class="hljs-built_in">begin</span>() + <span class="hljs-number">3</span>);  <span class="hljs-comment">// 10, 30</span>
 }</code></pre>
-<p>При удалении левая граница указывает на <code>99</code>, правая — на <code>30</code>. Элемент на правой границе сохраняется.</p>
+<p>Сначала получаем <code>[10, 99, 20, 30]</code>. Затем удаляем полуинтервал с индексами от 1 до 3. Левая граница включается, поэтому 99 исчезнет. Правая граница исключается, поэтому 30 останется. Удаляем 99 и 20, получаем <code>[10, 30]</code>.</p>
 <p><strong>Почему вставка в середину требует работы.</strong> Представим, что в буфере вектора есть место для четвёртого числа. На рисунке точка обозначает запас места за последним элементом. Чтобы освободить вторую позицию, достаточно сдвинуть хвост на одну позицию вправо, начиная с конца. Если первым переписать 30 числом 20, прежнее значение 30 будет потеряно.</p>
 <details class="chapter-diagram"><summary><img src="../assets/cpp/vector-insert.svg" alt="Если место есть, хвост из 20 и 30 можно перенести вправо, начиная с конца, затем записать 99 на индекс 1."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/vector-insert.svg" alt="Если место есть, хвост из 20 и 30 можно перенести вправо, начиная с конца, затем записать 99 на индекс 1."></div></details>
 <div id="practice"><section class="experiment" id="lab-sequence-operations">
@@ -100,11 +100,13 @@
 </section>
 </div>
 
+<p>Попробуй вставить 99 в начало и в конец. Сколько старых чисел сдвигается в каждом случае?</p>
 <p>На уровне памяти это перенос содержимого соседних ячеек. Для простых типов библиотека может перемещать сразу блок байтов. Если свободной позиции за концом нет, вектор получает более вместительный буфер и размещает элементы уже в нём. <a href="../hardware/memory.html">Как размещаются данные</a>.</p>
 <p>При вставке в середину и удалении могут сдвигаться многие элементы. Если вектор перераспределил память, старые итераторы и ссылки на его элементы недействительны. При вставке без перераспределения сохраняются итераторы и ссылки на элементы перед точкой вставки. При <code>erase</code> становятся недействительными итераторы и ссылки на удалённые и последующие позиции. Для учебных примеров безопасное правило простое: после изменения вектора вычисляй позиции заново.</p>
 <p>В цикле, который удаляет по итератору, продолжай с результата <code>it = values.erase(it)</code>, если ты удалил элемент, и делай <code>++it</code> только в ветке, где его сохранил. Для удаления многих элементов по условию эффективнее сделать один проход с <code>remove_if</code>.</p>
-<h2>Копирование и преобразование</h2>
-<p><code>copy</code> копирует исходный диапазон. <code>transform</code> вызывает функцию для каждого элемента и записывает результат. Алгоритмы сами не знают размер вектора назначения. Вызов <code>back_inserter(result)</code> из <code>&lt;iterator&gt;</code> создаёт итератор, запись в который вызывает <code>result.push_back(...)</code>.</p>
+<h2 id="part-2">Копирование и преобразование</h2>
+<p>Пусть из <code>[2, 3]</code> нужно получить сначала сами числа, затем их квадраты. <code>copy</code> перенесёт 2 и 3, а <code>transform</code> применит к ним функцию и выдаст 4 и 9.</p>
+<p>Куда писать результат, если вектор пока пуст? <code>result.begin()</code> указывает на начало, но там ещё нет ни одной готовой ячейки. Вызов <code>back_inserter(result)</code> из <code>&lt;iterator&gt;</code> даёт итератор, запись в который вызывает <code>result.push_back(...)</code>.</p>
 <ul>
 <li><code>copy(..., result.begin())</code> требует, чтобы в <code>result</code> уже было достаточно элементов для записи.</li>
 <li><code>copy(..., back_inserter(result))</code> дописывает в существующий вектор.</li>
@@ -112,8 +114,8 @@
 <li>Конструктор <code>vector&lt;int&gt; part(values.begin(), values.begin() + 2);</code> сразу создаёт копию первых двух элементов, если они есть.</li>
 </ul>
 <p>Если вызвать <code>copy</code> с <code>back_inserter</code>, а затем <code>transform</code> с тем же выходным вектором, преобразованные значения добавятся после уже скопированных.</p>
-<h2>Как удалить соседние повторы</h2>
-<p><code>unique</code> оставляет по одному элементу от каждой <strong>соседней</strong> группы равных. Для <code>{4, 4, 2, 4}</code> полезная часть станет <code>{4, 2, 4}</code>. Длина вектора остаётся прежней. Алгоритм возвращает новый конец полезной части. Поэтому обычно пишут:</p>
+<h2 id="part-3">Как удалить соседние повторы</h2>
+<p>В ряду <code>[4, 4, 2, 4]</code> первые две четвёрки стоят рядом, их можно объединить в одну. Последняя четвёрка отделена двойкой, поэтому останется. <code>unique</code> собирает полезную часть <code>[4, 2, 4]</code> в начале вектора и возвращает итератор сразу за ней. Размер пока равен 4. Чтобы убрать оставшуюся ячейку, вызываем <code>erase</code>.</p>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
@@ -125,8 +127,8 @@
     values.<span class="hljs-built_in">erase</span>(new_end, values.<span class="hljs-built_in">end</span>());  <span class="hljs-comment">// Остались 4, 2, 4.</span>
 }</code></pre>
 <p>Если нужны все разные числа и изменение порядка допустимо, сначала отсортируй вектор: тогда равные числа окажутся рядом.</p>
-<h2>Как удалить элементы по условию</h2>
-<p>С <code>remove_if</code> похожий принцип. Алгоритм сдвигает вперёд элементы, которые надо сохранить, а хвост удаляет сам вектор:</p>
+<h2 id="part-4">Как удалить элементы по условию</h2>
+<p>Уберём отрицательные числа из <code>[2, −5, 3]</code>. Предикат <code>value &lt; 0</code> возвращает <code>true</code> для того, что нужно удалить. <code>remove_if</code> оставляет 2 и 3 в начале ряда и возвращает позицию за тройкой. Затем <code>erase</code> укорачивает вектор.</p>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
@@ -139,9 +141,9 @@
     values.<span class="hljs-built_in">erase</span>(new_end, values.<span class="hljs-built_in">end</span>());  <span class="hljs-comment">// Остались 2, 3.</span>
 }</code></pre>
 <p>Чтобы убрать точное значение <code>x</code>, в таком же шаблоне используй <code>remove(values.begin(), values.end(), x)</code>. Начиная с <strong>C++20</strong>, для вектора можно написать <code>erase(values, x)</code> или <code>erase_if(values, pred)</code>. Это свободные функции, а <code>values.erase(position)</code> — метод вектора. Для решения под C++17 используй два предыдущих шаблона.</p>
-<h2>Как сложить элементы</h2>
-<p><code>accumulate(first, last, initial)</code> из <code>&lt;numeric&gt;</code> последовательно прибавляет элементы к начальному значению. Тип начального значения задаёт тип суммы. Для суммы больших <code>int</code> пиши <code>0LL</code>, если сумма помещается в <code>long long</code>. Запись <code>long long sum = accumulate(..., 0);</code> сначала считает в <code>int</code>, и позднее преобразование не защищает от переполнения.</p>
-<h2>Преобразование измерений и сумма</h2>
+<h2 id="part-5">Как сложить элементы</h2>
+<p>Если начать с нуля и пройти <code>[2, 3, 2]</code>, текущая сумма будет меняться так: <code>0 → 2 → 5 → 7</code>. Так работает <code>accumulate(first, last, initial)</code> из <code>&lt;numeric&gt;</code>. Тип начального значения задаёт тип суммы. Для суммы больших <code>int</code> пиши <code>0LL</code>, если сумма помещается в <code>long long</code>. Запись <code>long long sum = accumulate(..., 0);</code> сначала считает в <code>int</code>, и позднее преобразование не защищает от переполнения.</p>
+<h2 id="part-6">Преобразование измерений и сумма</h2>
 <p>Оставим одно число из каждой соседней группы и удалим отрицательные числа. Потом сохраним очищенный ряд и допишем квадраты в тот же выходной вектор.</p>
 <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
@@ -193,6 +195,13 @@
 </tr>
 </tbody></table>
 <p>Порядок действий имеет значение. После удаления отрицательных элементов соседними могут стать числа, которые раньше разделял удалённый элемент. Если нужно схлопнуть и такие новые группы, вызывай <code>unique</code> после фильтрации.</p>
+<details>
+<summary>Проверь себя. Что получится из [4, −1, 4], если сначала убрать отрицательные, а потом соседние повторы?</summary>
+
+<p>Одна четвёрка. После фильтрации две четвёрки станут соседними. При обратном порядке операций получилось бы <code>[4, 4]</code>.</p>
+</details>
+
+
 <hr>
 <p><a href="stl-and-lambdas.html">← Алгоритмы стандартной библиотеки и лямбды</a> · <a href="bits-and-bitset.html">→ Биты, маски и bitset</a></p>
 </article></main></body></html>
