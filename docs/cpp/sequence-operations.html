@@ -36,16 +36,15 @@
 </tr>
 </tbody></table>
 <p>Вставка перед <code>end()</code> дописывает в конец. Сам <code>end()</code> нельзя удалить как элемент. Посмотрим, как меняются позиции при двух правках подряд.</p>
-<pre><code class="language-cpp">#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    vector&lt;int&gt; values{10, 20, 30};
-    values.insert(values.begin() + 1, 99);  // 10, 99, 20, 30
-    values.erase(values.begin() + 1, values.begin() + 3);  // 10, 30
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    vector&lt;<span class="hljs-type">int</span>&gt; values{<span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">30</span>};
+    values.<span class="hljs-built_in">insert</span>(values.<span class="hljs-built_in">begin</span>() + <span class="hljs-number">1</span>, <span class="hljs-number">99</span>);  <span class="hljs-comment">// 10, 99, 20, 30</span>
+    values.<span class="hljs-built_in">erase</span>(values.<span class="hljs-built_in">begin</span>() + <span class="hljs-number">1</span>, values.<span class="hljs-built_in">begin</span>() + <span class="hljs-number">3</span>);  <span class="hljs-comment">// 10, 30</span>
+}</code></pre>
 <p>При удалении левая граница указывает на <code>99</code>, правая — на <code>30</code>. Элемент на правой границе сохраняется.</p>
 <p><strong>Почему вставка в середину требует работы.</strong> Представим, что в буфере вектора есть место для четвёртого числа. На рисунке точка обозначает запас места за последним элементом. Чтобы освободить вторую позицию, достаточно сдвинуть хвост на одну позицию вправо, начиная с конца. Если первым переписать 30 числом 20, прежнее значение 30 будет потеряно.</p>
 <details class="chapter-diagram"><summary><img src="../assets/cpp/vector-insert.svg" alt="Если место есть, хвост из 20 и 30 можно перенести вправо, начиная с конца, затем записать 99 на индекс 1."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/cpp/vector-insert.svg" alt="Если место есть, хвост из 20 и 30 можно перенести вправо, начиная с конца, затем записать 99 на индекс 1."></div></details>
@@ -115,63 +114,60 @@ int main() {
 <p>Если вызвать <code>copy</code> с <code>back_inserter</code>, а затем <code>transform</code> с тем же выходным вектором, преобразованные значения добавятся после уже скопированных.</p>
 <h2>Как удалить соседние повторы</h2>
 <p><code>unique</code> оставляет по одному элементу от каждой <strong>соседней</strong> группы равных. Для <code>{4, 4, 2, 4}</code> полезная часть станет <code>{4, 2, 4}</code>. Длина вектора остаётся прежней. Алгоритм возвращает новый конец полезной части. Поэтому обычно пишут:</p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    vector&lt;int&gt; values{4, 4, 2, 4};
-    auto new_end = unique(values.begin(), values.end());
-    values.erase(new_end, values.end());  // Остались 4, 2, 4.
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    vector&lt;<span class="hljs-type">int</span>&gt; values{<span class="hljs-number">4</span>, <span class="hljs-number">4</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>};
+    <span class="hljs-keyword">auto</span> new_end = <span class="hljs-built_in">unique</span>(values.<span class="hljs-built_in">begin</span>(), values.<span class="hljs-built_in">end</span>());
+    values.<span class="hljs-built_in">erase</span>(new_end, values.<span class="hljs-built_in">end</span>());  <span class="hljs-comment">// Остались 4, 2, 4.</span>
+}</code></pre>
 <p>Если нужны все разные числа и изменение порядка допустимо, сначала отсортируй вектор: тогда равные числа окажутся рядом.</p>
 <h2>Как удалить элементы по условию</h2>
 <p>С <code>remove_if</code> похожий принцип. Алгоритм сдвигает вперёд элементы, которые надо сохранить, а хвост удаляет сам вектор:</p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    vector&lt;int&gt; values{2, -5, 3};
-    auto new_end = remove_if(values.begin(), values.end(),
-                             [](int value) { return value &lt; 0; });
-    values.erase(new_end, values.end());  // Остались 2, 3.
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    vector&lt;<span class="hljs-type">int</span>&gt; values{<span class="hljs-number">2</span>, <span class="hljs-number">-5</span>, <span class="hljs-number">3</span>};
+    <span class="hljs-keyword">auto</span> new_end = <span class="hljs-built_in">remove_if</span>(values.<span class="hljs-built_in">begin</span>(), values.<span class="hljs-built_in">end</span>(),
+                             [](<span class="hljs-type">int</span> value) { <span class="hljs-keyword">return</span> value &lt; <span class="hljs-number">0</span>; });
+    values.<span class="hljs-built_in">erase</span>(new_end, values.<span class="hljs-built_in">end</span>());  <span class="hljs-comment">// Остались 2, 3.</span>
+}</code></pre>
 <p>Чтобы убрать точное значение <code>x</code>, в таком же шаблоне используй <code>remove(values.begin(), values.end(), x)</code>. Начиная с <strong>C++20</strong>, для вектора можно написать <code>erase(values, x)</code> или <code>erase_if(values, pred)</code>. Это свободные функции, а <code>values.erase(position)</code> — метод вектора. Для решения под C++17 используй два предыдущих шаблона.</p>
 <h2>Как сложить элементы</h2>
 <p><code>accumulate(first, last, initial)</code> из <code>&lt;numeric&gt;</code> последовательно прибавляет элементы к начальному значению. Тип начального значения задаёт тип суммы. Для суммы больших <code>int</code> пиши <code>0LL</code>, если сумма помещается в <code>long long</code>. Запись <code>long long sum = accumulate(..., 0);</code> сначала считает в <code>int</code>, и позднее преобразование не защищает от переполнения.</p>
 <h2>Преобразование измерений и сумма</h2>
 <p>Оставим одно число из каждой соседней группы и удалим отрицательные числа. Потом сохраним очищенный ряд и допишем квадраты в тот же выходной вектор.</p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;iostream&gt;
-#include &lt;iterator&gt;
-#include &lt;numeric&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iterator&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;numeric&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    vector&lt;int&gt; values{2, 2, -5, 3, 3, 2};
-    values.erase(unique(values.begin(), values.end()), values.end());
-    values.erase(remove_if(values.begin(), values.end(),
-                                [](int value) { return value &lt; 0; }),
-                 values.end());
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    vector&lt;<span class="hljs-type">int</span>&gt; values{<span class="hljs-number">2</span>, <span class="hljs-number">2</span>, <span class="hljs-number">-5</span>, <span class="hljs-number">3</span>, <span class="hljs-number">3</span>, <span class="hljs-number">2</span>};
+    values.<span class="hljs-built_in">erase</span>(<span class="hljs-built_in">unique</span>(values.<span class="hljs-built_in">begin</span>(), values.<span class="hljs-built_in">end</span>()), values.<span class="hljs-built_in">end</span>());
+    values.<span class="hljs-built_in">erase</span>(<span class="hljs-built_in">remove_if</span>(values.<span class="hljs-built_in">begin</span>(), values.<span class="hljs-built_in">end</span>(),
+                                [](<span class="hljs-type">int</span> value) { <span class="hljs-keyword">return</span> value &lt; <span class="hljs-number">0</span>; }),
+                 values.<span class="hljs-built_in">end</span>());
 
-    vector&lt;long long&gt; result;
-    copy(values.begin(), values.end(), back_inserter(result));
-    transform(values.begin(), values.end(), back_inserter(result),
-                   [](int value) { return 1LL * value * value; });
+    vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt; result;
+    <span class="hljs-built_in">copy</span>(values.<span class="hljs-built_in">begin</span>(), values.<span class="hljs-built_in">end</span>(), <span class="hljs-built_in">back_inserter</span>(result));
+    <span class="hljs-built_in">transform</span>(values.<span class="hljs-built_in">begin</span>(), values.<span class="hljs-built_in">end</span>(), <span class="hljs-built_in">back_inserter</span>(result),
+                   [](<span class="hljs-type">int</span> value) { <span class="hljs-keyword">return</span> <span class="hljs-number">1LL</span> * value * value; });
 
-    for (long long value : result) {
-        cout &lt;&lt; value &lt;&lt; &#39; &#39;;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">long</span> <span class="hljs-type">long</span> value : result) {
+        cout &lt;&lt; value &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span>;
     }
-    cout &lt;&lt; &#39;\n&#39; &lt;&lt; accumulate(result.begin(), result.end(), 0LL) &lt;&lt; &#39;\n&#39;;
-}
-</code></pre>
+    cout &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span> &lt;&lt; <span class="hljs-built_in">accumulate</span>(result.<span class="hljs-built_in">begin</span>(), result.<span class="hljs-built_in">end</span>(), <span class="hljs-number">0LL</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre>
 <table>
 <thead>
 <tr>

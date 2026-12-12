@@ -10,38 +10,36 @@
 <h3>Как найти соседей клетки</h3>
 <p>К номеру строки и столбца прибавляем по очереди четыре пары смещений. Для каждой новой позиции сначала проверяем границы, затем смотрим, свободна ли клетка. Так мы не обратимся за пределы карты. Функции обхода ниже предполагают, что старт и финиш заданы координатами существующих свободных клеток.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;string&gt;
-#include &lt;utility&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;utility&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Grid = vector&lt;string&gt;;
-using Cell = pair&lt;int, int&gt;;
+<span class="hljs-keyword">using</span> Grid = vector&lt;string&gt;;
+<span class="hljs-keyword">using</span> Cell = pair&lt;<span class="hljs-type">int</span>, <span class="hljs-type">int</span>&gt;;
 
-vector&lt;Cell&gt; grid_neighbors(const Grid&amp; grid, Cell cell) {
+<span class="hljs-function">vector&lt;Cell&gt; <span class="hljs-title">grid_neighbors</span><span class="hljs-params">(<span class="hljs-type">const</span> Grid&amp; grid, Cell cell)</span> </span>{
     vector&lt;Cell&gt; neighbors;
-    const Cell shifts[] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-    for (auto [row_offset, col_offset] : shifts) {
-        auto [row, col] = cell;
-        int next_row = row + row_offset, next_col = col + col_offset;
-        if (next_row &gt;= 0 &amp;&amp; next_row &lt; static_cast&lt;int&gt;(grid.size()) &amp;&amp;
-            next_col &gt;= 0 &amp;&amp; next_col &lt; static_cast&lt;int&gt;(grid[next_row].size()) &amp;&amp; grid[next_row][next_col] != &#39;#&#39;) {
-            neighbors.emplace_back(next_row, next_col);
+    <span class="hljs-type">const</span> Cell shifts[] = {{<span class="hljs-number">-1</span>, <span class="hljs-number">0</span>}, {<span class="hljs-number">1</span>, <span class="hljs-number">0</span>}, {<span class="hljs-number">0</span>, <span class="hljs-number">-1</span>}, {<span class="hljs-number">0</span>, <span class="hljs-number">1</span>}};
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> [row_offset, col_offset] : shifts) {
+        <span class="hljs-keyword">auto</span> [row, col] = cell;
+        <span class="hljs-type">int</span> next_row = row + row_offset, next_col = col + col_offset;
+        <span class="hljs-keyword">if</span> (next_row &gt;= <span class="hljs-number">0</span> &amp;&amp; next_row &lt; <span class="hljs-built_in">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(grid.<span class="hljs-built_in">size</span>()) &amp;&amp;
+            next_col &gt;= <span class="hljs-number">0</span> &amp;&amp; next_col &lt; <span class="hljs-built_in">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(grid[next_row].<span class="hljs-built_in">size</span>()) &amp;&amp; grid[next_row][next_col] != <span class="hljs-string">&#x27;#&#x27;</span>) {
+            neighbors.<span class="hljs-built_in">emplace_back</span>(next_row, next_col);
         }
     }
-    return neighbors;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> neighbors;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def grid_neighbors(grid, row, col):
-    for row_offset, col_offset in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">grid_neighbors</span>(<span class="hljs-params">grid, row, col</span>):
+    <span class="hljs-keyword">for</span> row_offset, col_offset <span class="hljs-keyword">in</span> ((-<span class="hljs-number">1</span>, <span class="hljs-number">0</span>), (<span class="hljs-number">1</span>, <span class="hljs-number">0</span>), (<span class="hljs-number">0</span>, -<span class="hljs-number">1</span>), (<span class="hljs-number">0</span>, <span class="hljs-number">1</span>)):
         next_row, next_col = row + row_offset, col + col_offset
-        if 0 &lt;= next_row &lt; len(grid) and 0 &lt;= next_col &lt; len(grid[next_row]) and grid[next_row][next_col] != &quot;#&quot;:
-            yield next_row, next_col
-</code></pre>
+        <span class="hljs-keyword">if</span> <span class="hljs-number">0</span> &lt;= next_row &lt; <span class="hljs-built_in">len</span>(grid) <span class="hljs-keyword">and</span> <span class="hljs-number">0</span> &lt;= next_col &lt; <span class="hljs-built_in">len</span>(grid[next_row]) <span class="hljs-keyword">and</span> grid[next_row][next_col] != <span class="hljs-string">&quot;#&quot;</span>:
+            <span class="hljs-keyword">yield</span> next_row, next_col</code></pre>
 </details>
 
 <h2>Поиск в ширину. Сколько ходов до финиша</h2>
@@ -114,51 +112,49 @@ vector&lt;Cell&gt; grid_neighbors(const Grid&amp; grid, Cell cell) {
 <p>Функция <code>grid_bfs</code> использует <code>grid_neighbors</code> из блока выше. Когда функция извлечёт финиш из очереди, она вернёт длину пути. Вызов <code>grid_bfs(grid, {0, 2}, {2, 2})</code> в C++ для карты выше вернёт 6. Если старт совпадает с финишем, ответ равен 0. Если очередь опустела раньше, пути нет и функция вернёт <code>−1</code>. Для восстановления самого маршрута при добавлении клетки можно запомнить, из какой клетки мы пришли.</p>
 <p>В Python очередь реализована с помощью <code>deque</code>. Удаление первого элемента обычного списка через <code>pop(0)</code> потребовало бы каждый раз сдвигать остальные элементы.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;queue&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;queue&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int grid_bfs(const Grid&amp; grid, Cell start, Cell goal) {
-    vector&lt;vector&lt;int&gt;&gt; distance;
-    for (const auto&amp; row : grid) distance.emplace_back(row.size(), -1);
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">grid_bfs</span><span class="hljs-params">(<span class="hljs-type">const</span> Grid&amp; grid, Cell start, Cell goal)</span> </span>{
+    vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt; distance;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; row : grid) distance.<span class="hljs-built_in">emplace_back</span>(row.<span class="hljs-built_in">size</span>(), <span class="hljs-number">-1</span>);
     queue&lt;Cell&gt; frontier;
-    frontier.push(start);
-    distance[start.first][start.second] = 0;
-    while (!frontier.empty()) {
-        auto cell = frontier.front();
-        frontier.pop();
-        int steps = distance[cell.first][cell.second];
-        if (cell == goal) return steps;
-        for (auto [row, col] : grid_neighbors(grid, cell)) {
-            if (distance[row][col] == -1) {
-                distance[row][col] = steps + 1;
-                frontier.emplace(row, col);
+    frontier.<span class="hljs-built_in">push</span>(start);
+    distance[start.first][start.second] = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">while</span> (!frontier.<span class="hljs-built_in">empty</span>()) {
+        <span class="hljs-keyword">auto</span> cell = frontier.<span class="hljs-built_in">front</span>();
+        frontier.<span class="hljs-built_in">pop</span>();
+        <span class="hljs-type">int</span> steps = distance[cell.first][cell.second];
+        <span class="hljs-keyword">if</span> (cell == goal) <span class="hljs-keyword">return</span> steps;
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> [row, col] : <span class="hljs-built_in">grid_neighbors</span>(grid, cell)) {
+            <span class="hljs-keyword">if</span> (distance[row][col] == <span class="hljs-number">-1</span>) {
+                distance[row][col] = steps + <span class="hljs-number">1</span>;
+                frontier.<span class="hljs-built_in">emplace</span>(row, col);
             }
         }
     }
-    return -1;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> <span class="hljs-number">-1</span>;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">from collections import deque
+<pre><code class="language-python"><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> deque
 
 
-def grid_bfs(grid, start, goal):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">grid_bfs</span>(<span class="hljs-params">grid, start, goal</span>):
     frontier = deque([start])
-    distance = {start: 0}
-    while frontier:
+    distance = {start: <span class="hljs-number">0</span>}
+    <span class="hljs-keyword">while</span> frontier:
         cell = frontier.popleft()
-        if cell == goal:
-            return distance[cell]
+        <span class="hljs-keyword">if</span> cell == goal:
+            <span class="hljs-keyword">return</span> distance[cell]
         row, col = cell
-        for next_cell in grid_neighbors(grid, row, col):
-            if next_cell not in distance:
-                distance[next_cell] = distance[cell] + 1
+        <span class="hljs-keyword">for</span> next_cell <span class="hljs-keyword">in</span> grid_neighbors(grid, row, col):
+            <span class="hljs-keyword">if</span> next_cell <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> distance:
+                distance[next_cell] = distance[cell] + <span class="hljs-number">1</span>
                 frontier.append(next_cell)
-    return -1
-</code></pre>
+    <span class="hljs-keyword">return</span> -<span class="hljs-number">1</span></code></pre>
 </details>
 
 <h2>Поиск в глубину. Сколько клеток достижимо</h2>
@@ -166,42 +162,40 @@ def grid_bfs(grid, start, goal):
 <p>Функция <code>grid_dfs_size</code> тоже использует <code>grid_neighbors</code>. При добавлении клетки помечаем её как посещённую. Когда стек опустеет, каждая достижимая клетка будет учтена ровно один раз. В примере таких клеток семь, включая старт и финиш. Если запоминать предков при первом посещении, полученный путь может оказаться длиннее кратчайшего.</p>
 <p>Оба обхода проверяют не более четырёх соседей каждой обработанной клетки. Для прямоугольной карты высоты <code>h</code> и ширины <code>w</code> время и память составляют <code>O(hw)</code>. Для словарей и множеств Python здесь учтена средняя стоимость обращения.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int grid_dfs_size(const Grid&amp; grid, Cell start) {
-    vector&lt;vector&lt;bool&gt;&gt; visited;
-    for (const auto&amp; row : grid) visited.emplace_back(row.size(), false);
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">grid_dfs_size</span><span class="hljs-params">(<span class="hljs-type">const</span> Grid&amp; grid, Cell start)</span> </span>{
+    vector&lt;vector&lt;<span class="hljs-type">bool</span>&gt;&gt; visited;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; row : grid) visited.<span class="hljs-built_in">emplace_back</span>(row.<span class="hljs-built_in">size</span>(), <span class="hljs-literal">false</span>);
     vector&lt;Cell&gt; stack{start};
-    visited[start.first][start.second] = true;
-    int count = 0;
-    while (!stack.empty()) {
-        auto cell = stack.back();
-        stack.pop_back();
+    visited[start.first][start.second] = <span class="hljs-literal">true</span>;
+    <span class="hljs-type">int</span> count = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">while</span> (!stack.<span class="hljs-built_in">empty</span>()) {
+        <span class="hljs-keyword">auto</span> cell = stack.<span class="hljs-built_in">back</span>();
+        stack.<span class="hljs-built_in">pop_back</span>();
         ++count;
-        for (auto [row, col] : grid_neighbors(grid, cell)) {
-            if (!visited[row][col]) {
-                visited[row][col] = true;
-                stack.emplace_back(row, col);
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> [row, col] : <span class="hljs-built_in">grid_neighbors</span>(grid, cell)) {
+            <span class="hljs-keyword">if</span> (!visited[row][col]) {
+                visited[row][col] = <span class="hljs-literal">true</span>;
+                stack.<span class="hljs-built_in">emplace_back</span>(row, col);
             }
         }
     }
-    return count;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> count;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def grid_dfs_size(grid, start):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">grid_dfs_size</span>(<span class="hljs-params">grid, start</span>):
     stack = [start]
     visited = {start}
-    while stack:
+    <span class="hljs-keyword">while</span> stack:
         row, col = stack.pop()
-        for next_cell in grid_neighbors(grid, row, col):
-            if next_cell not in visited:
+        <span class="hljs-keyword">for</span> next_cell <span class="hljs-keyword">in</span> grid_neighbors(grid, row, col):
+            <span class="hljs-keyword">if</span> next_cell <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> visited:
                 visited.add(next_cell)
                 stack.append(next_cell)
-    return len(visited)
-</code></pre>
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(visited)</code></pre>
 </details>
 
 <hr>

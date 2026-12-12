@@ -66,41 +66,36 @@
 <p>Функция <code>pair_sorted({1, 2, 4, 8}, 6)</code> вернёт <code>true</code>. Для цели 7 она вернёт <code>false</code>. В C++ сумма двух проверяемых чисел должна помещаться в <code>long long</code>.</p>
 <p>Если индексы встретились, осталась одна позиция и составить пару уже нельзя. Каждый шаг сдвигает одну границу внутрь, поэтому время поиска составляет <code>O(n)</code>, дополнительная память — <code>O(1)</code>. Если массив сначала приходится сортировать, общее время возрастает до <code>O(n log n)</code>.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Int = long long;
-using Numbers = vector&lt;Int&gt;;
-
-bool pair_sorted(const Numbers&amp; values, Int target) {
-    if (values.size() &lt; 2) return false;
-    size_t left = 0, right = values.size() - 1;
-    while (left &lt; right) {
-        Int current_sum = values[left] + values[right];
-        if (current_sum == target) return true;
-        if (current_sum &lt; target) ++left;
-        else --right;
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">pair_sorted</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; values, <span class="hljs-type">long</span> <span class="hljs-type">long</span> target)</span> </span>{
+    <span class="hljs-keyword">if</span> (values.<span class="hljs-built_in">size</span>() &lt; <span class="hljs-number">2</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    <span class="hljs-type">size_t</span> left = <span class="hljs-number">0</span>, right = values.<span class="hljs-built_in">size</span>() - <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">while</span> (left &lt; right) {
+        <span class="hljs-type">long</span> <span class="hljs-type">long</span> current_sum = values[left] + values[right];
+        <span class="hljs-keyword">if</span> (current_sum == target) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+        <span class="hljs-keyword">if</span> (current_sum &lt; target) ++left;
+        <span class="hljs-keyword">else</span> --right;
     }
-    return false;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def pair_sorted(values, target):
-    left, right = 0, len(values) - 1
-    while left &lt; right:
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">pair_sorted</span>(<span class="hljs-params">values, target</span>):
+    left, right = <span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(values) - <span class="hljs-number">1</span>
+    <span class="hljs-keyword">while</span> left &lt; right:
         current_sum = values[left] + values[right]
-        if current_sum == target:
-            return True
-        if current_sum &lt; target:
-            left += 1
-        else:
-            right -= 1
-    return False
-</code></pre>
+        <span class="hljs-keyword">if</span> current_sum == target:
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span>
+        <span class="hljs-keyword">if</span> current_sum &lt; target:
+            left += <span class="hljs-number">1</span>
+        <span class="hljs-keyword">else</span>:
+            right -= <span class="hljs-number">1</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span></code></pre>
 </details>
 
 <h2>Как найти самый длинный участок с ограниченной суммой</h2>
@@ -150,42 +145,37 @@ bool pair_sorted(const Numbers&amp; values, Int target) {
 <p>Каждый элемент добавляем один раз и удаляем не более одного раза. Поэтому два вложенных цикла вместе занимают <code>O(n)</code> времени и используют <code>O(1)</code> дополнительной памяти.</p>
 <p>С отрицательными числами это рассуждение перестаёт работать. В массиве <code>[4, −2]</code> при пределе 3 алгоритм сразу удалил бы четвёрку, хотя сумма всего массива равна 2.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;cstddef&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Int = long long;
-using Numbers = vector&lt;Int&gt;;
-
-size_t longest_at_most(const Numbers&amp; values, Int limit) {
-    size_t left = 0, best_length = 0;
-    Int current_sum = 0;
-    for (size_t right = 0; right &lt; values.size(); ++right) {
+<span class="hljs-function"><span class="hljs-type">size_t</span> <span class="hljs-title">longest_at_most</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; values, <span class="hljs-type">long</span> <span class="hljs-type">long</span> limit)</span> </span>{
+    <span class="hljs-type">size_t</span> left = <span class="hljs-number">0</span>, best_length = <span class="hljs-number">0</span>;
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> current_sum = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> right = <span class="hljs-number">0</span>; right &lt; values.<span class="hljs-built_in">size</span>(); ++right) {
         current_sum += values[right];
-        while (current_sum &gt; limit) {
+        <span class="hljs-keyword">while</span> (current_sum &gt; limit) {
             current_sum -= values[left];
             ++left;
         }
-        best_length = max(best_length, (right + 1) - left);
+        best_length = <span class="hljs-built_in">max</span>(best_length, (right + <span class="hljs-number">1</span>) - left);
     }
-    return best_length;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> best_length;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def longest_at_most(values, limit):
-    left = current_sum = best_length = 0
-    for right, value in enumerate(values):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">longest_at_most</span>(<span class="hljs-params">values, limit</span>):
+    left = current_sum = best_length = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> right, value <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(values):
         current_sum += value
-        while current_sum &gt; limit:
+        <span class="hljs-keyword">while</span> current_sum &gt; limit:
             current_sum -= values[left]
-            left += 1
-        best_length = max(best_length, right - left + 1)
-    return best_length
-</code></pre>
+            left += <span class="hljs-number">1</span>
+        best_length = <span class="hljs-built_in">max</span>(best_length, right - left + <span class="hljs-number">1</span>)
+    <span class="hljs-keyword">return</span> best_length</code></pre>
 </details>
 
 <hr>

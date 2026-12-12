@@ -45,10 +45,7 @@
 
 using namespace std;
 
-using Int = long long;
-using Numbers = vector<Int>;
-
-bool pair_brute(const Numbers& values, Int target) {
+bool pair_brute(const vector<long long>& values, long long target) {
     for (size_t first_index = 0; first_index < values.size(); ++first_index) {
         for (size_t second_index = first_index + 1; second_index < values.size(); ++second_index) {
             if (values[first_index] + values[second_index] == target) return true;

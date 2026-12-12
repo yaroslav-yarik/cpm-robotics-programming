@@ -99,33 +99,28 @@
 <p>Для первого индекса есть <code>n − 1</code> возможных партнёров, для второго — <code>n − 2</code>, для последнего — ни одного. При <code>n</code> элементах всего <code>n(n − 1)/2</code> пар. В худшем случае проверим их все. Поэтому время в худшем случае составляет <code>O(n²)</code>, дополнительная память — <code>O(1)</code>. При небольших входных данных такой перебор удобно использовать для проверки более быстрого решения.</p>
 <p>В примерах справочника нумерация начинается с нуля. Запись <code>[l, r)</code> включает индекс <code>l</code> и исключает <code>r</code>. Для сумм в C++ используем <code>long long</code>. При решении задачи проверь по ограничениям, помещаются ли в этот тип промежуточные результаты.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Int = long long;
-using Numbers = vector&lt;Int&gt;;
-
-bool pair_brute(const Numbers&amp; values, Int target) {
-    for (size_t first_index = 0; first_index &lt; values.size(); ++first_index) {
-        for (size_t second_index = first_index + 1; second_index &lt; values.size(); ++second_index) {
-            if (values[first_index] + values[second_index] == target) return true;
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">pair_brute</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; values, <span class="hljs-type">long</span> <span class="hljs-type">long</span> target)</span> </span>{
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> first_index = <span class="hljs-number">0</span>; first_index &lt; values.<span class="hljs-built_in">size</span>(); ++first_index) {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> second_index = first_index + <span class="hljs-number">1</span>; second_index &lt; values.<span class="hljs-built_in">size</span>(); ++second_index) {
+            <span class="hljs-keyword">if</span> (values[first_index] + values[second_index] == target) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
         }
     }
-    return false;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def pair_brute(values, target):
-    for first_index in range(len(values)):
-        for second_index in range(first_index + 1, len(values)):
-            if values[first_index] + values[second_index] == target:
-                return True
-    return False
-</code></pre>
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">pair_brute</span>(<span class="hljs-params">values, target</span>):
+    <span class="hljs-keyword">for</span> first_index <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(values)):
+        <span class="hljs-keyword">for</span> second_index <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(first_index + <span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(values)):
+            <span class="hljs-keyword">if</span> values[first_index] + values[second_index] == target:
+                <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span></code></pre>
 </details>
 
 <hr>

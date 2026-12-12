@@ -2,7 +2,23 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { marked } from 'marked';
+import { marked, Renderer } from 'marked';
+import hljs from 'highlight.js/lib/core';
+import cpp from 'highlight.js/lib/languages/cpp';
+import python from 'highlight.js/lib/languages/python';
+
+hljs.registerLanguage('cpp', cpp);
+hljs.registerLanguage('python', python);
+
+const renderer = new Renderer();
+renderer.code = function (block) {
+  const language = block.lang;
+  if (language !== 'cpp' && language !== 'python') {
+    return Renderer.prototype.code.call(this, block);
+  }
+  const highlighted = hljs.highlight(block.text, { language }).value;
+  return '<pre><code class="language-' + language + '">' + highlighted + '</code></pre>\n';
+};
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = join(root, 'notes/cpp-algorithms');
@@ -34,7 +50,7 @@ function build(relative, group) {
     .replace(/^\[Читать на сайте с интерактивами\]\([^\n]+\)\.\n\n/m, '')
     .replace(/^\[(Оглавление|Справочник)\]\(\.\.\/README\.md\) [·›] [^\n]+\n\n/m, '');
   const title = /^# (.+)$/m.exec(markdown)[1];
-  let body = marked.parse(markdown, { gfm: true }).replace(/href="([^":#?]+)\.md(#[^"]*)?"/g,
+  let body = marked.parse(markdown, { gfm: true, renderer }).replace(/href="([^":#?]+)\.md(#[^"]*)?"/g,
     (_, path, anchor = '') => 'href="' + path.replace(/(^|\/)README$/, '$1index') + '.html' + anchor + '"');
   // Keep the overview visible and let readers enlarge dense labels without leaving the chapter.
   body = body.replace(/<p>(<img [^>]+>)<\/p>/g, (_, image) =>

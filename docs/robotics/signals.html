@@ -35,38 +35,36 @@
 <p>Функция возвращает тройки <code>(начало, конец, значение)</code>. На этом примере получатся <code>(0, 2, 4)</code>, <code>(2, 4, 9)</code> и <code>(4, 5, 4)</code>.</p>
 <p>Индекс <code>start</code> отмечает начало текущей серии. Как только значение изменилось, записываем готовую серию и переносим <code>start</code>. Последнюю серию записываем, когда <code>end</code> доходит до длины массива. Условие проверяет конец первым, и тогда <code>or</code> в Python и <code>||</code> в C++ пропускают чтение <code>values[end]</code>.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;tuple&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;tuple&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Run = tuple&lt;size_t, size_t, int&gt;;
+<span class="hljs-keyword">using</span> Run = tuple&lt;<span class="hljs-type">size_t</span>, <span class="hljs-type">size_t</span>, <span class="hljs-type">int</span>&gt;;
 
-vector&lt;Run&gt; runs(const vector&lt;int&gt;&amp; values) {
+<span class="hljs-function">vector&lt;Run&gt; <span class="hljs-title">runs</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">int</span>&gt;&amp; values)</span> </span>{
     vector&lt;Run&gt; result;
-    size_t start = 0;
-    for (size_t end = 1; end &lt;= values.size(); ++end) {
-        if (end == values.size() || values[end] != values[start]) {
-            result.emplace_back(start, end, values[start]);
+    <span class="hljs-type">size_t</span> start = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> end = <span class="hljs-number">1</span>; end &lt;= values.<span class="hljs-built_in">size</span>(); ++end) {
+        <span class="hljs-keyword">if</span> (end == values.<span class="hljs-built_in">size</span>() || values[end] != values[start]) {
+            result.<span class="hljs-built_in">emplace_back</span>(start, end, values[start]);
             start = end;
         }
     }
-    return result;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> result;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def runs(values):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">runs</span>(<span class="hljs-params">values</span>):
     result = []
-    start = 0
-    for end in range(1, len(values) + 1):
-        if end == len(values) or values[end] != values[start]:
+    start = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> end <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(values) + <span class="hljs-number">1</span>):
+        <span class="hljs-keyword">if</span> end == <span class="hljs-built_in">len</span>(values) <span class="hljs-keyword">or</span> values[end] != values[start]:
             result.append((start, end, values[start]))
             start = end
-    return result
-</code></pre>
+    <span class="hljs-keyword">return</span> result</code></pre>
 </details>
 
 <p><strong>Если ищем импульс выше порога.</strong> Для ряда <code>4, 8, 9, 4</code> и порога <code>6</code> сравнения <code>x &gt; 6</code> дадут <code>ложь, истина, истина, ложь</code>. Так числа <code>8</code> и <code>9</code> попадут в один импульс <code>[1, 3)</code>. Если в задаче нужен фон с обеих сторон, проверь отдельно импульсы у краёв записи.</p>
@@ -74,47 +72,45 @@ vector&lt;Run&gt; runs(const vector&lt;int&gt;&amp; values) {
 <h2>Подтверждение устойчивого сигнала</h2>
 <p>При нажатии контакты механической кнопки могут несколько раз замкнуться и разомкнуться. Это называют дребезгом. Чтобы одно нажатие не превратилось в несколько, программа ждёт подтверждения нового уровня. В дискретной модели ниже новый уровень подтверждается после <code>required_samples</code> одинаковых отсчётов подряд. Длина серии при смене входного уровня снова становится равной одному. Начальное подтверждённое состояние равно 0, а <code>required_samples &gt; 0</code>.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-vector&lt;int&gt; stable_levels(const vector&lt;int&gt;&amp; samples,
-                          size_t required_samples) {
-    int confirmed_level = 0;
-    int candidate_level = 0;
-    size_t streak_length = 0;
-    vector&lt;int&gt; result;
-    for (int value : samples) {
-        if (value != candidate_level) {
+<span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">stable_levels</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">int</span>&gt;&amp; samples,
+                          <span class="hljs-type">size_t</span> required_samples)</span> </span>{
+    <span class="hljs-type">int</span> confirmed_level = <span class="hljs-number">0</span>;
+    <span class="hljs-type">int</span> candidate_level = <span class="hljs-number">0</span>;
+    <span class="hljs-type">size_t</span> streak_length = <span class="hljs-number">0</span>;
+    vector&lt;<span class="hljs-type">int</span>&gt; result;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> value : samples) {
+        <span class="hljs-keyword">if</span> (value != candidate_level) {
             candidate_level = value;
-            streak_length = 0;
+            streak_length = <span class="hljs-number">0</span>;
         }
         ++streak_length;
-        if (streak_length == required_samples) {
+        <span class="hljs-keyword">if</span> (streak_length == required_samples) {
             confirmed_level = candidate_level;
         }
-        result.push_back(confirmed_level);
+        result.<span class="hljs-built_in">push_back</span>(confirmed_level);
     }
-    return result;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> result;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def stable_levels(samples, required_samples):
-    confirmed_level = candidate_level = 0
-    streak_length = 0
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">stable_levels</span>(<span class="hljs-params">samples, required_samples</span>):
+    confirmed_level = candidate_level = <span class="hljs-number">0</span>
+    streak_length = <span class="hljs-number">0</span>
     result = []
-    for value in samples:
-        if value != candidate_level:
-            candidate_level, streak_length = value, 0
-        streak_length += 1
-        if streak_length == required_samples:
+    <span class="hljs-keyword">for</span> value <span class="hljs-keyword">in</span> samples:
+        <span class="hljs-keyword">if</span> value != candidate_level:
+            candidate_level, streak_length = value, <span class="hljs-number">0</span>
+        streak_length += <span class="hljs-number">1</span>
+        <span class="hljs-keyword">if</span> streak_length == required_samples:
             confirmed_level = candidate_level
         result.append(confirmed_level)
-    return result
-</code></pre>
+    <span class="hljs-keyword">return</span> result</code></pre>
 </details>
 
 <details class="chapter-diagram"><summary><img src="../assets/io/debounce.svg" alt="Показания кнопки 1, 0, 1, 1 и результат фильтра 0, 0, 0, 1."><span class="enlarge">Увеличить схему</span><span class="collapse">Свернуть схему</span></summary><div class="diagram-scroll" tabindex="0" role="region" aria-label="Увеличенная схема с прокруткой"><img src="../assets/io/debounce.svg" alt="Показания кнопки 1, 0, 1, 1 и результат фильтра 0, 0, 0, 1."></div></details>
@@ -236,41 +232,39 @@ vector&lt;int&gt; stable_levels(const vector&lt;int&gt;&amp; samples,
 </tbody></table>
 <p>Функции возвращают пары <code>(порог, количество)</code>. Сортируем вход. При встрече новой группы одинаковых значений все элементы от начала группы до конца массива проходят порог. Из этих сведений можно построить оценку по своему критерию. Предполагаем, что <code>max(values) + 1</code> помещается в знаковый 64-битный тип.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;cstddef&gt;
-#include &lt;utility&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;utility&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-vector&lt;pair&lt;long long, size_t&gt;&gt;
-threshold_counts(vector&lt;long long&gt; ordered) {
-    sort(ordered.begin(), ordered.end());
-    vector&lt;pair&lt;long long, size_t&gt;&gt; result;
-    for (size_t index = 0; index &lt; ordered.size(); ++index) {
-        if (index == 0 || ordered[index] != ordered[index - 1]) {
-            result.emplace_back(ordered[index], ordered.size() - index);
+vector&lt;pair&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>, <span class="hljs-type">size_t</span>&gt;&gt;
+<span class="hljs-built_in">threshold_counts</span>(vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt; ordered) {
+    <span class="hljs-built_in">sort</span>(ordered.<span class="hljs-built_in">begin</span>(), ordered.<span class="hljs-built_in">end</span>());
+    vector&lt;pair&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>, <span class="hljs-type">size_t</span>&gt;&gt; result;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> index = <span class="hljs-number">0</span>; index &lt; ordered.<span class="hljs-built_in">size</span>(); ++index) {
+        <span class="hljs-keyword">if</span> (index == <span class="hljs-number">0</span> || ordered[index] != ordered[index - <span class="hljs-number">1</span>]) {
+            result.<span class="hljs-built_in">emplace_back</span>(ordered[index], ordered.<span class="hljs-built_in">size</span>() - index);
         }
     }
-    if (!ordered.empty()) {
-        result.emplace_back(ordered.back() + 1, 0);
+    <span class="hljs-keyword">if</span> (!ordered.<span class="hljs-built_in">empty</span>()) {
+        result.<span class="hljs-built_in">emplace_back</span>(ordered.<span class="hljs-built_in">back</span>() + <span class="hljs-number">1</span>, <span class="hljs-number">0</span>);
     }
-    return result;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> result;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def threshold_counts(values):
-    ordered = sorted(values)
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">threshold_counts</span>(<span class="hljs-params">values</span>):
+    ordered = <span class="hljs-built_in">sorted</span>(values)
     result = []
-    for index, threshold in enumerate(ordered):
-        if index == 0 or threshold != ordered[index - 1]:
-            result.append((threshold, len(ordered) - index))
-    if ordered:
-        result.append((ordered[-1] + 1, 0))
-    return result
-</code></pre>
+    <span class="hljs-keyword">for</span> index, threshold <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(ordered):
+        <span class="hljs-keyword">if</span> index == <span class="hljs-number">0</span> <span class="hljs-keyword">or</span> threshold != ordered[index - <span class="hljs-number">1</span>]:
+            result.append((threshold, <span class="hljs-built_in">len</span>(ordered) - index))
+    <span class="hljs-keyword">if</span> ordered:
+        result.append((ordered[-<span class="hljs-number">1</span>] + <span class="hljs-number">1</span>, <span class="hljs-number">0</span>))
+    <span class="hljs-keyword">return</span> result</code></pre>
 </details>
 
 <p>Для пустого массива возвращаем пустой список пар. Для непустого массива сортировка и проход требуют <code>O(n log n)</code> времени при <code>n ≥ 2</code>. Когда порог ограничен заданными границами или при совпадении оценок нужен конкретный порог, отдельно выясни, какой представитель допустим в каждом промежутке.</p>

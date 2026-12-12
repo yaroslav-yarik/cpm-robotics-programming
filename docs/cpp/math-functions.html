@@ -84,21 +84,20 @@
 </div>
 
 <p>Преобразование <code>static_cast&lt;int&gt;(value)</code> тоже отбрасывает дробную часть. Пользуйся им, когда получающееся целое помещается в <code>int</code>. Для деления с округлением вверх, например при подсчёте коробок, можно остаться в целых числах. Если <code>items &gt;= 0</code> и <code>capacity &gt; 0</code>, формула <code>items / capacity + (items % capacity != 0)</code> добавляет коробку для остатка.</p>
-<pre><code class="language-cpp">#include &lt;cmath&gt;
-#include &lt;iostream&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cmath&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    double offset = -2.7;
-    cout &lt;&lt; floor(offset) &lt;&lt; &#39; &#39; &lt;&lt; ceil(offset) &lt;&lt; &#39; &#39; &lt;&lt; round(offset) &lt;&lt; &#39;\n&#39;;
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">double</span> offset = <span class="hljs-number">-2.7</span>;
+    cout &lt;&lt; <span class="hljs-built_in">floor</span>(offset) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; <span class="hljs-built_in">ceil</span>(offset) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; <span class="hljs-built_in">round</span>(offset) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
 
-    int items = 17;
-    int capacity = 5;
-    int boxes = items / capacity + (items % capacity != 0);
-    cout &lt;&lt; boxes &lt;&lt; &#39;\n&#39;;
-}
-</code></pre>
+    <span class="hljs-type">int</span> items = <span class="hljs-number">17</span>;
+    <span class="hljs-type">int</span> capacity = <span class="hljs-number">5</span>;
+    <span class="hljs-type">int</span> boxes = items / capacity + (items % capacity != <span class="hljs-number">0</span>);
+    cout &lt;&lt; boxes &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre>
 <p>В первой строке программа напечатает <code>-3 -2 -3</code>. Во второй будет <code>4</code>, потому что три полные коробки вмещают 15 предметов, а для двух оставшихся нужна ещё одна.</p>
 <h2>Корни, степени и логарифмы</h2>
 <table>
@@ -144,20 +143,19 @@ int main() {
 <p>При работе с целыми числами удобно вычислять квадрат как <code>1LL * value * value</code>, если результат помещается в <code>long long</code>. Первый множитель переводит вычисление в этот тип ещё до умножения. Для целой степени с точным результатом используй умножение в подходящем целочисленном типе с учётом его диапазона. <code>pow</code> возвращает вещественное значение, поэтому преобразование результата в целое может потерять точность. У целочисленного <code>abs</code> модуль самого маленького числа знакового типа тоже может выходить за диапазон результата.</p>
 <h3>Пример. Сколько раз можно разделить отрезок пополам</h3>
 <p>Вдоль прямой отмечено 64 одинаковых деления. Сколько раз можно делить длину пополам, чтобы осталась одна доля? Поскольку <code>2⁶ = 64</code>, получаем 6: <code>64 → 32 → 16 → 8 → 4 → 2 → 1</code>.</p>
-<pre><code class="language-cpp">#include &lt;cmath&gt;
-#include &lt;iomanip&gt;
-#include &lt;iostream&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cmath&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iomanip&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    double divisions = 64.0;
-    cout &lt;&lt; fixed &lt;&lt; setprecision(3);
-    cout &lt;&lt; log2(divisions) &lt;&lt; &#39;\n&#39;;
-    cout &lt;&lt; log2(12.0) &lt;&lt; &#39;\n&#39;;
-    cout &lt;&lt; sqrt(divisions) &lt;&lt; &#39;\n&#39;;
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">double</span> divisions = <span class="hljs-number">64.0</span>;
+    cout &lt;&lt; fixed &lt;&lt; <span class="hljs-built_in">setprecision</span>(<span class="hljs-number">3</span>);
+    cout &lt;&lt; <span class="hljs-built_in">log2</span>(divisions) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    cout &lt;&lt; <span class="hljs-built_in">log2</span>(<span class="hljs-number">12.0</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    cout &lt;&lt; <span class="hljs-built_in">sqrt</span>(divisions) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre>
 <p><code>fixed</code> вместе с <code>setprecision(3)</code> задаёт три знака после точки при выводе. Программа напечатает <code>6.000</code>, <code>3.585</code> и <code>8.000</code> на отдельных строках. Формат вывода влияет только на напечатанную запись.</p>
 <hr>
 <p><a href="bits-and-bitset.html">← Биты и маски</a> · <a href="angles-and-coordinates.html">→ Углы и координаты</a></p>

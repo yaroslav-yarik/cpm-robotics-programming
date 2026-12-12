@@ -7,7 +7,7 @@
     .search-board li { border:1px solid #a2b1c4; background:#e9eef4; color:#192c43; border-radius:.45rem; padding:.5rem .08rem; text-align:center; }
     .search-board small,.search-board strong,.search-board span { display:block; }
     .search-board strong { font:700 clamp(1.4rem,4vw,2.2rem)/1.4 monospace; }
-    .search-board span { min-height:1.4em; font:.875rem/1.4 monospace; }
+    .search-board span { min-height:1.4em; font:.82rem/1.4 monospace; overflow-wrap:anywhere; }
     .search-board .active { background:white; border-color:#50748b; }
     .search-board .mid { background:#ffdf8e; border:2px solid #835400; }
     .search-board .answer { background:#c4ecdb; border:2px solid #196344; }
@@ -18,8 +18,8 @@
     #history li { margin:.4rem 0; }
     [hidden] { display:none !important; }
   </style>
-<h3>Двоичный поиск</h3>
-  <p>Найди индекс первого числа, которое больше или равно цели. Если цель равна 3, подойдут обе тройки. Ответом будет индекс первой из них. Если не подходит ни один элемент, ответом будет длина массива.</p>
+<h3>Теперь выбери границу сам</h3>
+  <p>Сначала найди первую тройку. Затем попробуй цели 4 и 8. Сравни, где остановятся границы.</p>
   <div class="search-controls">
     <label for="goal">Цель</label>
     <select id="goal">
@@ -29,7 +29,7 @@
   </div>
   <section aria-labelledby="question">
     <h4 id="question">Какую границу передвинуть?</h4>
-    <p>Проверяем индексы от <code>l</code> включительно до <code>r</code> исключительно. <code>mid</code> — индекс середины. Крайняя правая пунктирная клетка обозначает конец массива.</p>
+    <p>Проверяем индексы от <code>left</code> включительно до <code>right</code> исключительно. <code>mid</code> — индекс середины. Крайняя правая пунктирная клетка обозначает конец массива.</p>
     <ol class="search-board" id="array" aria-label="Массив и положение границ"></ol>
     <p id="current" aria-live="polite"></p>
     <div class="search-choices" id="choices">
@@ -64,7 +64,7 @@ function render() {
     const marks = document.createElement("span");
     index.textContent = "i = " + i;
     value.textContent = i === values.length ? "∅" : values[i];
-    marks.textContent = [i === left && "l", i === right && "r", !done && i === mid && "mid"].filter(Boolean).join(" ");
+    marks.textContent = [i === left && "left", i === right && "right", !done && i === mid && "mid"].filter(Boolean).join(" ");
     if (i === values.length) cell.classList.add("sentinel");
     if (i >= left && i < right) cell.classList.add("active");
     if (!done && i === mid) cell.classList.add("mid");
@@ -77,11 +77,11 @@ function render() {
     const explanation = left === values.length
       ? "Все четыре числа меньше цели. Ответ 4 — позиция за последним элементом."
       : "Первое число, которое подходит для цели " + goal + ", — " + values[left] + " на позиции " + left + ".";
-    byId("current").textContent = "Границы встретились: l = r = " + left + ". " + explanation;
+    byId("current").textContent = "Границы встретились: left = right = " + left + ". " + explanation;
   } else {
     byId("current").textContent = "Проверяем [" + left + ", " + right + "). Середина mid = " + mid + ", число values[mid] = " + values[mid] + ". Цель — " + goal + ".";
-    byId("left").textContent = "l = mid + 1 = " + (mid + 1);
-    byId("right").textContent = "r = mid = " + mid;
+    byId("left").textContent = "left = mid + 1 = " + (mid + 1);
+    byId("right").textContent = "right = mid = " + mid;
   }
 }
 function move(side) {

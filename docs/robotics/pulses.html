@@ -53,51 +53,49 @@
 <p>Пропускаем нули. На первой единице запоминаем начало и идём до следующего нуля или конца строки. Разность индексов даёт длину. Сначала проверяем обе границы, затем длительность. Иначе последняя одинокая единица незаметно превратится в точку.</p>
 <p>Для входа <code>011001110</code> получим <code>.-</code>. Для <code>1100111</code> получим <code>??</code>. По условию на входе только символы <code>0</code> и <code>1</code>.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;string&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-string decode_pulses(const string&amp; levels) {
+<span class="hljs-function">string <span class="hljs-title">decode_pulses</span><span class="hljs-params">(<span class="hljs-type">const</span> string&amp; levels)</span> </span>{
     string message;
-    size_t pos = 0;
-    while (pos &lt; levels.size()) {
-        if (levels[pos] == &#39;0&#39;) {
+    <span class="hljs-type">size_t</span> pos = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">while</span> (pos &lt; levels.<span class="hljs-built_in">size</span>()) {
+        <span class="hljs-keyword">if</span> (levels[pos] == <span class="hljs-string">&#x27;0&#x27;</span>) {
             ++pos;
-            continue;
+            <span class="hljs-keyword">continue</span>;
         }
-        size_t start = pos;
-        while (pos &lt; levels.size() &amp;&amp; levels[pos] == &#39;1&#39;) ++pos;
-        size_t width = pos - start;
-        if (start == 0 || pos == levels.size() || width &gt; 4) {
-            message += &#39;?&#39;;
-        } else {
-            message += width &lt;= 2 ? &#39;.&#39; : &#39;-&#39;;
+        <span class="hljs-type">size_t</span> start = pos;
+        <span class="hljs-keyword">while</span> (pos &lt; levels.<span class="hljs-built_in">size</span>() &amp;&amp; levels[pos] == <span class="hljs-string">&#x27;1&#x27;</span>) ++pos;
+        <span class="hljs-type">size_t</span> width = pos - start;
+        <span class="hljs-keyword">if</span> (start == <span class="hljs-number">0</span> || pos == levels.<span class="hljs-built_in">size</span>() || width &gt; <span class="hljs-number">4</span>) {
+            message += <span class="hljs-string">&#x27;?&#x27;</span>;
+        } <span class="hljs-keyword">else</span> {
+            message += width &lt;= <span class="hljs-number">2</span> ? <span class="hljs-string">&#x27;.&#x27;</span> : <span class="hljs-string">&#x27;-&#x27;</span>;
         }
     }
-    return message;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> message;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def decode_pulses(levels):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">decode_pulses</span>(<span class="hljs-params">levels</span>):
     message = []
-    pos = 0
-    while pos &lt; len(levels):
-        if levels[pos] == &#39;0&#39;:
-            pos += 1
-            continue
+    pos = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">while</span> pos &lt; <span class="hljs-built_in">len</span>(levels):
+        <span class="hljs-keyword">if</span> levels[pos] == <span class="hljs-string">&#x27;0&#x27;</span>:
+            pos += <span class="hljs-number">1</span>
+            <span class="hljs-keyword">continue</span>
         start = pos
-        while pos &lt; len(levels) and levels[pos] == &#39;1&#39;:
-            pos += 1
+        <span class="hljs-keyword">while</span> pos &lt; <span class="hljs-built_in">len</span>(levels) <span class="hljs-keyword">and</span> levels[pos] == <span class="hljs-string">&#x27;1&#x27;</span>:
+            pos += <span class="hljs-number">1</span>
         width = pos - start
-        if start == 0 or pos == len(levels) or width &gt; 4:
-            message.append(&#39;?&#39;)
-        else:
-            message.append(&#39;.&#39; if width &lt;= 2 else &#39;-&#39;)
-    return &#39;&#39;.join(message)
-</code></pre>
+        <span class="hljs-keyword">if</span> start == <span class="hljs-number">0</span> <span class="hljs-keyword">or</span> pos == <span class="hljs-built_in">len</span>(levels) <span class="hljs-keyword">or</span> width &gt; <span class="hljs-number">4</span>:
+            message.append(<span class="hljs-string">&#x27;?&#x27;</span>)
+        <span class="hljs-keyword">else</span>:
+            message.append(<span class="hljs-string">&#x27;.&#x27;</span> <span class="hljs-keyword">if</span> width &lt;= <span class="hljs-number">2</span> <span class="hljs-keyword">else</span> <span class="hljs-string">&#x27;-&#x27;</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&#x27;&#x27;</span>.join(message)</code></pre>
 </details>
 
 <p>Каждая единица входит ровно в одну максимальную серию. Указатель <code>pos</code> только растёт, поэтому время равно <code>O(n)</code>. Для <code>k</code> вспышек храним <code>O(k)</code> символов. Если вся запись состоит из нулей, ответ — пустая строка.</p>

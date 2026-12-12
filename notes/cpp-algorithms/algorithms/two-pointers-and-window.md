@@ -32,14 +32,11 @@
 
 using namespace std;
 
-using Int = long long;
-using Numbers = vector<Int>;
-
-bool pair_sorted(const Numbers& values, Int target) {
+bool pair_sorted(const vector<long long>& values, long long target) {
     if (values.size() < 2) return false;
     size_t left = 0, right = values.size() - 1;
     while (left < right) {
-        Int current_sum = values[left] + values[right];
+        long long current_sum = values[left] + values[right];
         if (current_sum == target) return true;
         if (current_sum < target) ++left;
         else --right;
@@ -96,12 +93,9 @@ def pair_sorted(values, target):
 
 using namespace std;
 
-using Int = long long;
-using Numbers = vector<Int>;
-
-size_t longest_at_most(const Numbers& values, Int limit) {
+size_t longest_at_most(const vector<long long>& values, long long limit) {
     size_t left = 0, best_length = 0;
-    Int current_sum = 0;
+    long long current_sum = 0;
     for (size_t right = 0; right < values.size(); ++right) {
         current_sum += values[right];
         while (current_sum > limit) {

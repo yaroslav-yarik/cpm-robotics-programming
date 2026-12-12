@@ -32,16 +32,13 @@
 
 using namespace std;
 
-using Int = long long;
-using Numbers = vector<Int>;
-
-Numbers prefix_sums(const Numbers& values) {
-    Numbers prefix{0};
-    for (Int value : values) prefix.push_back(prefix.back() + value);
+vector<long long> prefix_sums(const vector<long long>& values) {
+    vector<long long> prefix{0};
+    for (long long value : values) prefix.push_back(prefix.back() + value);
     return prefix;
 }
 
-Int range_sum(const Numbers& prefix, size_t left, size_t right) {
+long long range_sum(const vector<long long>& prefix, size_t left, size_t right) {
     return prefix[right] - prefix[left];
 }
 ```
@@ -92,15 +89,13 @@ def range_sum(prefix, left, right):
 
 using namespace std;
 
-using Int = long long;
-using Numbers = vector<Int>;
-using Matrix = vector<Numbers>;
+using Matrix = vector<vector<long long>>;
 
 Matrix rectangle_prefix(const Matrix& values) {
     size_t rows = values.size(), column_count = values.empty() ? 0 : values[0].size();
-    Matrix prefix(rows + 1, Numbers(column_count + 1));
+    Matrix prefix(rows + 1, vector<long long>(column_count + 1));
     for (size_t row = 0; row < rows; ++row) {
-        Int row_sum = 0;
+        long long row_sum = 0;
         for (size_t col = 0; col < column_count; ++col) {
             row_sum += values[row][col];
             prefix[row + 1][col + 1] = prefix[row][col + 1] + row_sum;
@@ -109,10 +104,10 @@ Matrix rectangle_prefix(const Matrix& values) {
     return prefix;
 }
 
-Int rectangle_sum(const Matrix& prefix, size_t top, size_t left,
+long long rectangle_sum(const Matrix& prefix, size_t top, size_t left,
                   size_t bottom, size_t right) {
-    Int through_right = prefix[bottom][right] - prefix[top][right];
-    Int before_left = prefix[bottom][left] - prefix[top][left];
+    long long through_right = prefix[bottom][right] - prefix[top][right];
+    long long before_left = prefix[bottom][left] - prefix[top][left];
     return through_right - before_left;
 }
 ```

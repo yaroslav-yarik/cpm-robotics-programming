@@ -74,59 +74,57 @@
 <p>Переберём пороги от 0 до 256 включительно. Последний позволяет отвергнуть вообще все измерения. При равном штрафе выберем меньший порог, поэтому обновляем ответ только при строгом улучшении. На наших данных минимальный штраф дают все пороги от 41 до 90. Получится именно 41.</p>
 <p>Пары содержат яркость и признак наличия метки. Код рассчитан на запись длиной до миллиарда измерений.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;array&gt;
-#include &lt;utility&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;array&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;utility&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int best_threshold(const vector&lt;pair&lt;int, bool&gt;&gt;&amp; samples) {
-    array&lt;long long, 256&gt; positive{}, negative{};
-    long long false_alarms = 0, misses = 0;
-    for (auto [brightness, is_mark] : samples) {
-        if (is_mark) {
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">best_threshold</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;pair&lt;<span class="hljs-type">int</span>, <span class="hljs-type">bool</span>&gt;&gt;&amp; samples)</span> </span>{
+    array&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>, 256&gt; positive{}, negative{};
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> false_alarms = <span class="hljs-number">0</span>, misses = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> [brightness, is_mark] : samples) {
+        <span class="hljs-keyword">if</span> (is_mark) {
             ++positive[brightness];
-        } else {
+        } <span class="hljs-keyword">else</span> {
             ++negative[brightness];
             ++false_alarms;
         }
     }
-    int best = 0;
-    long long best_cost = false_alarms;
-    for (int level = 0; level &lt; 256; ++level) {
+    <span class="hljs-type">int</span> best = <span class="hljs-number">0</span>;
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> best_cost = false_alarms;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> level = <span class="hljs-number">0</span>; level &lt; <span class="hljs-number">256</span>; ++level) {
         false_alarms -= negative[level];
         misses += positive[level];
-        long long cost = false_alarms + 3 * misses;
-        if (cost &lt; best_cost) {
+        <span class="hljs-type">long</span> <span class="hljs-type">long</span> cost = false_alarms + <span class="hljs-number">3</span> * misses;
+        <span class="hljs-keyword">if</span> (cost &lt; best_cost) {
             best_cost = cost;
-            best = level + 1;
+            best = level + <span class="hljs-number">1</span>;
         }
     }
-    return best;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> best;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def best_threshold(samples):
-    positive = [0] * 256
-    negative = [0] * 256
-    for brightness, is_mark in samples:
-        if is_mark:
-            positive[brightness] += 1
-        else:
-            negative[brightness] += 1
-    false_alarms = best_cost = sum(negative)
-    misses = best = 0
-    for level in range(256):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">best_threshold</span>(<span class="hljs-params">samples</span>):
+    positive = [<span class="hljs-number">0</span>] * <span class="hljs-number">256</span>
+    negative = [<span class="hljs-number">0</span>] * <span class="hljs-number">256</span>
+    <span class="hljs-keyword">for</span> brightness, is_mark <span class="hljs-keyword">in</span> samples:
+        <span class="hljs-keyword">if</span> is_mark:
+            positive[brightness] += <span class="hljs-number">1</span>
+        <span class="hljs-keyword">else</span>:
+            negative[brightness] += <span class="hljs-number">1</span>
+    false_alarms = best_cost = <span class="hljs-built_in">sum</span>(negative)
+    misses = best = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> level <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">256</span>):
         false_alarms -= negative[level]
         misses += positive[level]
-        cost = false_alarms + 3 * misses
-        if cost &lt; best_cost:
+        cost = false_alarms + <span class="hljs-number">3</span> * misses
+        <span class="hljs-keyword">if</span> cost &lt; best_cost:
             best_cost = cost
-            best = level + 1
-    return best
-</code></pre>
+            best = level + <span class="hljs-number">1</span>
+    <span class="hljs-keyword">return</span> best</code></pre>
 </details>
 
 <p>Для <code>n</code> измерений и <code>B</code> уровней яркости время равно <code>O(n + B)</code>, дополнительная память — <code>O(B)</code>. При миллиарде возможных уровней выгоднее <a href="signals.html">отсортировать наблюдения</a> и обрабатывать группы одинаковых значений.</p>

@@ -42,13 +42,10 @@
 
 using namespace std;
 
-using Int = long long;
-using Numbers = vector<Int>;
-
-Int equal_pairs(const Numbers& values) {
-    unordered_map<Int, Int> frequencies;
-    Int pair_count = 0;
-    for (Int value : values) {
+long long equal_pairs(const vector<long long>& values) {
+    unordered_map<long long, long long> frequencies;
+    long long pair_count = 0;
+    for (long long value : values) {
         pair_count += frequencies[value];
         ++frequencies[value];
     }

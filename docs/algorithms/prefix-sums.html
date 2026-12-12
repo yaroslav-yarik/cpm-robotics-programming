@@ -57,37 +57,32 @@
 <p>Для любого участка <code>[left, right)</code> ответ равен <strong><code>p[right] − p[left]</code></strong>. В запросах <code>0 ≤ left ≤ right ≤ n</code>, где <code>n</code> — длина массива. Если границы совпадают, участок пуст и его сумма равна нулю.</p>
 <p>Функция <code>prefix_sums</code> за один проход строит таблицу длины <code>n + 1</code>. Построение занимает <code>O(n)</code> времени и памяти. Затем каждый вызов <code>range_sum</code> занимает <code>O(1)</code>. Для <code>q</code> запросов получаем <code>O(n + q)</code> времени вместо <code>O(nq)</code> при повторном подсчёте. Если изменить элемент массива, придётся обновить затронутые префиксы.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Int = long long;
-using Numbers = vector&lt;Int&gt;;
-
-Numbers prefix_sums(const Numbers&amp; values) {
-    Numbers prefix{0};
-    for (Int value : values) prefix.push_back(prefix.back() + value);
-    return prefix;
+<span class="hljs-function">vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt; <span class="hljs-title">prefix_sums</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; values)</span> </span>{
+    vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt; prefix{<span class="hljs-number">0</span>};
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">long</span> <span class="hljs-type">long</span> value : values) prefix.<span class="hljs-built_in">push_back</span>(prefix.<span class="hljs-built_in">back</span>() + value);
+    <span class="hljs-keyword">return</span> prefix;
 }
 
-Int range_sum(const Numbers&amp; prefix, size_t left, size_t right) {
-    return prefix[right] - prefix[left];
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">long</span> <span class="hljs-type">long</span> <span class="hljs-title">range_sum</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; prefix, <span class="hljs-type">size_t</span> left, <span class="hljs-type">size_t</span> right)</span> </span>{
+    <span class="hljs-keyword">return</span> prefix[right] - prefix[left];
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def prefix_sums(values):
-    prefix = [0]
-    for value in values:
-        prefix.append(prefix[-1] + value)
-    return prefix
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">prefix_sums</span>(<span class="hljs-params">values</span>):
+    prefix = [<span class="hljs-number">0</span>]
+    <span class="hljs-keyword">for</span> value <span class="hljs-keyword">in</span> values:
+        prefix.append(prefix[-<span class="hljs-number">1</span>] + value)
+    <span class="hljs-keyword">return</span> prefix
 
 
-def range_sum(prefix, left, right):
-    return prefix[right] - prefix[left]
-</code></pre>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">range_sum</span>(<span class="hljs-params">prefix, left, right</span>):
+    <span class="hljs-keyword">return</span> prefix[right] - prefix[left]</code></pre>
 </details>
 
 <h2>Как сложить числа в прямоугольнике</h2>
@@ -106,54 +101,50 @@ def range_sum(prefix, left, right):
 </ol>
 <p>Например, выберем обе строки и два правых столбца. В них лежат 2, 3, −5 и 6. По таблице получаем <code>11 − 0 − 5 + 0 = 6</code>. Для таблицы <code>h × w</code> с положительными размерами построение занимает <code>O(hw)</code> времени. Таблица префиксов занимает <code>(h + 1)(w + 1)</code> ячеек, запрос — <code>O(1)</code> времени. В коде та же формула сгруппирована по полосам. Сначала берём сумму нужных строк до столбца <code>right</code>, затем вычитаем из неё сумму тех же строк до <code>left</code>. В C++ суммы прямоугольников, включая промежуточные полосы, должны помещаться в <code>long long</code>. Границы запроса должны удовлетворять условиям <code>0 ≤ top ≤ bottom ≤ h</code> и <code>0 ≤ left ≤ right ≤ w</code>.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Int = long long;
-using Numbers = vector&lt;Int&gt;;
-using Matrix = vector&lt;Numbers&gt;;
+<span class="hljs-keyword">using</span> Matrix = vector&lt;vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&gt;;
 
-Matrix rectangle_prefix(const Matrix&amp; values) {
-    size_t rows = values.size(), column_count = values.empty() ? 0 : values[0].size();
-    Matrix prefix(rows + 1, Numbers(column_count + 1));
-    for (size_t row = 0; row &lt; rows; ++row) {
-        Int row_sum = 0;
-        for (size_t col = 0; col &lt; column_count; ++col) {
+<span class="hljs-function">Matrix <span class="hljs-title">rectangle_prefix</span><span class="hljs-params">(<span class="hljs-type">const</span> Matrix&amp; values)</span> </span>{
+    <span class="hljs-type">size_t</span> rows = values.<span class="hljs-built_in">size</span>(), column_count = values.<span class="hljs-built_in">empty</span>() ? <span class="hljs-number">0</span> : values[<span class="hljs-number">0</span>].<span class="hljs-built_in">size</span>();
+    <span class="hljs-function">Matrix <span class="hljs-title">prefix</span><span class="hljs-params">(rows + <span class="hljs-number">1</span>, vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;(column_count + <span class="hljs-number">1</span>))</span></span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> row = <span class="hljs-number">0</span>; row &lt; rows; ++row) {
+        <span class="hljs-type">long</span> <span class="hljs-type">long</span> row_sum = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> col = <span class="hljs-number">0</span>; col &lt; column_count; ++col) {
             row_sum += values[row][col];
-            prefix[row + 1][col + 1] = prefix[row][col + 1] + row_sum;
+            prefix[row + <span class="hljs-number">1</span>][col + <span class="hljs-number">1</span>] = prefix[row][col + <span class="hljs-number">1</span>] + row_sum;
         }
     }
-    return prefix;
+    <span class="hljs-keyword">return</span> prefix;
 }
 
-Int rectangle_sum(const Matrix&amp; prefix, size_t top, size_t left,
-                  size_t bottom, size_t right) {
-    Int through_right = prefix[bottom][right] - prefix[top][right];
-    Int before_left = prefix[bottom][left] - prefix[top][left];
-    return through_right - before_left;
-}
-</code></pre>
+<span class="hljs-function"><span class="hljs-type">long</span> <span class="hljs-type">long</span> <span class="hljs-title">rectangle_sum</span><span class="hljs-params">(<span class="hljs-type">const</span> Matrix&amp; prefix, <span class="hljs-type">size_t</span> top, <span class="hljs-type">size_t</span> left,
+                  <span class="hljs-type">size_t</span> bottom, <span class="hljs-type">size_t</span> right)</span> </span>{
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> through_right = prefix[bottom][right] - prefix[top][right];
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> before_left = prefix[bottom][left] - prefix[top][left];
+    <span class="hljs-keyword">return</span> through_right - before_left;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def rectangle_prefix(values):
-    rows, column_count = len(values), len(values[0]) if values else 0
-    prefix = [[0] * (column_count + 1) for _ in range(rows + 1)]
-    for row in range(rows):
-        row_sum = 0
-        for col in range(column_count):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">rectangle_prefix</span>(<span class="hljs-params">values</span>):
+    rows, column_count = <span class="hljs-built_in">len</span>(values), <span class="hljs-built_in">len</span>(values[<span class="hljs-number">0</span>]) <span class="hljs-keyword">if</span> values <span class="hljs-keyword">else</span> <span class="hljs-number">0</span>
+    prefix = [[<span class="hljs-number">0</span>] * (column_count + <span class="hljs-number">1</span>) <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(rows + <span class="hljs-number">1</span>)]
+    <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(rows):
+        row_sum = <span class="hljs-number">0</span>
+        <span class="hljs-keyword">for</span> col <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(column_count):
             row_sum += values[row][col]
-            prefix[row + 1][col + 1] = prefix[row][col + 1] + row_sum
-    return prefix
+            prefix[row + <span class="hljs-number">1</span>][col + <span class="hljs-number">1</span>] = prefix[row][col + <span class="hljs-number">1</span>] + row_sum
+    <span class="hljs-keyword">return</span> prefix
 
 
-def rectangle_sum(prefix, top, left, bottom, right):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rectangle_sum</span>(<span class="hljs-params">prefix, top, left, bottom, right</span>):
     through_right = prefix[bottom][right] - prefix[top][right]
     before_left = prefix[bottom][left] - prefix[top][left]
-    return through_right - before_left
-</code></pre>
+    <span class="hljs-keyword">return</span> through_right - before_left</code></pre>
 </details>
 
 <hr>

@@ -71,45 +71,41 @@
 <p>Когда индекс равен длине массива, выбора больше нет. Это <strong>базовый случай</strong>. Записываем сумму и завершаем вызов. Для пустого массива сразу запишем 0. Выборы различаются по позициям массива. Например, <code>subset_sums({2, 2})</code> в C++ вернёт <code>[0, 2, 2, 4]</code>: взять только первую двойку и взять только вторую — два отдельных варианта.</p>
 <p>Вариантов <code>2ⁿ</code>, поэтому время перебора составляет <code>O(2ⁿ)</code>. При <code>n = 30</code> это уже больше миллиарда вариантов. Для цепочки вызовов нужно <code>O(n)</code> памяти, для списка ответов — <code>O(2ⁿ)</code>. Если требуется только количество подходящих подмножеств, можно вместо списка накапливать счётчик.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;cstddef&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Int = long long;
-using Numbers = vector&lt;Int&gt;;
-
-void visit_subsets(const Numbers&amp; values, size_t index, Int subset_sum, Numbers&amp; result) {
-    if (index == values.size()) {
-        result.push_back(subset_sum);
-        return;
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">visit_subsets</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; values, <span class="hljs-type">size_t</span> index,
+                   <span class="hljs-type">long</span> <span class="hljs-type">long</span> subset_sum, vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; result)</span> </span>{
+    <span class="hljs-keyword">if</span> (index == values.<span class="hljs-built_in">size</span>()) {
+        result.<span class="hljs-built_in">push_back</span>(subset_sum);
+        <span class="hljs-keyword">return</span>;
     }
-    visit_subsets(values, index + 1, subset_sum, result);
-    visit_subsets(values, index + 1, subset_sum + values[index], result);
+    <span class="hljs-built_in">visit_subsets</span>(values, index + <span class="hljs-number">1</span>, subset_sum, result);
+    <span class="hljs-built_in">visit_subsets</span>(values, index + <span class="hljs-number">1</span>, subset_sum + values[index], result);
 }
 
-Numbers subset_sums(const Numbers&amp; values) {
-    Numbers result;
-    visit_subsets(values, 0, 0, result);
-    return result;
-}
-</code></pre>
+<span class="hljs-function">vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt; <span class="hljs-title">subset_sums</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; values)</span> </span>{
+    vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt; result;
+    <span class="hljs-built_in">visit_subsets</span>(values, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, result);
+    <span class="hljs-keyword">return</span> result;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def subset_sums(values):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">subset_sums</span>(<span class="hljs-params">values</span>):
     result = []
 
-    def visit(index, subset_sum):
-        if index == len(values):
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">visit</span>(<span class="hljs-params">index, subset_sum</span>):
+        <span class="hljs-keyword">if</span> index == <span class="hljs-built_in">len</span>(values):
             result.append(subset_sum)
-            return
-        visit(index + 1, subset_sum)
-        visit(index + 1, subset_sum + values[index])
+            <span class="hljs-keyword">return</span>
+        visit(index + <span class="hljs-number">1</span>, subset_sum)
+        visit(index + <span class="hljs-number">1</span>, subset_sum + values[index])
 
-    visit(0, 0)
-    return result
-</code></pre>
+    visit(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>)
+    <span class="hljs-keyword">return</span> result</code></pre>
 </details>
 
 <h2>Динамическое программирование. Как выбрать самый дешёвый путь</h2>
@@ -148,38 +144,34 @@ Numbers subset_sums(const Numbers&amp; values) {
 <p>Для ступеньки 0 ответ равен её цене. Дальше работает правило <strong><code>dp[index] = cost[index] + min(dp[index − 1], dp[index − 2])</code></strong>. При <code>index = 1</code> позиция перед лестницей имеет цену 0. В коде её хранит отдельная переменная. Индекс <code>−1</code> в Python означал бы последний элемент списка.</p>
 <p>Для следующего расчёта нужны лишь две предыдущие суммы — <code>cost_two_steps_back</code> и <code>previous_cost</code>. После каждого шага сдвигаем обе на одну позицию. Время работы составляет <code>O(n)</code>, дополнительная память — <code>O(1)</code>. Если лестница пуста, функция возвращает 0.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;cstddef&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Int = long long;
-using Numbers = vector&lt;Int&gt;;
-
-Int min_stair_cost(const Numbers&amp; cost) {
-    if (cost.empty()) return 0;
-    Int cost_two_steps_back = 0, previous_cost = cost[0];
-    for (size_t index = 1; index &lt; cost.size(); ++index) {
-        Int current_cost = cost[index] + min(cost_two_steps_back, previous_cost);
+<span class="hljs-function"><span class="hljs-type">long</span> <span class="hljs-type">long</span> <span class="hljs-title">min_stair_cost</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;&amp; cost)</span> </span>{
+    <span class="hljs-keyword">if</span> (cost.<span class="hljs-built_in">empty</span>()) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> cost_two_steps_back = <span class="hljs-number">0</span>;
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> previous_cost = cost[<span class="hljs-number">0</span>];
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> index = <span class="hljs-number">1</span>; index &lt; cost.<span class="hljs-built_in">size</span>(); ++index) {
+        <span class="hljs-type">long</span> <span class="hljs-type">long</span> current_cost = cost[index] + <span class="hljs-built_in">min</span>(cost_two_steps_back, previous_cost);
         cost_two_steps_back = previous_cost;
         previous_cost = current_cost;
     }
-    return previous_cost;
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> previous_cost;
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def min_stair_cost(cost):
-    if not cost:
-        return 0
-    cost_two_steps_back, previous_cost = 0, cost[0]
-    for index in range(1, len(cost)):
-        current_cost = cost[index] + min(cost_two_steps_back, previous_cost)
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">min_stair_cost</span>(<span class="hljs-params">cost</span>):
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> cost:
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>
+    cost_two_steps_back, previous_cost = <span class="hljs-number">0</span>, cost[<span class="hljs-number">0</span>]
+    <span class="hljs-keyword">for</span> index <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(cost)):
+        current_cost = cost[index] + <span class="hljs-built_in">min</span>(cost_two_steps_back, previous_cost)
         cost_two_steps_back, previous_cost = previous_cost, current_cost
-    return previous_cost
-</code></pre>
+    <span class="hljs-keyword">return</span> previous_cost</code></pre>
 </details>
 
 <hr>

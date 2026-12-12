@@ -131,35 +131,34 @@
 <p>Именованную функцию тоже можно передать как аргумент. Запись <code>bool (*predicate)(int)</code> задаёт указатель на функцию, принимающую <code>int</code> и возвращающую <code>bool</code>. Его вызывают привычным <code>predicate(value)</code>. В параметре <code>find_if</code> прямо пишут имя функции <code>is_even</code> или саму лямбду. Для лямбды с захватом лучше использовать стандартный алгоритм напрямую. В обычный указатель на функцию она не преобразуется.</p>
 <h2>Поиск показаний и замена значений</h2>
 <p>В массиве показаний найдём первое отрицательное, посчитаем все отрицательные, найдём минимум и максимум и заменим отрицательные нулями.</p>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;iostream&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-bool is_negative(int value) {
-    return value &lt; 0;
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">is_negative</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span> </span>{
+    <span class="hljs-keyword">return</span> value &lt; <span class="hljs-number">0</span>;
 }
 
-int main() {
-    vector&lt;int&gt; readings{5, -3, 8, -1, 6};
-    auto first_negative = find_if(readings.begin(), readings.end(), is_negative);
-    if (first_negative != readings.end()) {
-        cout &lt;&lt; first_negative - readings.begin() &lt;&lt; &#39; &#39; &lt;&lt; *first_negative &lt;&lt; &#39;\n&#39;;
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    vector&lt;<span class="hljs-type">int</span>&gt; readings{<span class="hljs-number">5</span>, <span class="hljs-number">-3</span>, <span class="hljs-number">8</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">6</span>};
+    <span class="hljs-keyword">auto</span> first_negative = <span class="hljs-built_in">find_if</span>(readings.<span class="hljs-built_in">begin</span>(), readings.<span class="hljs-built_in">end</span>(), is_negative);
+    <span class="hljs-keyword">if</span> (first_negative != readings.<span class="hljs-built_in">end</span>()) {
+        cout &lt;&lt; first_negative - readings.<span class="hljs-built_in">begin</span>() &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; *first_negative &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
     }
 
-    cout &lt;&lt; count_if(readings.begin(), readings.end(), is_negative) &lt;&lt; &#39;\n&#39;;
+    cout &lt;&lt; <span class="hljs-built_in">count_if</span>(readings.<span class="hljs-built_in">begin</span>(), readings.<span class="hljs-built_in">end</span>(), is_negative) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
 
-    if (!readings.empty()) {
-        auto [smallest, largest] = minmax_element(readings.begin(), readings.end());
-        cout &lt;&lt; *smallest &lt;&lt; &#39; &#39; &lt;&lt; *largest &lt;&lt; &#39;\n&#39;;
+    <span class="hljs-keyword">if</span> (!readings.<span class="hljs-built_in">empty</span>()) {
+        <span class="hljs-keyword">auto</span> [smallest, largest] = <span class="hljs-built_in">minmax_element</span>(readings.<span class="hljs-built_in">begin</span>(), readings.<span class="hljs-built_in">end</span>());
+        cout &lt;&lt; *smallest &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; *largest &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
     }
 
-    replace_if(readings.begin(), readings.end(), is_negative, 0);
-    cout &lt;&lt; all_of(readings.begin(), readings.end(),
-                   [](int value) { return value &gt;= 0; }) &lt;&lt; &#39;\n&#39;;
-}
-</code></pre>
+    <span class="hljs-built_in">replace_if</span>(readings.<span class="hljs-built_in">begin</span>(), readings.<span class="hljs-built_in">end</span>(), is_negative, <span class="hljs-number">0</span>);
+    cout &lt;&lt; <span class="hljs-built_in">all_of</span>(readings.<span class="hljs-built_in">begin</span>(), readings.<span class="hljs-built_in">end</span>(),
+                   [](<span class="hljs-type">int</span> value) { <span class="hljs-keyword">return</span> value &gt;= <span class="hljs-number">0</span>; }) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre>
 <table>
 <thead>
 <tr>

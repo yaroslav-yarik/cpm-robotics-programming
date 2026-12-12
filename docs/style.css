@@ -3,7 +3,7 @@
 .reader { max-width: 64rem; padding-bottom: 4rem; }
 .reader-nav { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:.8rem; }
 .reader-nav .jump { margin-left:auto; }
-.reader article > p, .reader article > ul, .reader article > ol { max-width:75ch; }
+.reader article > p, .reader article > ul, .reader article > ol { max-width:70ch; line-height:1.68; }
 .reader h2 { margin-top:2em; }
 .reader article > h2 { padding-top:.45em; border-top:1px solid var(--line); }
 .reader img { max-width:100%; height:auto; display:block; margin:1.3rem 0; }
@@ -12,7 +12,16 @@
 .reader th,.reader td { padding:.45rem .65rem; border:1px solid var(--line); text-align:left; }
 .reader th { background:#edf3f5; }
 .reader article :not(pre) > code { background:#edf2f6; border-radius:.2rem; padding:.07em .22em; overflow-wrap:anywhere; }
-.reader pre { background:#eff4f6; border:1px solid #d7e1e7; border-radius:.4rem; padding:.85rem 1rem; line-height:1.5; font-size:.95rem; }
+.reader pre { background:#eff4f6; border:1px solid #d7e1e7; border-radius:.4rem; padding:.85rem 1rem; line-height:1.6; font-size:1rem; tab-size:4; }
+/* Static syntax highlighting for code rendered by the handbook builder. */
+.reader pre code { font-family:Consolas, "Liberation Mono", monospace; }
+.hljs-keyword, .hljs-selector-tag { color:#71308c; font-weight:600; }
+.hljs-type, .hljs-built_in { color:#005a79; }
+.hljs-title, .hljs-function .hljs-title { color:#005f52; font-weight:600; }
+.hljs-number, .hljs-literal { color:#903911; }
+.hljs-string { color:#146332; }
+.hljs-comment { color:#4b606c; font-style:italic; }
+.hljs-meta { color:#5f4b77; }
 .reader details.chapter-diagram { margin:1.3rem 0; padding:0; border:0; }
 .chapter-diagram summary { display:block; width:fit-content; max-width:100%; cursor:zoom-in; }
 .chapter-diagram summary::-webkit-details-marker { display:none; }

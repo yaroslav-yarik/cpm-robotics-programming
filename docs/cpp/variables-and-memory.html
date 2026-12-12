@@ -1,11 +1,10 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Что такое переменная · Справочник ЦПМ</title><link rel="stylesheet" href="../style.css"></head><body><main class="reader"><nav class="reader-nav"><a href="../index.html">Оглавление</a><span> / </span><a href="../index.html#cpp">Язык C++</a><a class="jump" href="#practice">К опыту</a></nav><article><h1>Что такое переменная</h1>
 <p><strong>Переменная</strong> позволяет программе сохранить значение и позже обратиться к нему по имени. Допустим, мы считаем сумму двух чисел. Получили первое число — нужно запомнить его до того момента, когда прибавим второе. Назовём текущую сумму <code>sum</code>.</p>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int sum = 7;
-sum = sum + 5;
-</code></pre>
+<span class="hljs-type">int</span> sum = <span class="hljs-number">7</span>;
+sum = sum + <span class="hljs-number">5</span>;</code></pre>
 <p>Прочитаем первую строку слева направо. <strong><code>int</code></strong> задаёт тип — будем хранить целое число. <strong><code>sum</code></strong> — имя, которое мы выбрали для переменной. <strong><code>7</code></strong> — её начальное значение. Когда переменной задают значение при создании, это называют <strong>инициализацией</strong>.</p>
 <p>Во второй строке <code>=</code> означает <strong>присваивание</strong>. Сначала программа вычисляет правую часть, используя текущее значение. Затем записывает результат в переменную слева.</p>
 <p><strong>Как процессор складывает числа.</strong> Регистр — маленькое хранилище внутри процессора. Если текущее значение уже в регистре, команда сложения может взять оттуда 7, прибавить 5 и вернуть 12 в тот же регистр. Читать оперативную память для каждого присваивания при этом не требуется.</p>
@@ -13,12 +12,11 @@ sum = sum + 5;
 <p>Компилятор выбирает команды с учётом окружающего кода. В этом коротком примере оба числа известны заранее, поэтому он может сразу подставить 12. Так что по имени <code>sum</code> в исходном тексте нельзя определить конкретный регистр или адрес. <a href="../hardware/cpu.html">Как процессор выполняет команды</a>.</p>
 <p>При следующем чтении <code>sum</code> получится 12. Объявление <code>int sum;</code> внутри функции оставляет переменную без начального значения. Прежде чем читать <code>sum</code>, запиши в неё число. Чтобы накапливать сумму с нуля, пишут <code>int sum = 0;</code>.</p>
 <h2>Что произойдёт, если запомнить сумму под другим именем?</h2>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int sum = 7;
-int saved = sum;
-sum = sum + 5;
-</code></pre>
+<span class="hljs-type">int</span> sum = <span class="hljs-number">7</span>;
+<span class="hljs-type">int</span> saved = sum;
+sum = sum + <span class="hljs-number">5</span>;</code></pre>
 <table>
 <thead>
 <tr>
@@ -45,11 +43,10 @@ sum = sum + 5;
 </tbody></table>
 <p>При создании <code>saved</code> программа один раз прочитала <code>sum</code> и скопировала число. Теперь у каждой переменной своё место для значения. В терминах C++ это два отдельных <strong>объекта</strong>.</p>
 <p>В этом примере <strong>ссылка</strong> — второе имя того же объекта. Продолжим пример после последней строки таблицы.</p>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int&amp; current = sum;
-current = 20;
-</code></pre>
+<span class="hljs-type">int</span>&amp; current = sum;
+current = <span class="hljs-number">20</span>;</code></pre>
 <p>Теперь и <code>sum</code>, и <code>current</code> дают 20. Обращаясь по любому из этих имён, мы читаем или меняем одно число. В <code>saved</code> по-прежнему хранится 7.</p>
 <div id="practice"><section class="experiment" id="lab-variables-and-memory">
   <h3>Когда копия перестаёт совпадать с оригиналом?</h3>
@@ -132,11 +129,10 @@ current = 20;
 </tr>
 </tbody></table>
 <p>При выборе типа учитывай <strong>промежуточный результат</strong>. Например, сторона квадрата равна 100 000. На платформе с 32-битным <code>int</code> сторона помещается в этот тип, а площадь 10 000 000 000 уже выходит за его диапазон.</p>
-<pre><code class="language-cpp">using namespace std;
+<pre><code class="language-cpp"><span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int side = 100&#39;000;
-long long area = 1LL * side * side;
-</code></pre>
+<span class="hljs-type">int</span> side = <span class="hljs-number">100&#x27;000</span>;
+<span class="hljs-type">long</span> <span class="hljs-type">long</span> area = <span class="hljs-number">1LL</span> * side * side;</code></pre>
 <p>Здесь <code>1LL</code> — единица типа <code>long long</code>. С ней оба умножения выполняются в широком типе. Если записать только <code>long long area = side * side;</code>, умножение двух <code>int</code> переполнится ещё до присваивания. При переполнении знакового целого C++ не гарантирует результат.</p>
 <hr>
 <p><a href="memory-layout.html">Дальше → Как устроена память</a></p>

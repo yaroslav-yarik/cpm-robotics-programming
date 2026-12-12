@@ -95,41 +95,39 @@
 <p>При цели ноль особенно важна проверка <code>left &lt; right</code>. На массиве <code>[7, 0]</code> сразу после удаления семёрки сумма равна нулю, но окно пусто. Ответ появится только после добавления нуля.</p>
 <p>Функция возвращает границы или <code>(-1, -1)</code>. В C++ длина массива должна быть меньше 2³¹ − 1 при 32-битном int, сумма всех чисел — в <code>long long</code>. Цель неотрицательна.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;utility&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;utility&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-pair&lt;int, int&gt; exact_sum(const vector&lt;int&gt;&amp; values, long long target) {
-    int left = 0;
-    long long total = 0;
-    for (int right = 1; right &lt;= static_cast&lt;int&gt;(values.size()); ++right) {
-        total += values[right - 1];
-        while (left &lt; right &amp;&amp; total &gt; target) {
+<span class="hljs-function">pair&lt;<span class="hljs-type">int</span>, <span class="hljs-type">int</span>&gt; <span class="hljs-title">exact_sum</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;<span class="hljs-type">int</span>&gt;&amp; values, <span class="hljs-type">long</span> <span class="hljs-type">long</span> target)</span> </span>{
+    <span class="hljs-type">int</span> left = <span class="hljs-number">0</span>;
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> total = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> right = <span class="hljs-number">1</span>; right &lt;= <span class="hljs-built_in">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(values.<span class="hljs-built_in">size</span>()); ++right) {
+        total += values[right - <span class="hljs-number">1</span>];
+        <span class="hljs-keyword">while</span> (left &lt; right &amp;&amp; total &gt; target) {
             total -= values[left];
             ++left;
         }
-        if (left &lt; right &amp;&amp; total == target) {
-            return {left, right};
+        <span class="hljs-keyword">if</span> (left &lt; right &amp;&amp; total == target) {
+            <span class="hljs-keyword">return</span> {left, right};
         }
     }
-    return {-1, -1};
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> {<span class="hljs-number">-1</span>, <span class="hljs-number">-1</span>};
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">def exact_sum(values, target):
-    left = total = 0
-    for right, value in enumerate(values, start=1):
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">exact_sum</span>(<span class="hljs-params">values, target</span>):
+    left = total = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> right, value <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(values, start=<span class="hljs-number">1</span>):
         total += value
-        while left &lt; right and total &gt; target:
+        <span class="hljs-keyword">while</span> left &lt; right <span class="hljs-keyword">and</span> total &gt; target:
             total -= values[left]
-            left += 1
-        if left &lt; right and total == target:
-            return left, right
-    return -1, -1
-</code></pre>
+            left += <span class="hljs-number">1</span>
+        <span class="hljs-keyword">if</span> left &lt; right <span class="hljs-keyword">and</span> total == target:
+            <span class="hljs-keyword">return</span> left, right
+    <span class="hljs-keyword">return</span> -<span class="hljs-number">1</span>, -<span class="hljs-number">1</span></code></pre>
 </details>
 
 <h2>Когда способ перестаёт работать</h2>

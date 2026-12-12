@@ -35,10 +35,8 @@
 
 using namespace std;
 
-using Int = long long;
-using Numbers = vector<Int>;
-
-void visit_subsets(const Numbers& values, size_t index, Int subset_sum, Numbers& result) {
+void visit_subsets(const vector<long long>& values, size_t index,
+                   long long subset_sum, vector<long long>& result) {
     if (index == values.size()) {
         result.push_back(subset_sum);
         return;
@@ -47,8 +45,8 @@ void visit_subsets(const Numbers& values, size_t index, Int subset_sum, Numbers&
     visit_subsets(values, index + 1, subset_sum + values[index], result);
 }
 
-Numbers subset_sums(const Numbers& values) {
-    Numbers result;
+vector<long long> subset_sums(const vector<long long>& values) {
+    vector<long long> result;
     visit_subsets(values, 0, 0, result);
     return result;
 }
@@ -102,14 +100,12 @@ def subset_sums(values):
 
 using namespace std;
 
-using Int = long long;
-using Numbers = vector<Int>;
-
-Int min_stair_cost(const Numbers& cost) {
+long long min_stair_cost(const vector<long long>& cost) {
     if (cost.empty()) return 0;
-    Int cost_two_steps_back = 0, previous_cost = cost[0];
+    long long cost_two_steps_back = 0;
+    long long previous_cost = cost[0];
     for (size_t index = 1; index < cost.size(); ++index) {
-        Int current_cost = cost[index] + min(cost_two_steps_back, previous_cost);
+        long long current_cost = cost[index] + min(cost_two_steps_back, previous_cost);
         cost_two_steps_back = previous_cost;
         previous_cost = current_cost;
     }

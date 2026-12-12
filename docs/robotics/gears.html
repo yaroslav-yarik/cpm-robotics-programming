@@ -105,44 +105,43 @@
 <p>Чтобы не переполнить целый тип при умножении, сначала сократи дробь очередной ступени, а затем сократи общие множители <strong>крест-накрест</strong>. Например, в <code>3/5 · 5/7</code> сократи две пятёрки до умножения и получи <code>3/7</code>. Знак меняй только при внешнем зацеплении. Пустая цепочка даёт <code>1/1</code>.</p>
 <p>Функции получают список пар <code>(зубья ведущей, зубья ведомой)</code>. Все числа зубьев положительны. Переход по общему валу уже учтён выбором пар, отдельная запись для него не нужна. В C++ требуется, чтобы числитель по модулю и знаменатель <strong>после каждой ступени</strong> помещались в <code>long long</code>. В Python целые числа расширяются автоматически. Для <code>k</code> ступеней выполняется <code>O(k)</code> вычислений НОД. Для операндов до <code>M</code> каждый НОД требует <code>O(log M)</code> делений. При хранении целых в машинном типе достаточно <code>O(1)</code> дополнительной памяти.</p>
 <p><strong>C++</strong></p>
-<pre><code class="language-cpp">#include &lt;numeric&gt;
-#include &lt;utility&gt;
-#include &lt;vector&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;numeric&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;utility&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-using Fraction = pair&lt;long long, long long&gt;;
+<span class="hljs-keyword">using</span> Fraction = pair&lt;<span class="hljs-type">long</span> <span class="hljs-type">long</span>, <span class="hljs-type">long</span> <span class="hljs-type">long</span>&gt;;
 
-Fraction gear_ratio(const vector&lt;Fraction&gt;&amp; meshes) {
-    long long numerator = 1, denominator = 1;
-    for (auto [driver, driven] : meshes) {
-        long long common = gcd(driver, driven);
+<span class="hljs-function">Fraction <span class="hljs-title">gear_ratio</span><span class="hljs-params">(<span class="hljs-type">const</span> vector&lt;Fraction&gt;&amp; meshes)</span> </span>{
+    <span class="hljs-type">long</span> <span class="hljs-type">long</span> numerator = <span class="hljs-number">1</span>, denominator = <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> [driver, driven] : meshes) {
+        <span class="hljs-type">long</span> <span class="hljs-type">long</span> common = <span class="hljs-built_in">gcd</span>(driver, driven);
         driver /= common;
         driven /= common;
 
-        common = gcd(numerator, driven);
+        common = <span class="hljs-built_in">gcd</span>(numerator, driven);
         numerator /= common;
         driven /= common;
 
-        common = gcd(driver, denominator);
+        common = <span class="hljs-built_in">gcd</span>(driver, denominator);
         driver /= common;
         denominator /= common;
 
         numerator = -numerator * driver;
         denominator *= driven;
     }
-    return {numerator, denominator};
-}
-</code></pre>
+    <span class="hljs-keyword">return</span> {numerator, denominator};
+}</code></pre>
 <details>
 <summary>Тот же алгоритм на Python</summary>
 
-<pre><code class="language-python">from math import gcd
+<pre><code class="language-python"><span class="hljs-keyword">from</span> math <span class="hljs-keyword">import</span> gcd
 
 
-def gear_ratio(meshes):
-    numerator, denominator = 1, 1
-    for driver, driven in meshes:
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">gear_ratio</span>(<span class="hljs-params">meshes</span>):
+    numerator, denominator = <span class="hljs-number">1</span>, <span class="hljs-number">1</span>
+    <span class="hljs-keyword">for</span> driver, driven <span class="hljs-keyword">in</span> meshes:
         common = gcd(driver, driven)
         driver //= common
         driven //= common
@@ -157,8 +156,7 @@ def gear_ratio(meshes):
 
         numerator *= -driver
         denominator *= driven
-    return numerator, denominator
-</code></pre>
+    <span class="hljs-keyword">return</span> numerator, denominator</code></pre>
 </details>
 
 <p>Модель описывает отношения оборотов. Реальный крутящий момент на выходе зависит от нагрузки и потерь, а люфт особенно заметен при смене направления.</p>

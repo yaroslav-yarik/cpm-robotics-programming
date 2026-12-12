@@ -23,35 +23,33 @@
 </tbody></table>
 <h2>Создание и ввод строки</h2>
 <p>Для <code>string</code> нужен заголовок <code>&lt;string&gt;</code>. Одинарные кавычки обозначают символ: <code>&#39;a&#39;</code>. Двойные — строковый литерал: <code>&quot;abc&quot;</code>.</p>
-<pre><code class="language-cpp">#include &lt;iostream&gt;
-#include &lt;string&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    string word = &quot;robot&quot;;
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    string word = <span class="hljs-string">&quot;robot&quot;</span>;
     string line;
-    cin &gt;&gt; word;         // Одно слово до пробела.
-    getline(cin, line);  // Остаток текущей строки.
-}
-</code></pre>
+    cin &gt;&gt; word;         <span class="hljs-comment">// Одно слово до пробела.</span>
+    <span class="hljs-built_in">getline</span>(cin, line);  <span class="hljs-comment">// Остаток текущей строки.</span>
+}</code></pre>
 <p>Если ввести <code>blue sky</code>, то <code>word</code> получит <code>&quot;blue&quot;</code>, а <code>line</code> — <code>&quot; sky&quot;</code> с пробелом в начале. Если сразу после слова нажать Enter, <code>line</code> будет пустой.</p>
 <p>После <code>cin &gt;&gt; number</code> символ конца строки остаётся во входном потоке. Если нужно читать <strong>следующую</strong> строку, сначала убери остаток текущей. Например, если число стоит отдельно на своей строке:</p>
-<pre><code class="language-cpp">#include &lt;iostream&gt;
-#include &lt;limits&gt;
-#include &lt;string&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;limits&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    int number;
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> number;
     string line;
-    if (cin &gt;&gt; number) {
-        cin.ignore(numeric_limits&lt;streamsize&gt;::max(), &#39;\n&#39;);
-        getline(cin, line);
+    <span class="hljs-keyword">if</span> (cin &gt;&gt; number) {
+        cin.<span class="hljs-built_in">ignore</span>(numeric_limits&lt;streamsize&gt;::<span class="hljs-built_in">max</span>(), <span class="hljs-string">&#x27;\n&#x27;</span>);
+        <span class="hljs-built_in">getline</span>(cin, line);
     }
-}
-</code></pre>
+}</code></pre>
 <p>Такой вариант сохраняет начальные пробелы и пустую следующую строку. Если остаток строки после числа тоже нужен, не отбрасывай его.</p>
 <h2>Чтение и изменение символов</h2>
 <p>Разберём операции на строке <code>text = &quot;robot&quot;</code>. Каждая строка таблицы начинается с этого исходного значения.</p>
@@ -172,19 +170,18 @@ int main() {
 <p>Команда чтения <code>text[1]</code> обращается ко второму байту буквы «Я». Чтобы найти начало следующего символа, программе нужно учесть правила UTF-8. При чтении байта процессор сам буквы не распознаёт.</p>
 <h2>Поиск подстроки</h2>
 <p><code>text.find(&quot;ab&quot;)</code> возвращает индекс начала первого совпадения. <code>text.rfind(&quot;ab&quot;)</code> при вызове без начальной позиции ищет последнее совпадение. Если соответствующего участка нет, возвращается <code>string::npos</code>.</p>
-<pre><code class="language-cpp">#include &lt;iostream&gt;
-#include &lt;string&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    string text = &quot;abacab&quot;;
-    auto match_index = text.find(&quot;ab&quot;, 2);  // Искать начиная с индекса 2.
-    if (match_index != string::npos) {
-        cout &lt;&lt; match_index &lt;&lt; &#39;\n&#39;;
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    string text = <span class="hljs-string">&quot;abacab&quot;</span>;
+    <span class="hljs-keyword">auto</span> match_index = text.<span class="hljs-built_in">find</span>(<span class="hljs-string">&quot;ab&quot;</span>, <span class="hljs-number">2</span>);  <span class="hljs-comment">// Искать начиная с индекса 2.</span>
+    <span class="hljs-keyword">if</span> (match_index != string::npos) {
+        cout &lt;&lt; match_index &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
     }
-}
-</code></pre>
+}</code></pre>
 <p>Используй <code>auto</code> или <code>string::size_type</code> для позиции и сравнивай с <code>npos</code> до обращения к строке. В примере совпадение на позиции 0 пропущено, поэтому программа выводит 4. В двухаргументном вызове второй аргумент — начальная позиция поиска.</p>
 <p>В перегрузке с символьным массивом <code>text.find(&quot;abcd&quot;, 1, 2)</code> поиск стартует с индекса 1, а третий аргумент говорит взять первые два символа <strong>образца</strong>. То есть здесь ищем <code>&quot;ab&quot;</code>.</p>
 <h3>Число и его десятичная запись</h3>
@@ -192,26 +189,25 @@ int main() {
 <h3>Сортировка</h3>
 <p>По итераторам строки работают <code>sort</code>, <code>count</code>, <code>find</code>, <code>reverse</code> и другие знакомые алгоритмы. <code>sort(text.begin(), text.end())</code> сортирует символы внутри строки, а <code>sort(words.begin(), words.end())</code> для вектора строк сортирует целые строки лексикографически. Если одна строка целиком совпадает с началом другой, более короткая идёт раньше. Сортируй отдельные <code>char</code> только там, где они представляют самостоятельные символы, например в ASCII. Сортировка байтов внутри слова «Яма» может разрушить его кодировку UTF-8.</p>
 <h2>Замена и сортировка символов</h2>
-<pre><code class="language-cpp">#include &lt;algorithm&gt;
-#include &lt;iostream&gt;
-#include &lt;string&gt;
+<pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
 
-using namespace std;
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
 
-int main() {
-    string route = &quot;BABA&quot;;
-    auto first_match = route.find(&quot;BA&quot;);
-    auto last_match = route.rfind(&quot;BA&quot;);
-    if (first_match == string::npos || last_match == string::npos) {
-        return 1;
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    string route = <span class="hljs-string">&quot;BABA&quot;</span>;
+    <span class="hljs-keyword">auto</span> first_match = route.<span class="hljs-built_in">find</span>(<span class="hljs-string">&quot;BA&quot;</span>);
+    <span class="hljs-keyword">auto</span> last_match = route.<span class="hljs-built_in">rfind</span>(<span class="hljs-string">&quot;BA&quot;</span>);
+    <span class="hljs-keyword">if</span> (first_match == string::npos || last_match == string::npos) {
+        <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
     }
-    cout &lt;&lt; first_match &lt;&lt; &#39; &#39; &lt;&lt; last_match &lt;&lt; &#39;\n&#39;;
-    route.replace(last_match, 2, &quot;AZ&quot;);
-    sort(route.begin(), route.end());
-    cout &lt;&lt; route &lt;&lt; &#39;\n&#39;;
-    cout &lt;&lt; count(route.begin(), route.end(), &#39;A&#39;) &lt;&lt; &#39;\n&#39;;
-}
-</code></pre>
+    cout &lt;&lt; first_match &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; last_match &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    route.<span class="hljs-built_in">replace</span>(last_match, <span class="hljs-number">2</span>, <span class="hljs-string">&quot;AZ&quot;</span>);
+    <span class="hljs-built_in">sort</span>(route.<span class="hljs-built_in">begin</span>(), route.<span class="hljs-built_in">end</span>());
+    cout &lt;&lt; route &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    cout &lt;&lt; <span class="hljs-built_in">count</span>(route.<span class="hljs-built_in">begin</span>(), route.<span class="hljs-built_in">end</span>(), <span class="hljs-string">&#x27;A&#x27;</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre>
 <p>У <code>BABA</code> два вхождения <code>BA</code>, в позициях 0 и 2. Замена второго на <code>AZ</code> даёт <code>BAAZ</code>. После сортировки буквы стоят в порядке <code>AABZ</code>, из них две — <code>A</code>.</p>
 <pre><code class="language-text">0 2
 AABZ

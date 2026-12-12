@@ -1,1 +1,1 @@
-{"name":"cpm-handbook-build","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"marked":"15.0.12"}}
+{"name":"cpm-handbook-build","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"highlight.js":"11.11.1","marked":"15.0.12"}}
